@@ -191,6 +191,7 @@ LIQUIDITY_TIERS = [(100_000_000, "Very high"), (25_000_000, "High"), (MIN_AVG_DO
 SETUP_QUALITY_THRESHOLDS = {      # each ~55-60% of that section's score scale
     "resistance": 78, "support": 70, "retest": 73, "holding": 73,
     "reversal": 80, "mtf_rsi": 80, "positional": 75, "early_reversal": 65,
+    "fair_value": 60, "golden_cross_50": 70,
 }
 
 # Quality-list ranking and live status
@@ -262,6 +263,29 @@ REV_REQUIRE_BEHAVIORAL = True   # skip names with a -10% gap in 20 sessions (oft
 REV_MIN_SHOW_SCORE     = 55
 MAX_EARLYREV_SHOWN     = 8
 
+# ----------------------------------------------------------------------------
+# Fair value & 50/200 golden cross: fundamentally strong companies valued fairly
+# against their OWN past P/E (forward P/E carries the most weight), plus fresh
+# 50/200 EMA golden crosses in the same strong companies. Each row is typed:
+#   "Fair value", "Golden cross 50/200" or "Both".
+# ----------------------------------------------------------------------------
+VAL_FAIR_MAX_RATIO        = 1.00   # forward P/E <= its own historical (trailing) P/E = fair. Not 1.10:
+                                   # forward P/E already runs below trailing for any company growing EPS
+VAL_NO_HISTORY_MAX_FWD_PE = 20     # no usable P/E history: forward P/E <= 20 counts as fair
+VAL_MAX_FWD_PE            = 60     # sanity cap (forward P/E must also be > 0)
+VAL_MIN_REVENUE_GROWTH    = 0.0    # revenue must not be shrinking (missing = allowed)
+VAL_HIST_MIN_POINTS       = 3      # P/E points (fiscal year ends + today's trailing) for a history
+VAL_HIST_MAX_PE           = 150    # P/E points above this are one-off earnings dips, ignored
+VAL_REQUIRE_TREND         = True   # fair-value rows need close >= 95% of the 200 SMA (no falling knives)
+VAL_TREND_TOLERANCE       = 0.95
+VAL_MAX_PCT_ABOVE_200SMA  = 25.0   # ...and not stretched far above it
+VAL_MAX_DAILY_RSI         = 70
+VAL_GC_MAX_AGE            = 10     # 50/200 EMA cross within the last 10 sessions
+VAL_GC_MAX_RATIO          = 1.5    # golden-cross rows: skip if forward P/E > 1.5x its history
+VAL_MAX_TP2_PCT           = 40     # valuation target used as TP2 is capped at +40%
+VAL_MIN_SHOW_SCORE        = 45
+MAX_VALUE_SHOWN           = 10
+
 # Trade log with outcome tracking for every section
 CROSSOVER_LOG_RETENTION_DAYS = 45   # retention (by signal date) for the whole trade log
 PENDING_EXPIRY_SESSIONS      = 10   # unfilled buy-stop / buy-limit orders expire after this
@@ -288,6 +312,7 @@ STRATEGY_MAX_SCORE = {
     "breakout": 180, "watchlist": 112, "resistance": 142, "retest": 132, "holding": 132,
     "supertrend": 122, "support": 122, "reversal": 147, "mtf_rsi": 147, "recovery": 142,
     "positional": 132, "golden_cross": 132, "ema2050": 100, "early_reversal": 120,
+    "fair_value": 100, "golden_cross_50": 130,
 }
 
 # Prior quality weight per strategy: how much a section's raw strength counts before
@@ -298,6 +323,7 @@ STRATEGY_PRIOR = {
     "breakout": 1.0, "retest": 1.0, "watchlist": 0.9, "supertrend": 0.9, "positional": 0.9,
     "golden_cross": 0.9, "resistance": 0.85, "holding": 0.85, "support": 0.85, "mtf_rsi": 0.85,
     "reversal": 0.8, "recovery": 0.75, "ema2050": 0.6, "early_reversal": 0.8,
+    "fair_value": 0.8, "golden_cross_50": 0.9,
 }
 
 # Which strategies feed each dashboard block's scoreboard and signal log
@@ -305,6 +331,7 @@ CATEGORY_STRATEGIES = {
     "breakout": ["breakout"], "watch": ["watchlist", "resistance"], "retest": ["retest", "holding"],
     "trend": ["supertrend"], "pullback": ["support", "reversal", "mtf_rsi"], "recovery": ["recovery"],
     "positional": ["positional", "golden_cross"], "ema2050": ["ema2050"], "earlyrev": ["early_reversal"],
+    "value": ["fair_value", "golden_cross_50"],
 }
 
 # ----------------------------------------------------------------------------
@@ -1549,9 +1576,11 @@ def save_fundamentals_cache(cache: dict) -> None:
 
 
 def fetch_fundamentals(ticker: str) -> dict | None:
-    """Valuation and quality fields from Yahoo's info endpoint. None on failure."""
+    """Valuation and quality fields from Yahoo's info endpoint, plus annual EPS
+    (income statement) for the historical-P/E comparison. None on failure."""
     try:
-        info = yf.Ticker(ticker).info or {}
+        tk = yf.Ticker(ticker)
+        info = tk.info or {}
     except Exception:
         return None
     if len(info) < 10:
@@ -1566,7 +1595,34 @@ def fetch_fundamentals(ticker: str) -> dict | None:
         "revenue_growth": num("revenueGrowth"), "earnings_growth": num("earningsGrowth"),
         "debt_to_equity": num("debtToEquity"), "free_cashflow": num("freeCashflow"),
         "market_cap": num("marketCap"),
+        "trailing_eps": num("trailingEps"), "forward_eps": num("forwardEps"),
+        "eps_history": fetch_eps_history(tk),
     }
+
+
+def fetch_eps_history(tk) -> list:
+    """[[fiscal year end, EPS], ...] oldest first, from the annual income statement
+    (Diluted EPS, else Basic EPS). Empty list when Yahoo has none."""
+    try:
+        inc = tk.income_stmt
+        if inc is None or inc.empty:
+            return []
+        for row in ("Diluted EPS", "Basic EPS"):
+            if row not in inc.index:
+                continue
+            out = []
+            for d, v in inc.loc[row].items():
+                try:
+                    v = float(v)
+                except (TypeError, ValueError):
+                    continue
+                if v == v:
+                    out.append([pd.Timestamp(d).strftime("%Y-%m-%d"), round(v, 4)])
+            if out:
+                return sorted(out)
+    except Exception:
+        pass
+    return []
 
 
 def refresh_fundamentals(cache: dict, tickers: list[str], today_str: str) -> tuple[int, int]:
@@ -1580,6 +1636,8 @@ def refresh_fundamentals(cache: dict, tickers: list[str], today_str: str) -> tup
             age = (today - datetime.strptime(e["fetched"], "%Y-%m-%d").date()).days
         except (KeyError, ValueError):
             return True
+        if not e.get("error") and "eps_history" not in e:
+            return True        # cached before the historical-P/E fields existed
         return age >= (FUNDAMENTALS_ERROR_RETRY_DAYS if e.get("error") else FUNDAMENTALS_MAX_AGE_DAYS)
     todo = sorted((t for t in tickers if stale(t)), key=lambda t: (t in cache, cache.get(t, {}).get("fetched", "")))
     refreshed = failed = 0
@@ -1611,6 +1669,100 @@ def financially_solid(f: dict | None) -> dict | None:
     pts += 0 if de is None else (8 if de <= 50 else 5 if de <= 100 else 2)
     pts += 10 if (fcf is not None and fcf > 0) else 0
     return {"quality_pts": pts, "roe": roe, "profit_margin": margin, "debt_to_equity": de}
+
+
+def historical_pe(eps_history: list | None, prices: pd.DataFrame | None, trailing_pe: float | None) -> dict | None:
+    """The stock's own P/E history: close at each fiscal year end ÷ that year's EPS
+    (years inside the price history), plus today's trailing P/E. Points that look like
+    one-off earnings dips or split artefacts are dropped (P/E > 150, or more than 4x /
+    less than 0.25x today's trailing P/E). Returns the median, or None if < 3 points."""
+    pts = []
+    if eps_history and prices is not None and len(prices):
+        close, tz = prices["Close"], prices.index.tz
+        for d, eps in eps_history:
+            try:
+                ts = pd.Timestamp(d)
+                if tz is not None:
+                    ts = ts.tz_localize(tz) if ts.tzinfo is None else ts.tz_convert(tz)
+            except Exception:
+                continue
+            if eps is None or eps <= 0 or ts < prices.index[0] or ts > prices.index[-1]:
+                continue
+            upto = close[close.index <= ts]
+            if upto.empty:
+                continue
+            pe = float(upto.iloc[-1]) / eps
+            if not (0 < pe <= VAL_HIST_MAX_PE):
+                continue
+            if trailing_pe and trailing_pe > 0 and not (0.25 <= pe / trailing_pe <= 4):
+                continue
+            pts.append(pe)
+    if trailing_pe and 0 < trailing_pe <= VAL_HIST_MAX_PE:
+        pts.append(float(trailing_pe))
+    if len(pts) < VAL_HIST_MIN_POINTS:
+        return None
+    return {"median": round(float(np.median(pts)), 1), "points": len(pts),
+            "low": round(min(pts), 1), "high": round(max(pts), 1)}
+
+
+def evaluate_value(f: dict | None, prices: pd.DataFrame, tech: dict) -> dict | None:
+    """Fundamentally strong gate + valuation against the stock's own past.
+
+    Gate: financially_solid (ROE >= 10%, profitable, FCF > 0, D/E <= 2x), revenue not
+    shrinking, forward P/E between 0 and 60. Returns None when it fails.
+    Value score (0-100), forward P/E = 55 of the 100 points:
+      forward P/E vs own history  <=0.70x 30, <=0.80x 24, <=0.90x 16, <=1.00x 8
+      forward P/E level           <=12 15, <=18 11, <=25 6
+      forward vs trailing P/E     <=0.85 10, <1.0 5 (earnings expected to grow)
+      PEG <=1 8, <=1.5 5, <=2 2;  financial quality / 2 (up to 20);
+      FCF yield >=5% 7, >=3% 4, >=1.5% 2;  revenue growth >=10% +5;  above 200 SMA +5."""
+    fq = financially_solid(f)
+    if fq is None:
+        return None
+    growth = f.get("revenue_growth")
+    if growth is not None and growth < VAL_MIN_REVENUE_GROWTH:
+        return None
+    fpe, tpe, peg = f.get("forward_pe"), f.get("trailing_pe"), f.get("peg")
+    if fpe is None or not (0 < fpe <= VAL_MAX_FWD_PE):
+        return None
+    hist = historical_pe(f.get("eps_history"), prices, tpe)
+    ratio = fpe / hist["median"] if hist else None
+    if ratio is None:
+        label, fair = "No history", fpe <= VAL_NO_HISTORY_MAX_FWD_PE
+    else:
+        label = ("Below history" if ratio <= 0.80 else "In line" if ratio <= VAL_FAIR_MAX_RATIO
+                 else "Above history" if ratio <= VAL_GC_MAX_RATIO else "Well above history")
+        fair = ratio <= VAL_FAIR_MAX_RATIO
+
+    fwd = 0
+    if ratio is not None:
+        fwd += 30 if ratio <= 0.70 else 24 if ratio <= 0.80 else 16 if ratio <= 0.90 else 8 if ratio <= VAL_FAIR_MAX_RATIO else 0
+    fwd += 15 if fpe <= 12 else 11 if fpe <= 18 else 6 if fpe <= 25 else 0
+    fvt = fpe / tpe if (tpe and tpe > 0) else None
+    fwd += 10 if (fvt is not None and fvt <= 0.85) else 5 if (fvt is not None and fvt < 1) else 0
+
+    other = fq["quality_pts"] / 2
+    if peg is not None and peg > 0:
+        other += 8 if peg <= 1 else 5 if peg <= 1.5 else 2 if peg <= 2 else 0
+    fcf, mcap = f.get("free_cashflow"), f.get("market_cap")
+    fcf_yield = (fcf / mcap) if (fcf and mcap) else None
+    if fcf_yield is not None:
+        other += 7 if fcf_yield >= 0.05 else 4 if fcf_yield >= 0.03 else 2 if fcf_yield >= 0.015 else 0
+    other += 5 if (growth is not None and growth >= 0.10) else 0
+    other += 5 if tech["pct_above_200"] >= 0 else 0
+
+    close = float(prices["Close"].iloc[-1])
+    fair_price = close / ratio if ratio else None     # = forward EPS x historical P/E
+    return {
+        "value_score": round(fwd + other, 1), "forward_pe_pts": fwd, "fair": fair,
+        "valuation_label": label, "pe_ratio_vs_hist": round(ratio, 2) if ratio else None,
+        "hist_pe": hist["median"] if hist else None, "hist_pe_points": hist["points"] if hist else 0,
+        "hist_pe_range": [hist["low"], hist["high"]] if hist else None,
+        "fwd_vs_trailing": round(fvt, 2) if fvt else None, "fcf_yield": fcf_yield,
+        "fair_price": round(fair_price, 2) if fair_price else None,
+        "upside_pct": round((fair_price / close - 1) * 100, 1) if fair_price else None,
+        "quality_pts": fq["quality_pts"],
+    }
 
 
 def compute_early_reversal_score(*, sig: dict, confirmed: bool, htf: dict, quality_pts: float) -> float:
@@ -1741,6 +1893,16 @@ def plan_trade(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
         return mk(close, stop)
     if strategy == "positional":
         return mk(r.get("close"), r.get("stop"), tp2=r.get("target"))
+    if strategy == "fair_value":       # enter now; stop under the recent swing low; TP2 = fair price
+        stop = max(float(prices["Low"].iloc[-20:].min()) * 0.98, close - 3 * a)
+        stop = min(stop, close - 1.5 * a)               # at least 1.5 ATR of room
+        stop = max(stop, close * 0.85)                  # never more than 15% risk
+        fp = r.get("fair_price")
+        return mk(close, stop, tp2=min(fp, close * (1 + VAL_MAX_TP2_PCT / 100)) if fp else None)
+    if strategy == "golden_cross_50":  # cross-day close entry; TP2 = max(3R / 52W high, fair price)
+        fp, e0 = r.get("fair_price"), r.get("entry")
+        fp = min(fp, e0 * (1 + VAL_MAX_TP2_PCT / 100)) if (fp and e0) else fp
+        return mk(e0, r.get("stop"), max(r.get("tp2") or 0, fp or 0) or None, tp1=r.get("tp1"))
     if strategy == "early_reversal":
         if r.get("status") == "confirmed":     # BUY confirmed: enter at the confirmation close
             return mk(r["entry"], r["stop"], r["tp2"], tp1=r["tp1"])
@@ -2112,7 +2274,8 @@ def update_setups_archive(entries: list[dict], rows_by_setup: dict[str, list[dic
     cutoff = (datetime.utcnow() - timedelta(days=ARCHIVE_RETENTION_DAYS)).strftime("%Y-%m-%d")
     entries = [e for e in entries if e.get("date", "") >= cutoff and e.get("date") != today_str]
     level_key = {"support": "level", "resistance": "level", "retest": "breakout_level", "holding": "breakout_level",
-                 "reversal": "entry", "mtf_rsi": "entry", "positional": "close", "early_reversal": "close"}
+                 "reversal": "entry", "mtf_rsi": "entry", "positional": "close", "early_reversal": "close",
+                 "fair_value": "close", "golden_cross_50": "close"}
     for setup, rows in rows_by_setup.items():
         for r in rows:
             entries.append({
@@ -2122,6 +2285,7 @@ def update_setups_archive(entries: list[dict], rows_by_setup: dict[str, list[dic
                 "stop": r.get("stop"), "target": r.get("target", r.get("tp1")),
                 "high_probability": bool(r.get("high_probability")),
                 "plan": r.get("plan"), "shown": bool(r.get("shown")),
+                **({"value_type": r["value_type"]} if r.get("value_type") else {}),
             })
     return entries
 
@@ -2807,6 +2971,7 @@ def main() -> None:
     raw_ema2050: list[dict] = []
     raw_earlyrev: list[dict] = []
     raw_golden: list[dict] = []
+    raw_value: list[dict] = []
     quality_base_pass = 0
 
     for ticker, prices in price_cache.items():
@@ -2844,6 +3009,21 @@ def main() -> None:
 
         if not beh_ok:
             continue
+
+        # Fair value & 50/200 golden cross: technical context now, fundamentals after the loop.
+        close_v = prices["Close"]
+        sma200_v, last_v = float(close_v.rolling(200).mean().iloc[-1]), float(close_v.iloc[-1])
+        tech_v = {"pct_above_200": (last_v / sma200_v - 1) * 100, "rsi": float(patterns.rsi(close_v, 14).iloc[-1])}
+        trend_v = ((last_v >= sma200_v * VAL_TREND_TOLERANCE or not VAL_REQUIRE_TREND)
+                   and tech_v["pct_above_200"] <= VAL_MAX_PCT_ABOVE_200SMA and tech_v["rsi"] <= VAL_MAX_DAILY_RSI)
+        x50 = patterns.ema_cross_up(prices, 50, 200, VAL_GC_MAX_AGE)
+        gc_ok = bool(x50 and x50["close"] > x50["fast_ema"] and x50["close"] > x50["slow_ema"] and x50["fast_rising"])
+        if trend_v or gc_ok:
+            raw_value.append({
+                "ticker": ticker, "entry_info": entry_info, "tech": {**tech_v, "sma200": sma200_v, "close": last_v},
+                "trend_ok": trend_v, "gc": x50 if gc_ok else None,
+                "gc_plan": patterns.plan_golden_cross_trade(prices, x50["cross_idx"], x50["slow_at_cross"]) if gc_ok else None,
+            })
 
         # Golden cross (20/200 EMA): fresh, price above both EMAs, 20 EMA rising, RSI > 50.
         # Fundamentals are checked after the loop.
@@ -2941,7 +3121,8 @@ def main() -> None:
     # ---- Fundamentals for positional candidates (cached, weekly refresh, capped) ----
     fundamentals = load_fundamentals_cache()
     f_targets = list(dict.fromkeys([c["ticker"] for c in raw_earlyrev] + [c["ticker"] for c in raw_golden]
-                                   + [c["ticker"] for c in raw_positional]))
+                                   + [c["ticker"] for c in raw_positional]
+                                   + [c["ticker"] for c in raw_value if c["gc"]] + [c["ticker"] for c in raw_value]))
     f_refreshed, f_failed = refresh_fundamentals(fundamentals, f_targets, today_str)
     save_fundamentals_cache(fundamentals)
     f_available = sum(1 for c in raw_positional
@@ -3430,6 +3611,59 @@ def main() -> None:
         f"{len(earlyrev_list)} pass ({sum(r['status'] == 'confirmed' for r in earlyrev_list)} confirmed BUYs, "
         f"{sum(r['status'] == 'warning' for r in earlyrev_list)} warnings) → {len(earlyrev_shown)} shown.")
 
+    # ---- Pass 2i: fair value vs own history (forward P/E-led) + 50/200 golden cross ----
+    value_list: list[dict] = []
+    val_stats = {"raw": len(raw_value), "raw_gc": sum(1 for c in raw_value if c["gc"]),
+                 "no_fund": 0, "not_strong": 0, "not_fair": 0}
+    for c in raw_value:
+        f = fundamentals.get(c["ticker"])
+        if not f or f.get("error"):
+            val_stats["no_fund"] += 1
+            continue
+        prices = price_cache[c["ticker"]]
+        ev = evaluate_value(f, prices, c["tech"])
+        if ev is None:
+            val_stats["not_strong"] += 1
+            continue
+        is_fair = ev["fair"] and c["trend_ok"]
+        ratio = ev["pe_ratio_vs_hist"]
+        is_gc = c["gc"] is not None and (ratio is None or ratio <= VAL_GC_MAX_RATIO)
+        if not (is_fair or is_gc):
+            val_stats["not_fair"] += 1
+            continue
+        e = c["entry_info"]
+        rank = _rank_for(e)
+        vtype = "Both" if (is_fair and is_gc) else "Fair value" if is_fair else "Golden cross 50/200"
+        score = ev["value_score"]
+        row = {
+            "ticker": c["ticker"], "name": e.get("name", ""), "sector": e.get("sector", "Unknown"),
+            "sector_rank": rank, "rs_percentile": rs_percentiles.get(c["ticker"]),
+            "value_type": vtype, "strategy": "golden_cross_50" if is_gc else "fair_value",
+            **ev, "forward_pe": f.get("forward_pe"), "trailing_pe": f.get("trailing_pe"), "peg": f.get("peg"),
+            "roe": f.get("roe"), "profit_margin": f.get("profit_margin"), "debt_to_equity": f.get("debt_to_equity"),
+            "revenue_growth": f.get("revenue_growth"), "market_cap": f.get("market_cap"),
+            "close": round(c["tech"]["close"], 2), "sma200": round(c["tech"]["sma200"], 2),
+            "pct_above_200": round(c["tech"]["pct_above_200"], 1), "rsi": round(c["tech"]["rsi"], 1),
+        }
+        if is_gc:
+            x, gp = c["gc"], c["gc_plan"]
+            score += 20 if x["cross_age"] <= 3 else 12 if x["cross_age"] <= 6 else 6
+            score += 10 if is_fair else 0
+            row.update({**gp, "cross_date": x["cross_date"], "cross_age": x["cross_age"], "gap_pct": x["gap_pct"],
+                        "ema50": x["fast_ema"], "ema200": x["slow_ema"],
+                        "from_entry_pct": round((x["close"] / gp["entry"] - 1) * 100, 2)})
+        row["score"] = round(score, 1)
+        value_list.append(row)
+    value_qualified, value_shown = _curate(value_list, VAL_MIN_SHOW_SCORE, MAX_VALUE_SHOWN)
+    fair_value_list = [r for r in value_list if r["strategy"] == "fair_value"]
+    gc50_list = [r for r in value_list if r["strategy"] == "golden_cross_50"]
+    log(f"Pass 2i (fair value & 50/200 golden cross) complete: {val_stats['raw']} candidates "
+        f"({val_stats['raw_gc']} fresh 50/200 crosses) → {val_stats['no_fund']} without fundamentals, "
+        f"{val_stats['not_strong']} not fundamentally strong, {val_stats['not_fair']} not fairly valued → "
+        f"{len(value_list)} pass ({sum(r['value_type'] == 'Fair value' for r in value_list)} fair value, "
+        f"{sum(r['value_type'] == 'Golden cross 50/200' for r in value_list)} golden cross, "
+        f"{sum(r['value_type'] == 'Both' for r in value_list)} both) → {len(value_shown)} shown.")
+
 
     # Update history with today's signals (all four pipelines) BEFORE breadth
     update_history(history, [s["ticker"] for s in signals])
@@ -3526,6 +3760,8 @@ def main() -> None:
         "support": support_shown, "reversal": reversal_shown, "mtf_rsi": mtf_rsi_shown,
         "recovery": recovery_shown, "positional": positional_shown,
         "golden_cross": golden_shown, "ema2050": ema2050_shown, "early_reversal": earlyrev_shown,
+        "fair_value": [r for r in value_shown if r["strategy"] == "fair_value"],
+        "golden_cross_50": [r for r in value_shown if r["strategy"] == "golden_cross_50"],
     }
     # Plan every gated signal (not only displayed ones) so the weekly quality lists
     # carry real entry / SL / TP levels and can be checked for validity later.
@@ -3535,6 +3771,7 @@ def main() -> None:
         "support": support_list, "reversal": reversal_list, "mtf_rsi": mtf_rsi_list,
         "recovery": recovery_list, "positional": positional_list,
         "golden_cross": golden_list, "ema2050": ema2050_list, "early_reversal": earlyrev_list,
+        "fair_value": fair_value_list, "golden_cross_50": gc50_list,
     }
     for strategy, rows in all_lists.items():
         for r in rows:
@@ -3558,7 +3795,10 @@ def main() -> None:
     stopped = {(r["strategy"], r["ticker"], r["signal_date"]) for r in trade_log if r.get("status") == "Stopped"}
     golden_shown = [r for r in golden_shown if ("golden_cross", r["ticker"], r["cross_date"]) not in stopped]
     ema2050_shown = [r for r in ema2050_shown if ("ema2050", r["ticker"], r["cross_date"]) not in stopped]
+    value_shown = [r for r in value_shown
+                   if r["strategy"] != "golden_cross_50" or ("golden_cross_50", r["ticker"], r["cross_date"]) not in stopped]
     today_lists["golden_cross"], today_lists["ema2050"] = golden_shown, ema2050_shown
+    today_lists["golden_cross_50"] = [r for r in value_shown if r["strategy"] == "golden_cross_50"]
 
     # Latest trade per (strategy, ticker): active one if any, else most recent
     latest_trade: dict[tuple, dict] = {}
@@ -3642,6 +3882,10 @@ def main() -> None:
         "earlyrev_not_solid": rev_stats["not_solid"], "earlyrev_htf": rev_stats["htf"],
         "earlyrev_signals": len(earlyrev_list), "earlyrev_shown": len(earlyrev_shown),
         "max_earlyrev_cap": MAX_EARLYREV_SHOWN, "rev_confirm_bars": REV_CONFIRM_BARS,
+        "value_raw": val_stats["raw"], "value_raw_gc": val_stats["raw_gc"], "value_no_fund": val_stats["no_fund"],
+        "value_not_strong": val_stats["not_strong"], "value_not_fair": val_stats["not_fair"],
+        "value_signals": len(value_list), "value_qualified": value_qualified, "value_shown": len(value_shown),
+        "max_value_cap": MAX_VALUE_SHOWN, "val_gc_max_age": VAL_GC_MAX_AGE,
         "supertrend_max_flip_age_days": SUPERTREND_MAX_FLIP_AGE_DAYS,
         "supertrend_whipsaw": st_counts["whipsaw"], "supertrend_old": st_counts["old"],
         "min_show_score_used": adaptive_min_score,
@@ -3693,7 +3937,7 @@ def main() -> None:
     setups_archive = update_setups_archive(load_setups_archive(), {
         "support": support_list, "resistance": resistance_list, "retest": retest_list, "holding": holding_list,
         "reversal": reversal_list, "mtf_rsi": mtf_rsi_list, "positional": positional_list,
-        "early_reversal": earlyrev_list,
+        "early_reversal": earlyrev_list, "fair_value": fair_value_list, "golden_cross_50": gc50_list,
     }, today_str)
     save_setups_archive(setups_archive)
     recent_resistance = compute_recent_setups(setups_archive, ["resistance"])
@@ -3718,13 +3962,14 @@ def main() -> None:
     recent_pullback, qm_pb = finalize_quality_list(compute_recent_setups(setups_archive, ["support", "reversal", "mtf_rsi"], n=P), setups_archive, by_setup, price_cache, 10)
     recent_positional, qm_pos = finalize_quality_list(compute_recent_setups(setups_archive, ["positional"], n=P), setups_archive, by_setup, price_cache, 10)
     recent_earlyrev, qm_rev = finalize_quality_list(compute_recent_setups(setups_archive, ["early_reversal"], n=P), setups_archive, by_setup, price_cache, 10)
+    recent_value, qm_val = finalize_quality_list(compute_recent_setups(setups_archive, ["fair_value", "golden_cross_50"], n=P), setups_archive, by_setup, price_cache, 10)
     def _qsum(*ms):
         return {k: sum(m[k] for m in ms) for k in ("listed", "actionable", "dropped", "no_plan")}
     quality_meta = {"breakout": _qsum(qm_bo), "watch": _qsum(qm_wl, qm_res), "retest": _qsum(qm_ret), "trend": _qsum(qm_st),
                     "pullback": _qsum(qm_pb), "recovery": _qsum(qm_rec), "positional": _qsum(qm_pos),
-                    "earlyrev": _qsum(qm_rev)}
+                    "earlyrev": _qsum(qm_rev), "value": _qsum(qm_val)}
     history_lists = [recent_quality, recent_quality_watchlist, recent_quality_supertrend, recent_quality_recovery,
-                     recent_resistance, recent_retest, recent_pullback, recent_positional, recent_earlyrev]
+                     recent_resistance, recent_retest, recent_pullback, recent_positional, recent_earlyrev, recent_value]
     qtot = _qsum(*quality_meta.values())
     log(f"Quality lists: {qtot['listed']} names listed, {qtot['actionable']} actionable now, "
         f"{qtot['dropped']} removed (stopped/expired), {qtot['no_plan']} without a plan (older entries).")
@@ -3735,7 +3980,8 @@ def main() -> None:
                  high_prob_shown, mtf_rsi_shown, positional_shown, recent_quality,
                  recent_quality_watchlist, recent_quality_supertrend, recent_quality_recovery,
                  recent_resistance, recent_retest, recent_pullback, recent_positional,
-                 golden_shown, ema2050_shown, earlyrev_shown, recent_earlyrev, *trade_logs.values()):
+                 golden_shown, ema2050_shown, earlyrev_shown, recent_earlyrev, value_shown, recent_value,
+                 *trade_logs.values()):
         for r in rows:
             r["liquidity"] = liquidity_info.get(r["ticker"])
 
@@ -3774,6 +4020,8 @@ def main() -> None:
         ema2050=ema2050_shown,
         early_reversal=earlyrev_shown,
         recent_earlyrev=recent_earlyrev,
+        value=value_shown,
+        recent_value=recent_value,
         trade_logs=trade_logs,
         action_plan=action_plan,
         quality_meta=quality_meta,

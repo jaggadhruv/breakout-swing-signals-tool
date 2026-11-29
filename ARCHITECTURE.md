@@ -311,6 +311,30 @@ at the warning high with `expiry_sessions` = bars left in its 5-bar window (per-
 expiry is honoured by the trade log, quality lists and Action Plan "valid until").
 Archived in `setups_archive.json` as `early_reversal` (bar 65); block `earlyrev`.
 
+**Fair value & golden cross 50/200 (Pass 2i).** Candidates are collected in Pass 1c
+after the behavioral filter: either the fair-value trend context holds (close ≥ 95% of
+the 200 SMA when `VAL_REQUIRE_TREND`, ≤ 25% above it, RSI ≤ 70) or
+`patterns.ema_cross_up(prices, 50, 200, 10)` finds a fresh 50/200 EMA cross with price
+above both EMAs and the 50 EMA rising. `evaluate_value()` then applies the
+fundamentals gate (`financially_solid()` + revenue growth ≥ 0 + forward P/E in (0, 60])
+and values the stock against its **own** history: `historical_pe()` takes the close at
+each fiscal year end ÷ that year's diluted EPS (from `fetch_eps_history()`, Yahoo's
+annual income statement) inside the 3-year price window, adds today's trailing P/E,
+drops artefacts (P/E > 150, or > 4× / < 0.25× today's) and returns the median of ≥ 3
+points. Ratio = forward P/E ÷ that median; **fair = ratio ≤ `VAL_FAIR_MAX_RATIO` (1.00)**
+(forward P/E already runs below trailing for growing companies, so the bar is not set
+higher); without history, fair = forward P/E ≤ 20. Value score (0–100) gives forward P/E
+55 points (vs history 30, level 15, vs trailing 10); quality ÷ 2, PEG, FCF yield,
+revenue growth ≥ 10% and above-200-SMA make up 45. Each row gets `value_type` =
+"Fair value", "Golden cross 50/200" or "Both"; crosses add freshness (20/12/6) and
+"Both" +10; crosses valued > 1.5× history are skipped. Strategy keys: `fair_value`
+(market entry at the close, SL = max(20-day low − 2%, close − 3 ATR) with 1.5 ATR–15%
+of risk, TP2 = fair price capped at +40%) and `golden_cross_50` (cross-day close entry
+via `plan_golden_cross_trade()`, TP2 = max(3R, 52-week high, capped fair price));
+"Both" rows are logged as `golden_cross_50`. Archived in `setups_archive.json` with
+`value_type` (bars 60 / 70); block `value`. Cache entries written before EPS history
+existed are treated as stale once, so the section fills over the first 2–3 runs.
+
 **High-probability retest** = retest + bounce today + resistance_touches ≥ 2 +
 zero fake flags. It gets +15 score and a gold ★ row, both in its own subsection and
 in Near Support when the support level matches the broken resistance.
@@ -398,7 +422,7 @@ The S/R, retest, holding, reversal, MTF RSI and positional rows are archived in
 | `supertrend_archive.json` | `update_supertrend_archive()` | 7 d | Recent Quality Supertrend |
 | `recovery_archive.json` | `update_recovery_archive()` | 7 d | Recent Quality Recovery |
 | `setups_archive.json` | `update_setups_archive()` | 7 d | Weekly lists for S/R, retest/holding, pullback, positional |
-| `fundamentals_cache.json` | `refresh_fundamentals()` | refreshed per ticker every 7 d | Positional and golden cross |
+| `fundamentals_cache.json` | `refresh_fundamentals()` | refreshed per ticker every 7 d | Positional, golden cross, early reversal, fair value (incl. `eps_history`) |
 | `trade_log.json` | `update_trade_log()` | 45 d (by signal date) | Plans, outcomes, scoreboards and signal logs for every block |
 
 Each archive update drops entries older than `ARCHIVE_RETENTION_DAYS` and replaces any
@@ -505,6 +529,7 @@ external assets):
 | Recovery | orange | recovery | `recovery_archive` |
 | Positional | navy | quality at a fair price, golden crosses | setups: positional + golden-cross log & scoreboard |
 | Early reversals | brown | confirmed BUYs (≤ 2 sessions) and live ⚠ warnings, financially solid names | setups: early_reversal |
+| Fair value & golden cross 50/200 | raspberry | strong fundamentals at or below their own historical P/E, fresh 50/200 EMA crosses; each row typed Fair value / Golden cross 50/200 / Both | setups: fair_value, golden_cross_50 |
 | EMA 20/50 crossover | olive | 20/50 crosses (no gates) | 20/50 signal log & scoreboard (45 d) |
 
 **Multi-section highlighting.** `render()` maps each ticker to the set of today
@@ -544,6 +569,10 @@ pipeline. The ones you are most likely to touch:
 | `SUPERTREND_STALE_AGE_DAYS` | 10 | Weekly-list Supertrend names drop off after this |
 | `REV_MIN_CLUES` / `REV_CONFIRM_BARS` / `REV_MIN_HTF_AGREE` | 3 / 5 / 1 | Early-reversal warning strength, confirmation window, higher-timeframe agreement |
 | `REV_REQUIRE_BEHAVIORAL` | True | Skip early reversals after a −10% gap (often bad news) |
+| `VAL_FAIR_MAX_RATIO` / `VAL_NO_HISTORY_MAX_FWD_PE` | 1.00 / 20 | Fair = forward P/E ≤ this × own historical P/E (or ≤ 20 without history) |
+| `VAL_REQUIRE_TREND` | True | Fair-value rows need close ≥ 95% of the 200 SMA (set False to include deeper value names) |
+| `VAL_GC_MAX_AGE` / `VAL_GC_MAX_RATIO` | 10 / 1.5 | 50/200 cross freshness; skip crosses valued above 1.5× history |
+| `VAL_MAX_TP2_PCT` / `VAL_MIN_SHOW_SCORE` / `MAX_VALUE_SHOWN` | 40 / 45 / 10 | Valuation-target cap, display bar, row cap |
 | `RECOVERY_MAX_DISTANCE_PCT` | 10.0 | Max 20/200 EMA gap |
 | `RS_PERCENTILE_MIN` / `SECTOR_MAX_RANK` | 75 / 6 | Base gates (affect archives too) |
 | `ARCHIVE_RETENTION_DAYS` | 7 | History window |
@@ -631,6 +660,10 @@ There is no unit-test suite yet. Two checks are used before every release:
   target, the stop is assumed to have come first. After TP1 the remaining position is
   treated as a runner and the stop is no longer counted, so "TP1 hit" can include
   trades that later fell back.
+- **Own-history P/E is approximate.** It uses ~3 annual EPS points (diluted, GAAP,
+  including one-off items) against year-end prices, while the comparison value is a
+  forward (analyst-estimate) P/E. Cyclical companies look cheapest at peak earnings.
+  Treat "Below history" as a reason to look, not a verdict.
 - **Positional fills gradually.** With ~250 quality-base names and a 120-per-run cap,
   the cache is complete after about three runs.
 - **Tight elite Supertrend combination.** A fresh flip after a pullback often still

@@ -274,6 +274,11 @@ h3.subsection .count { font-weight: 400; color: var(--muted); }
 .tag.neg { color: var(--sig-neg); border-color: var(--sig-neg); }
 .tag.warn { color: var(--sig-warn); border-color: var(--sig-warn); }
 .tag.hp { background: #C8961E; color: #fff; border-color: #C8961E; font-weight: 600; }
+.nw { white-space: nowrap; }
+.vt { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.vt-fair { background: #F6E3EA; color: #7A2843; border: 1px solid #C98AA0; }
+.vt-gc { background: #E6EEF9; color: #1F4E8C; border: 1px solid #8FB0DA; }
+.vt-both { background: #A33A5A; color: #fff; border: 1px solid #A33A5A; }
 tr.hp td:first-child { box-shadow: inset 3px 0 0 #C8961E; }
 .flags { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
 .subindicator {
@@ -1199,7 +1204,7 @@ def _tk(c: dict, compact: bool = False) -> str:
 
 _SETUP_LABELS = {"support": "Near support", "resistance": "Near resistance", "retest": "Break & retest", "holding": "Holding above BO",
                  "reversal": "Reversal", "mtf_rsi": "MTF RSI", "positional": "Positional",
-                 "early_reversal": "Early reversal"}
+                 "early_reversal": "Early reversal", "fair_value": "Fair value", "golden_cross_50": "Golden cross 50/200"}
 
 
 def _render_setup_history_table(rows: list[dict], today_str: str) -> str:
@@ -1660,6 +1665,9 @@ def _render_funnel(funnel: dict) -> str:
         ("Early reversals: signals → no fundamentals / not solid / higher TFs down → pass → shown",
          f'{funnel.get("earlyrev_raw", 0)} → {funnel.get("earlyrev_no_fund", 0)} / {funnel.get("earlyrev_not_solid", 0)} / '
          f'{funnel.get("earlyrev_htf", 0)} → {funnel.get("earlyrev_signals", 0)} → {funnel.get("earlyrev_shown", 0)}'),
+        ("Fair value / GC 50/200: candidates (fresh crosses) → no fundamentals / not strong / not fair → pass → shown",
+         f'{funnel.get("value_raw", 0)} ({funnel.get("value_raw_gc", 0)}) → {funnel.get("value_no_fund", 0)} / '
+         f'{funnel.get("value_not_strong", 0)} / {funnel.get("value_not_fair", 0)} → {funnel.get("value_signals", 0)} → {funnel.get("value_shown", 0)}'),
         ("EMA 20/50 crosses (no gates) → shown", f'{funnel.get("ema2050_signals", 0)} → {funnel.get("ema2050_shown", 0)}'),
         ("Reversal: gated → qualified → shown", f'{funnel.get("reversal_signals", 0)} → {funnel.get("reversal_qualified", 0)} → {funnel.get("reversal_shown", 0)}'),
     ]
@@ -1964,6 +1972,26 @@ def _render_methodology() -> str:
   </details>
 
   <details class="method-block">
+    <summary>Fair value &amp; golden cross 50/200 (fundamentals first, forward P/E weighted most)</summary>
+    <div class="method-body">
+      <p>Each row carries a <b>type</b>: <span class="vt vt-fair">Fair value</span>, <span class="vt vt-gc">Golden cross 50/200</span> or <span class="vt vt-both">Both</span>. Every row must first pass the fundamentals gate.</p>
+      <table class="method-table">
+        <thead><tr><th>Step</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Fundamentally strong</td><td>ROE ≥ 10%, net margin &gt; 0, free cash flow &gt; 0, debt/equity ≤ 2×, revenue growth ≥ 0 (when reported), forward P/E between 0 and 60</td></tr>
+          <tr><td>Own P/E history</td><td>Close at each fiscal year end ÷ that year's diluted EPS (Yahoo annual income statement) within the 3-year price history, plus today's trailing P/E. Points with P/E &gt; 150 or more than 4× away from today's are dropped (one-off charges, splits). Median of ≥ 3 points</td></tr>
+          <tr><td>Fair value type</td><td>Forward P/E ≤ 1.00× its own historical median (or ≤ 20 when there is no usable history). The bar is 1.00×, not higher, because forward P/E already sits below trailing P/E for any company growing earnings; close ≥ 95% of the 200 SMA and ≤ 25% above it; daily RSI ≤ 70</td></tr>
+          <tr><td>Golden cross 50/200 type</td><td>50 EMA crossed above the 200 EMA in the last 10 sessions; close above both; 50 EMA rising. Valuation is scored and shown; skipped if forward P/E &gt; 1.5× its history</td></tr>
+          <tr><td>Both</td><td>Meets both tests: fairly valued <em>and</em> a fresh 50/200 cross (+10 points)</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Value score (0–100), forward P/E = 55 points.</strong> Forward P/E vs own history: ≤ 0.70× 30, ≤ 0.80× 24, ≤ 0.90× 16, ≤ 1.00× 8. Forward P/E level: ≤ 12 15, ≤ 18 11, ≤ 25 6. Forward vs trailing P/E (earnings expected to grow): ≤ 0.85 10, &lt; 1 5. The other 45: financial quality ÷ 2 (up to 20), PEG ≤ 1 8 / ≤ 1.5 5 / ≤ 2 2, FCF yield ≥ 5% 7 / ≥ 3% 4 / ≥ 1.5% 2, revenue growth ≥ 10% +5, above the 200 SMA +5. Golden crosses add freshness (≤ 3 days +20, ≤ 6 +12, ≤ 10 +6). Shown at score ≥ 45, top 10.</p>
+      <p><strong>Plans.</strong> Fair value: market entry at the close; SL = higher of the 20-day low − 2% and close − 3 ATR, with at least 1.5 ATR and at most 15% of risk; TP1 2R; TP2 = fair price (forward EPS × own historical P/E, capped at +40%) when above TP1, else 3R. Golden cross: entry = cross-day close; SL = higher of 200 EMA at the cross − 3% and the 20-day low − 1%; TP1 2R; TP2 = the largest of 3R, the 52-week high and the fair price (capped at +40%); exit on a weekly close below the 200 EMA.</p>
+      <p><strong>Caveats.</strong> A stock can be "cheap vs its own history" because its future is worse (falling forecasts, disruption): check why. Forward P/E rests on analyst estimates, which can be stale. Annual EPS includes one-off items. The section fills over the first 2–3 runs while EPS history is fetched (120 tickers per run, refreshed weekly). It overlaps with the Positional block, which uses a PEG-based test instead.</p>
+    </div>
+  </details>
+
+  <details class="method-block">
     <summary>Fake-breakout detection, high-probability retests, liquidity filter, multi-timeframe RSI</summary>
     <div class="method-body">
       <p><strong>Liquidity filter (all sections).</strong> Before any pipeline runs, a ticker needs a price ≥ $10, a 20-session average volume ≥ 500K shares and average dollar volume ≥ $10M. Thin names produce unreliable breakouts, wide spreads and slippage. The funnel shows how many were dropped.</p>
@@ -2088,10 +2116,20 @@ def _render_methodology() -> str:
 PANEL_COLORS = {
     "breakout": "#2A6FDB", "watch": "#138A8A", "retest": "#C8961E", "trend": "#7B4FBF",
     "pullback": "#2E7D5B", "recovery": "#D9731A", "positional": "#1F3A5F", "diag": "#6B6B75",
-    "ema2050": "#6B8E23", "earlyrev": "#8D4E2A",
+    "ema2050": "#6B8E23", "earlyrev": "#8D4E2A", "value": "#A33A5A",
 }
 
 CATEGORY_GUIDE = {
+    "value": (
+        "Fundamentally strong companies (ROE ≥ 10%, profitable, positive free cash flow, debt/equity ≤ 2×, revenue not "
+        "shrinking) judged against their OWN past: today's forward P/E vs the stock's median P/E over the last ~3 fiscal "
+        "years. Forward P/E carries 55 of the 100 valuation points. Each row is typed: Fair value (forward P/E at or below its "
+        "history, price near or above the 200 SMA), Golden cross 50/200 (50 EMA crossed above the 200 EMA in the last 10 "
+        "sessions, price above both) or Both.",
+        "Weeks-to-months holds. Fair value: enter at the close, SL under the 20-day low (1.5–3 ATR, max 15%), TP1 2R, TP2 = "
+        "fair price (forward EPS × its historical P/E). Golden cross: enter at the cross-day close (skip if > 3% above it), "
+        "SL = higher of 200 EMA − 3% and 20-day low − 1%, exit on a weekly close below the 200 EMA. 'Both' rows are the "
+        "strongest. Check the latest filings and the earnings date before buying."),
     "earlyrev": (
         "Early bottoms in financially solid companies (ROE ≥ 10%, profitable, positive free cash flow, debt/equity ≤ 2×). "
         "⚠ Warning = a new 10-day low that pierces the lower band (20 EMA − 2 ATR) with ≥ 3 of 5 clues: RSI ≤ 30, rejection "
@@ -2173,6 +2211,8 @@ _TODAY_FIELDS = {
     "golden_cross": ("Golden ×",      "entry",   "stop",             "tp1"),
     "ema2050":    ("20/50 ×",         "entry",   "stop",             "tp1"),
     "early_reversal": ("Reversal",    "entry",   "stop",             "tp1"),
+    "fair_value": ("Fair value",      "close",   "stop",             "tp1"),
+    "golden_cross_50": ("GC 50/200",  "entry",   "stop",             "tp1"),
 }
 # (label, level key) per weekly-list kind
 _WEEK_FIELDS = {
@@ -2261,7 +2301,7 @@ _STRAT_LABELS = {"breakout": "Breakout", "watchlist": "Watchlist", "resistance":
                  "retest": "Break & retest", "holding": "Holding above", "supertrend": "Supertrend",
                  "support": "Near support", "reversal": "Reversal", "mtf_rsi": "MTF RSI", "recovery": "Recovery",
                  "positional": "Positional", "golden_cross": "Golden cross", "ema2050": "20/50 cross",
-                 "early_reversal": "Early reversal"}
+                 "early_reversal": "Early reversal", "fair_value": "Fair value", "golden_cross_50": "Golden cross 50/200"}
 
 
 def _mini_log(rows: list[dict], cap: int = 8) -> str:
@@ -2360,6 +2400,69 @@ must be ▲. SL = lowest low since the warning − 0.1 ATR (minimum 0.5 ATR of r
 """
 
 
+_VT_CLS = {"Fair value": "vt-fair", "Golden cross 50/200": "vt-gc", "Both": "vt-both"}
+_VAL_CLS = {"Below history": "pos", "In line": "pos", "Above history": "warn", "Well above history": "neg", "No history": ""}
+
+
+def _render_value_table(rows: list[dict]) -> str:
+    if not rows:
+        return _empty("No fundamentally strong, fairly valued names or fresh 50/200 golden crosses today "
+                      "(or fundamentals and EPS history are still being cached; this fills in over the first 2–3 runs).")
+    sm = lambda x: f'<br><span class="dim nw" style="font-size:10px">{x}</span>'
+    body = []
+    for r in rows:
+        pl = r.get("plan") or {}
+        vt = r.get("value_type", "")
+        if r.get("hist_pe"):
+            lo, hi = r.get("hist_pe_range") or (None, None)
+            rng = f' ({lo:.0f}–{hi:.0f})' if lo is not None else ""
+            pe_cell = (f'<b>{_fmt(r.get("forward_pe"), ".1f")}</b> vs {r["hist_pe"]:.1f} = <b>{r["pe_ratio_vs_hist"]:.2f}×</b>'
+                       + sm(f'own median{rng}, {r.get("hist_pe_points", 0)} pts'))
+        else:
+            pe_cell = f'<b>{_fmt(r.get("forward_pe"), ".1f")}</b>' + sm("no usable P/E history")
+        cross = "—"
+        if r.get("cross_date"):
+            cross = ('<span class="streak">today</span>' if r["cross_age"] == 0 else f'{r["cross_age"]}d ago') + sm(escape(r["cross_date"][5:]))
+        de = "—" if r.get("debt_to_equity") is None else f'{r["debt_to_equity"] / 100:.2f}×'
+        peg = "—" if not r.get("peg") else f'{r["peg"]:.2f}'
+        fair = "—" if not r.get("fair_price") else _fmt(r["fair_price"], ".2f") + sm(_ret(r.get("upside_pct")))
+        e_mark = {"buy_stop": "↑", "buy_limit": "↓"}.get(pl.get("entry_type"), "")
+        body.append(f"""
+<tr>
+  <td class="ticker">{_tk(r)}</td>
+  <td><span class="vt {_VT_CLS.get(vt, "")}">{escape(vt)}</span></td>
+  <td class="{_score_class(r["score"])} num mono nw">{_fmt(r["score"], ".0f")}{sm(f'P/E {r.get("forward_pe_pts", 0)}/55')}</td>
+  <td class="nw"><span class="tag {_VAL_CLS.get(r.get("valuation_label"), "")}">{escape(r.get("valuation_label", ""))}</span></td>
+  <td class="num mono nw">{pe_cell}</td>
+  <td class="num mono nw">{_fmt(r.get("trailing_pe"), ".1f")}{sm("PEG " + peg)}</td>
+  <td class="num mono nw">{_pct(r.get("roe"))} · {_pct(r.get("profit_margin"))}{sm(f'FCF {_pct(r.get("fcf_yield"), 1)} · rev {_pct(r.get("revenue_growth"))} · D/E {de}')}</td>
+  <td class="num mono nw">{cross}</td>
+  <td class="num mono nw">{r["pct_above_200"]:+.1f}%</td>
+  <td class="num mono nw">{e_mark}{_fmt(pl.get("entry"), ".2f")}{sm("now " + _fmt(r.get("close"), ".2f"))}</td>
+  <td class="num mono nw">{_fmt(pl.get("stop"), ".2f")}{sm(_fmt(pl.get("risk_pct"), ".1f") + "%")}</td>
+  <td class="num mono nw">{_fmt(pl.get("tp1"), ".2f")}{sm(_fmt(pl.get("tp2"), ".2f"))}</td>
+  <td class="num mono nw">{fair}</td>
+  <td>{_render_sector_cell(r.get("sector", ""), r.get("sector_rank"))}</td>
+</tr>""")
+    return f"""
+<div style="overflow-x:auto">
+<table class="candidates">
+  <thead><tr><th>Ticker</th><th>Type</th><th class="num">Score</th><th>Valuation</th>
+  <th class="num">Fwd P/E vs own history</th><th class="num">Trailing P/E<br>PEG</th>
+  <th class="num">ROE · margin<br>FCF · rev · D/E</th><th class="num">50/200<br>cross</th><th class="num">vs 200<br>SMA</th>
+  <th class="num">Entry</th><th class="num">SL<br>risk</th><th class="num">TP1 (2R)<br>TP2</th>
+  <th class="num">Fair price<br>upside</th><th>Sector</th></tr></thead>
+  <tbody>{"".join(body)}</tbody>
+</table>
+</div>
+<p class="dim" style="font-size:11px;margin-top:6px;">Own historical P/E = median of (close at each fiscal year end ÷ that
+year's diluted EPS) over the last ~3 years plus today's trailing P/E; outliers (P/E &gt; 150, or 4× away from today's) are
+dropped. Fair price = forward EPS × that historical P/E, i.e. what the stock would trade at if it returned to its usual
+multiple (TP2 uses it, capped at +40%). "No history" rows (fewer than 3 usable points) count as fair only at a forward P/E
+≤ 20 and score 0 of the 30 history points. Golden-cross rows valued &gt; 1.5× their history are skipped.</p>
+"""
+
+
 def _render_ema2050_table(rows: list[dict]) -> str:
     if not rows:
         return _empty("No 20/50 EMA crosses in the last 5 sessions.")
@@ -2438,6 +2541,11 @@ def _mini_today(items: list[tuple[str, dict]], cap: int = 10) -> str:
             label = f'ST flip {r["days_since_flip"]}d ago'
         elif kind == "golden_cross" and r.get("cross_age") is not None:
             label = f'Golden × {r["cross_age"]}d ago'
+        elif kind == "fair_value":
+            label = "Fair value" + (f' · {r["upside_pct"]:.0f}% to fair' if r.get("upside_pct") else "")
+        elif kind == "golden_cross_50":
+            label = (f'Both · GC {r.get("cross_age", 0)}d' if r.get("value_type") == "Both"
+                     else f'GC 50/200 {r.get("cross_age", 0)}d ago')
         elif kind == "early_reversal":
             age = r.get("confirm_age", 0)
             label = ((f'Rev BUY {age}d ago' if age else "Rev BUY today") if r.get("status") == "confirmed"
@@ -2467,6 +2575,8 @@ def _mini_week(items: list[tuple[str, dict]], today_str: str, cap: int = 8) -> s
     for kind, r in items[:cap]:
         if kind == "setup":   # short labels keep the compact list inside its column
             label, level = _TODAY_FIELDS.get(r["setup"], (_SETUP_LABELS.get(r["setup"], r["setup"]),))[0], r.get("level")
+            if r.get("value_type") == "Both":
+                label = "Both (GC + fair)"
         else:
             label, lk = _WEEK_FIELDS[kind]
             level = r.get(lk)
@@ -2532,7 +2642,8 @@ _ORDER_LABEL = {"market": "Market", "buy_stop": "Buy-stop ↑", "buy_limit": "Bu
 _STRATEGY_BLOCK = {"breakout": "breakout", "watchlist": "watch", "resistance": "watch", "retest": "retest",
                    "holding": "retest", "supertrend": "trend", "support": "pullback", "reversal": "pullback",
                    "mtf_rsi": "pullback", "recovery": "recovery", "positional": "positional",
-                   "golden_cross": "positional", "ema2050": "ema2050", "early_reversal": "earlyrev"}
+                   "golden_cross": "positional", "ema2050": "ema2050", "early_reversal": "earlyrev",
+                   "fair_value": "value", "golden_cross_50": "value"}
 
 
 def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str) -> str:
@@ -2788,6 +2899,8 @@ def render(
     ema2050: list[dict] | None = None,
     early_reversal: list[dict] | None = None,
     recent_earlyrev: list[dict] | None = None,
+    value: list[dict] | None = None,
+    recent_value: list[dict] | None = None,
     trade_logs: dict | None = None,
     trade_scoreboards: dict | None = None,
     strategy_scoreboards: dict | None = None,
@@ -2807,11 +2920,12 @@ def render(
     rq_res, rq_ret, rq_pb, rq_pos = L(recent_resistance), L(recent_retest), L(recent_pullback), L(recent_positional)
     golden_cross, ema2050 = L(golden_cross), L(ema2050)
     early_reversal, rq_rev = L(early_reversal), L(recent_earlyrev)
+    value, rq_val = L(value), L(recent_value)
     trade_logs, trade_scoreboards, strategy_scoreboards = trade_logs or {}, trade_scoreboards or {}, strategy_scoreboards or {}
     CAT_STRATS = {"breakout": ["breakout"], "watch": ["watchlist", "resistance"], "retest": ["retest", "holding"],
                   "trend": ["supertrend"], "pullback": ["support", "reversal", "mtf_rsi"], "recovery": ["recovery"],
                   "positional": ["positional", "golden_cross"], "ema2050": ["ema2050"],
-                  "earlyrev": ["early_reversal"]}
+                  "earlyrev": ["early_reversal"], "value": ["fair_value", "golden_cross_50"]}
 
     def track(cid: str) -> str:
         """Per-strategy scoreboards + full signal log for a block's Full detail."""
@@ -2828,13 +2942,14 @@ def render(
         "Near support": support, "Reversal": reversal, "MTF RSI": mtf_rsi,
         "Recovery": recovery, "Positional": positional,
         "Golden cross": golden_cross, "EMA 20/50 cross": ema2050, "Early reversal": early_reversal,
+        "Fair value / GC 50/200": value,
     }
     sections_by_ticker: dict[str, set] = {}
     for name, rows in section_rows.items():
         for r in rows:
             sections_by_ticker.setdefault(r["ticker"], set()).add(name)
     for rows in list(section_rows.values()) + [high_prob, fake, rq, rq_wl, rq_st, rq_rec, rq_res, rq_ret, rq_pb, rq_pos,
-                                               rq_rev, *trade_logs.values()]:
+                                               rq_rev, rq_val, *trade_logs.values()]:
         for r in rows:
             r["confluence"] = sorted(sections_by_ticker.get(r["ticker"], ()))
     multi = sorted(((t, sorted(sec)) for t, sec in sections_by_ticker.items() if len(sec) >= 2),
@@ -2901,6 +3016,15 @@ def render(
          + _render_earlyrev_table(early_reversal)
          + _history("This week's quality early reversals", len(rq_rev), _render_setup_history_table(rq_rev, date_str))
          + track("earlyrev"),
+         None),
+        ("value", "Fair value &amp; golden cross 50/200: strong fundamentals",
+         [(r.get("strategy", "fair_value"), r) for r in value],
+         [("setup", r) for r in rq_val],
+         _sub("Today's fair-value &amp; 50/200 golden-cross names",
+              f"type shown per row · forward P/E vs own history weighted most · top {f.get('max_value_cap', 10)}")
+         + _render_value_table(value)
+         + _history("This week's quality fair-value / golden-cross names", len(rq_val), _render_setup_history_table(rq_val, date_str))
+         + track("value"),
          None),
     ]
     week_override = {}
