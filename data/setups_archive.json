@@ -8131,7 +8131,7 @@
     "entry_type": "market",
     "risk_pct": 5.07
    },
-   "shown": true,
+   "shown": false,
    "value_type": "Fair value"
   },
   {
@@ -8321,6 +8321,29 @@
   {
    "date": "2026-11-29",
    "setup": "fair_value",
+   "ticker": "FTNT",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 63.0,
+   "close": 139.48,
+   "level": 139.48,
+   "stop": null,
+   "target": null,
+   "high_probability": false,
+   "plan": {
+    "entry": 139.48,
+    "stop": 118.56,
+    "tp1": 181.32,
+    "tp2": 202.25,
+    "entry_type": "market",
+    "risk_pct": 15.0
+   },
+   "shown": false,
+   "value_type": "Fair value"
+  },
+  {
+   "date": "2026-11-29",
+   "setup": "fair_value",
    "ticker": "WDAY",
    "sector": "Unknown",
    "sector_rank": null,
@@ -8482,6 +8505,29 @@
   {
    "date": "2026-11-29",
    "setup": "fair_value",
+   "ticker": "ANET",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 71.0,
+   "close": 174.73,
+   "level": 174.73,
+   "stop": null,
+   "target": null,
+   "high_probability": false,
+   "plan": {
+    "entry": 174.73,
+    "stop": 151.42,
+    "tp1": 221.35,
+    "tp2": 244.62,
+    "entry_type": "market",
+    "risk_pct": 13.34
+   },
+   "shown": false,
+   "value_type": "Fair value"
+  },
+  {
+   "date": "2026-11-29",
+   "setup": "fair_value",
    "ticker": "APP",
    "sector": "Unknown",
    "sector_rank": null,
@@ -8499,7 +8545,7 @@
     "entry_type": "market",
     "risk_pct": 15.0
    },
-   "shown": true,
+   "shown": false,
    "value_type": "Fair value"
   },
   {
@@ -8919,22 +8965,22 @@
   {
    "date": "2026-11-29",
    "setup": "fair_value",
-   "ticker": "PGR",
+   "ticker": "PG",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 49.0,
-   "close": 239.14,
-   "level": 239.14,
+   "score": 44.5,
+   "close": 172.86,
+   "level": 172.86,
    "stop": null,
    "target": null,
    "high_probability": false,
    "plan": {
-    "entry": 239.14,
-    "stop": 223.81,
-    "tp1": 269.81,
-    "tp2": 285.14,
+    "entry": 172.86,
+    "stop": 163.63,
+    "tp1": 191.32,
+    "tp2": 200.56,
     "entry_type": "market",
-    "risk_pct": 6.41
+    "risk_pct": 5.34
    },
    "shown": false,
    "value_type": "Fair value"
@@ -8991,7 +9037,7 @@
    "ticker": "PSX",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 59.5,
+   "score": 78.5,
    "close": 242.12,
    "level": 242.12,
    "stop": null,
@@ -9001,7 +9047,7 @@
     "entry": 242.12,
     "stop": 226.22,
     "tp1": 273.91,
-    "tp2": 289.81,
+    "tp2": 321.14,
     "entry_type": "market",
     "risk_pct": 6.57
    },
@@ -9103,6 +9149,29 @@
   {
    "date": "2026-11-29",
    "setup": "fair_value",
+   "ticker": "SPOT",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 71.0,
+   "close": 620.38,
+   "level": 620.38,
+   "stop": null,
+   "target": null,
+   "high_probability": false,
+   "plan": {
+    "entry": 620.38,
+    "stop": 558.63,
+    "tp1": 743.88,
+    "tp2": 868.53,
+    "entry_type": "market",
+    "risk_pct": 9.95
+   },
+   "shown": false,
+   "value_type": "Fair value"
+  },
+  {
+   "date": "2026-11-29",
+   "setup": "fair_value",
    "ticker": "SYK",
    "sector": "Unknown",
    "sector_rank": null,
@@ -9149,6 +9218,29 @@
   {
    "date": "2026-11-29",
    "setup": "fair_value",
+   "ticker": "TMO",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 59.5,
+   "close": 683.04,
+   "level": 683.04,
+   "stop": null,
+   "target": null,
+   "high_probability": false,
+   "plan": {
+    "entry": 683.04,
+    "stop": 648.37,
+    "tp1": 752.38,
+    "tp2": 930.85,
+    "entry_type": "market",
+    "risk_pct": 5.08
+   },
+   "shown": false,
+   "value_type": "Fair value"
+  },
+  {
+   "date": "2026-11-29",
+   "setup": "fair_value",
    "ticker": "TYL",
    "sector": "Unknown",
    "sector_rank": null,
@@ -9172,10 +9264,56 @@
   {
    "date": "2026-11-29",
    "setup": "fair_value",
+   "ticker": "UNP",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 48.0,
+   "close": 297.89,
+   "level": 297.89,
+   "stop": null,
+   "target": null,
+   "high_probability": false,
+   "plan": {
+    "entry": 297.89,
+    "stop": 280.52,
+    "tp1": 332.62,
+    "tp2": 349.99,
+    "entry_type": "market",
+    "risk_pct": 5.83
+   },
+   "shown": false,
+   "value_type": "Fair value"
+  },
+  {
+   "date": "2026-11-29",
+   "setup": "fair_value",
+   "ticker": "VEEV",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 68.0,
+   "close": 271.6,
+   "level": 271.6,
+   "stop": null,
+   "target": null,
+   "high_probability": false,
+   "plan": {
+    "entry": 271.6,
+    "stop": 254.06,
+    "tp1": 306.67,
+    "tp2": 380.24,
+    "entry_type": "market",
+    "risk_pct": 6.46
+   },
+   "shown": false,
+   "value_type": "Fair value"
+  },
+  {
+   "date": "2026-11-29",
+   "setup": "fair_value",
    "ticker": "VLO",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 61.0,
+   "score": 91.0,
    "close": 323.0,
    "level": 323.0,
    "stop": null,
@@ -9185,9 +9323,55 @@
     "entry": 323.0,
     "stop": 299.67,
     "tp1": 369.65,
-    "tp2": 392.98,
+    "tp2": 452.2,
     "entry_type": "market",
     "risk_pct": 7.22
+   },
+   "shown": true,
+   "value_type": "Fair value"
+  },
+  {
+   "date": "2026-11-29",
+   "setup": "fair_value",
+   "ticker": "VRTX",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 50.0,
+   "close": 534.57,
+   "level": 534.57,
+   "stop": null,
+   "target": null,
+   "high_probability": false,
+   "plan": {
+    "entry": 534.57,
+    "stop": 492.84,
+    "tp1": 618.03,
+    "tp2": 659.75,
+    "entry_type": "market",
+    "risk_pct": 7.81
+   },
+   "shown": false,
+   "value_type": "Fair value"
+  },
+  {
+   "date": "2026-11-29",
+   "setup": "fair_value",
+   "ticker": "WCN",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 58.0,
+   "close": 186.24,
+   "level": 186.24,
+   "stop": null,
+   "target": null,
+   "high_probability": false,
+   "plan": {
+    "entry": 186.24,
+    "stop": 172.75,
+    "tp1": 213.21,
+    "tp2": 260.74,
+    "entry_type": "market",
+    "risk_pct": 7.24
    },
    "shown": false,
    "value_type": "Fair value"
@@ -9221,7 +9405,7 @@
    "ticker": "XOM",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 59.0,
+   "score": 75.0,
    "close": 160.18,
    "level": 160.18,
    "stop": null,
@@ -9231,7 +9415,7 @@
     "entry": 160.18,
     "stop": 153.54,
     "tp1": 173.47,
-    "tp2": 180.11,
+    "tp2": 187.28,
     "entry_type": "market",
     "risk_pct": 4.15
    },
@@ -9290,7 +9474,7 @@
    "ticker": "NXPI",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 61.5,
+   "score": 91.5,
    "close": 253.19,
    "level": 253.19,
    "stop": null,
@@ -9300,11 +9484,11 @@
     "entry": 253.19,
     "stop": 222.55,
     "tp1": 314.47,
-    "tp2": 345.12,
+    "tp2": 354.47,
     "entry_type": "market",
     "risk_pct": 12.1
    },
-   "shown": false,
+   "shown": true,
    "value_type": "Fair value"
   },
   {
@@ -9350,7 +9534,7 @@
     "entry_type": "market",
     "risk_pct": 8.52
    },
-   "shown": true,
+   "shown": false,
    "value_type": "Fair value"
   },
   {
@@ -9382,7 +9566,7 @@
    "ticker": "ADSK",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 71.0,
+   "score": 101.0,
    "close": 251.88,
    "level": 251.88,
    "stop": 235.0,
@@ -9392,11 +9576,11 @@
     "entry": 259.48,
     "stop": 235.0,
     "tp1": 308.45,
-    "tp2": 332.93,
+    "tp2": 363.27,
     "entry_type": "market",
     "risk_pct": 9.43
    },
-   "shown": false,
+   "shown": true,
    "value_type": "Both"
   },
   {

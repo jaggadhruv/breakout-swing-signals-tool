@@ -272,28 +272,68 @@
  "ADSK": {
   "debt_to_equity": 123.147,
   "earnings_growth": 0.675,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2023-01-31",
+    3.78
+   ],
+   [
+    "2024-01-31",
+    4.19
+   ],
+   [
+    "2025-01-31",
+    5.12
+   ],
+   [
+    "2026-01-31",
+    5.23
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 14.2001,
   "forward_pe": 17.737904,
   "free_cashflow": 3178249984.0,
   "market_cap": 52391038976.0,
-  "peg": 6.07,
+  "peg": 3.43,
   "profit_margin": 0.22996001,
   "revenue_growth": 0.166,
   "roe": 0.55483,
+  "trailing_eps": 8.05,
   "trailing_pe": 31.28944
  },
  "AJG": {
   "debt_to_equity": 56.038,
   "earnings_growth": 0.49,
-  "fetched": "2026-11-27",
-  "forward_pe": 19.769762,
+  "eps_history": [
+   [
+    "2022-12-31",
+    5.19
+   ],
+   [
+    "2023-12-31",
+    4.42
+   ],
+   [
+    "2024-12-31",
+    6.5
+   ],
+   [
+    "2025-12-31",
+    5.74
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 14.79312,
+  "forward_pe": 19.772705,
   "free_cashflow": 2761325056.0,
-  "market_cap": 74973184000.0,
-  "peg": 5.73,
+  "market_cap": 75001389056.0,
+  "peg": 6.09,
   "profit_margin": 0.10775,
   "revenue_growth": 0.209,
   "roe": 0.072119996,
-  "trailing_pe": 44.639694
+  "trailing_eps": 6.55,
+  "trailing_pe": 44.656487
  },
  "ALAB": {
   "debt_to_equity": 2.574,
@@ -456,27 +496,67 @@
  "AMZN": {
   "debt_to_equity": 49.681,
   "earnings_growth": -0.031,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2022-12-31",
+    -0.27
+   ],
+   [
+    "2023-12-31",
+    2.9
+   ],
+   [
+    "2024-12-31",
+    5.53
+   ],
+   [
+    "2025-12-31",
+    7.17
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 10.92608,
   "forward_pe": 23.258112,
   "free_cashflow": -34731749376.0,
   "market_cap": 2747834564608.0,
-  "peg": 0.56,
+  "peg": 0.53,
   "profit_margin": 0.16900998,
   "revenue_growth": 0.121,
   "roe": 0.27416,
+  "trailing_eps": 12.37,
   "trailing_pe": 20.54325
  },
  "ANET": {
   "debt_to_equity": null,
   "earnings_growth": 0.821,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.0675
+   ],
+   [
+    "2023-12-31",
+    1.645
+   ],
+   [
+    "2024-12-31",
+    2.23
+   ],
+   [
+    "2025-12-31",
+    2.75
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 6.037,
   "forward_pe": 28.943182,
   "free_cashflow": 3001337600.0,
   "market_cap": 220754296832.0,
-  "peg": 1.1,
+  "peg": 1.02,
   "profit_margin": 0.39966,
   "revenue_growth": 0.585,
   "roe": 0.33519,
+  "trailing_eps": 3.73,
   "trailing_pe": 46.8445
  },
  "ANF": {
@@ -495,15 +575,35 @@
  "AON": {
   "debt_to_equity": 283.332,
   "earnings_growth": 0.057,
-  "fetched": "2026-11-27",
-  "forward_pe": 17.189669,
+  "eps_history": [
+   [
+    "2022-12-31",
+    12.14
+   ],
+   [
+    "2023-12-31",
+    12.51
+   ],
+   [
+    "2024-12-31",
+    12.49
+   ],
+   [
+    "2025-12-31",
+    17.02
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 20.21267,
+  "forward_pe": 17.238197,
   "free_cashflow": 4397250048.0,
-  "market_cap": 73722494976.0,
-  "peg": 0.51,
+  "market_cap": 73921929216.0,
+  "peg": 0.53,
   "profit_margin": 0.22239,
   "revenue_growth": 0.026,
   "roe": 0.43375,
-  "trailing_pe": 19.019703
+  "trailing_eps": 18.27,
+  "trailing_pe": 19.071154
  },
  "APP": {
   "debt_to_equity": 106.592,
@@ -875,15 +975,35 @@
  "BRO": {
   "debt_to_equity": 64.241,
   "earnings_growth": -0.01,
-  "fetched": "2026-11-26",
-  "forward_pe": 16.4997,
+  "eps_history": [
+   [
+    "2022-12-31",
+    2.37
+   ],
+   [
+    "2023-12-31",
+    3.05
+   ],
+   [
+    "2024-12-31",
+    3.46
+   ],
+   [
+    "2025-12-31",
+    3.16
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 4.75342,
+  "forward_pe": 16.48918,
   "free_cashflow": 1209750016.0,
-  "market_cap": 26014590976.0,
-  "peg": 2.55,
+  "market_cap": 25998006272.0,
+  "peg": 2.75,
   "profit_margin": 0.17875,
   "revenue_growth": 0.097,
   "roe": 0.09797,
-  "trailing_pe": 24.81962
+  "trailing_eps": 3.16,
+  "trailing_pe": 24.803797
  },
  "BTI": {
   "debt_to_equity": 72.154,
@@ -1078,14 +1198,34 @@
  "CHKP": {
   "debt_to_equity": 74.914,
   "earnings_growth": -0.444,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2022-12-31",
+    6.31
+   ],
+   [
+    "2023-12-31",
+    7.1
+   ],
+   [
+    "2024-12-31",
+    7.46
+   ],
+   [
+    "2025-12-31",
+    9.62
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 11.04066,
   "forward_pe": 15.268109,
   "free_cashflow": 716437504.0,
   "market_cap": 17211105280.0,
-  "peg": 3.0,
+  "peg": 3.09,
   "profit_margin": 0.31744,
   "revenue_growth": -0.011,
   "roe": 0.30609,
+  "trailing_eps": 8.31,
   "trailing_pe": 20.285198
  },
  "CHRD": {
@@ -1887,15 +2027,35 @@
  "DOCU": {
   "debt_to_equity": 10.654,
   "earnings_growth": 0.333,
-  "fetched": "2026-11-26",
-  "forward_pe": 15.481063,
+  "eps_history": [
+   [
+    "2023-01-31",
+    -0.49
+   ],
+   [
+    "2024-01-31",
+    0.36
+   ],
+   [
+    "2025-01-31",
+    5.08
+   ],
+   [
+    "2026-01-31",
+    1.48
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 5.21605,
+  "forward_pe": 15.473394,
   "free_cashflow": 1312730880.0,
-  "market_cap": 15092372480.0,
-  "peg": 2.02,
+  "market_cap": 15084896256.0,
+  "peg": 2.11,
   "profit_margin": 0.09816,
   "revenue_growth": 0.094,
   "roe": 0.17803,
-  "trailing_pe": 49.237804
+  "trailing_eps": 1.64,
+  "trailing_pe": 49.213413
  },
  "DRI": {
   "debt_to_equity": 415.302,
@@ -2195,15 +2355,35 @@
  "ESTC": {
   "debt_to_equity": 44.498,
   "earnings_growth": null,
-  "fetched": "2026-11-26",
-  "forward_pe": 20.830143,
+  "eps_history": [
+   [
+    "2023-04-30",
+    -2.47
+   ],
+   [
+    "2024-04-30",
+    0.59
+   ],
+   [
+    "2025-04-30",
+    -1.04
+   ],
+   [
+    "2026-04-30",
+    3.43
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 3.98173,
+  "forward_pe": 21.16668,
   "free_cashflow": 498364992.0,
-  "market_cap": 8766700544.0,
+  "market_cap": 8908337152.0,
   "peg": null,
   "profit_margin": 0.22783001,
   "revenue_growth": 0.171,
   "roe": 0.38222,
-  "trailing_pe": 20.839197
+  "trailing_eps": 3.98,
+  "trailing_pe": 21.175879
  },
  "EW": {
   "debt_to_equity": 6.427,
@@ -2490,14 +2670,34 @@
  "FTNT": {
   "debt_to_equity": 24.947,
   "earnings_growth": 0.387,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.06
+   ],
+   [
+    "2023-12-31",
+    1.46
+   ],
+   [
+    "2024-12-31",
+    2.26
+   ],
+   [
+    "2025-12-31",
+    2.42
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 3.90142,
   "forward_pe": 35.751083,
   "free_cashflow": 2487812608.0,
   "market_cap": 102477316096.0,
-  "peg": 1.2,
+  "peg": 1.23,
   "profit_margin": 0.28959998,
   "revenue_growth": 0.205,
   "roe": 1.53077,
+  "trailing_eps": 3.06,
   "trailing_pe": 45.5817
  },
  "FTV": {
@@ -2746,14 +2946,34 @@
  "HD": {
   "debt_to_equity": 341.739,
   "earnings_growth": 0.028,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2023-01-31",
+    16.69
+   ],
+   [
+    "2024-01-31",
+    15.11
+   ],
+   [
+    "2025-01-31",
+    14.91
+   ],
+   [
+    "2026-01-31",
+    14.23
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 15.74606,
   "forward_pe": 22.999403,
   "free_cashflow": 11576625152.0,
   "market_cap": 361372188672.0,
-  "peg": 244.48,
+  "peg": 255.21,
   "profit_margin": 0.08375,
   "revenue_growth": 0.049,
   "roe": 0.94803,
+  "trailing_eps": 14.4,
   "trailing_pe": 25.149305
  },
  "HON": {
@@ -3002,15 +3222,35 @@
  "IOT": {
   "debt_to_equity": 4.338,
   "earnings_growth": null,
-  "fetched": "2026-11-26",
-  "forward_pe": 40.99502,
+  "eps_history": [
+   [
+    "2023-01-31",
+    -0.48
+   ],
+   [
+    "2024-01-31",
+    -0.54
+   ],
+   [
+    "2025-01-31",
+    -0.28
+   ],
+   [
+    "2026-01-31",
+    -0.02
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 0.94792,
+  "forward_pe": 42.324245,
   "free_cashflow": 260455008.0,
-  "market_cap": 22756618240.0,
+  "market_cap": 23494479872.0,
   "peg": null,
   "profit_margin": 0.04901,
   "revenue_growth": 0.299,
   "roe": 0.0643,
-  "trailing_pe": 277.57144
+  "trailing_eps": 0.14,
+  "trailing_pe": 286.5714
  },
  "ISRG": {
   "debt_to_equity": null,
@@ -3442,15 +3682,35 @@
  "LOW": {
   "debt_to_equity": null,
   "earnings_growth": 0.034,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2023-01-31",
+    10.17
+   ],
+   [
+    "2024-01-31",
+    13.2
+   ],
+   [
+    "2025-01-31",
+    12.23
+   ],
+   [
+    "2026-01-31",
+    11.85
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 12.73316,
   "forward_pe": 18.57041,
   "free_cashflow": 6567499776.0,
   "market_cap": 132665401344.0,
-  "peg": 29.99,
+  "peg": 31.25,
   "profit_margin": 0.072519995,
   "revenue_growth": 0.093,
   "roe": null,
-  "trailing_pe": 19.837248
+  "trailing_eps": 11.96,
+  "trailing_pe": 19.770903
  },
  "LPG": {
   "debt_to_equity": 52.263,
@@ -3626,14 +3886,34 @@
  "MCO": {
   "debt_to_equity": 223.271,
   "earnings_growth": 0.178,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2022-12-31",
+    7.44
+   ],
+   [
+    "2023-12-31",
+    8.73
+   ],
+   [
+    "2024-12-31",
+    11.26
+   ],
+   [
+    "2025-12-31",
+    13.67
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 18.59799,
   "forward_pe": 26.236168,
   "free_cashflow": 2534625024.0,
   "market_cap": 84132610048.0,
-  "peg": 3.68,
+  "peg": 3.72,
   "profit_margin": 0.35262,
   "revenue_growth": 0.008,
   "roe": 0.76741,
+  "trailing_eps": 16.39,
   "trailing_pe": 29.770594
  },
  "MDB": {
@@ -4211,28 +4491,68 @@
  "NXPI": {
   "debt_to_equity": 88.071,
   "earnings_growth": 0.403,
-  "fetched": "2026-11-28",
+  "eps_history": [
+   [
+    "2022-12-31",
+    10.55
+   ],
+   [
+    "2023-12-31",
+    10.7
+   ],
+   [
+    "2024-12-31",
+    9.73
+   ],
+   [
+    "2025-12-31",
+    7.95
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 18.34022,
   "forward_pe": 13.805179,
   "free_cashflow": 4086625024.0,
   "market_cap": 63817297920.0,
-  "peg": 1.15,
+  "peg": 1.09,
   "profit_margin": 0.23395,
   "revenue_growth": 0.193,
   "roe": 0.28674,
+  "trailing_eps": 12.71,
   "trailing_pe": 19.920536
  },
  "OKTA": {
   "debt_to_equity": 0.76,
   "earnings_growth": 0.757,
-  "fetched": "2026-11-26",
-  "forward_pe": 46.08462,
+  "eps_history": [
+   [
+    "2023-01-31",
+    -5.16
+   ],
+   [
+    "2024-01-31",
+    -2.17
+   ],
+   [
+    "2025-01-31",
+    0.06
+   ],
+   [
+    "2026-01-31",
+    1.31
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 4.37825,
+  "forward_pe": 47.384228,
   "free_cashflow": 1037625024.0,
-  "market_cap": 35273617408.0,
-  "peg": 1.34,
+  "market_cap": 36268351488.0,
+  "peg": 1.31,
   "profit_margin": 0.09632,
   "revenue_growth": 0.106,
   "roe": 0.043130003,
-  "trailing_pe": 121.548195
+  "trailing_eps": 1.66,
+  "trailing_pe": 124.97591
  },
  "ORCL": {
   "debt_to_equity": 251.716,
@@ -4473,15 +4793,35 @@
  "PAYC": {
   "debt_to_equity": 116.429,
   "earnings_growth": 0.526,
-  "fetched": "2026-11-26",
-  "forward_pe": 16.360098,
+  "eps_history": [
+   [
+    "2022-12-31",
+    4.84
+   ],
+   [
+    "2023-12-31",
+    5.88
+   ],
+   [
+    "2024-12-31",
+    8.92
+   ],
+   [
+    "2025-12-31",
+    8.08
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 15.12766,
+  "forward_pe": 16.231857,
   "free_cashflow": 608312512.0,
-  "market_cap": 11145660416.0,
-  "peg": 0.81,
+  "market_cap": 11058292736.0,
+  "peg": 0.82,
   "profit_margin": 0.23281,
   "revenue_growth": 0.102,
   "roe": 0.42215002,
-  "trailing_pe": 23.660612
+  "trailing_eps": 10.46,
+  "trailing_pe": 23.475143
  },
  "PAYS": {
   "debt_to_equity": 9.492,
@@ -4512,15 +4852,35 @@
  "PCTY": {
   "debt_to_equity": 16.231,
   "earnings_growth": 0.244,
-  "fetched": "2026-11-26",
-  "forward_pe": 17.746502,
+  "eps_history": [
+   [
+    "2022-06-30",
+    1.61
+   ],
+   [
+    "2023-06-30",
+    2.49
+   ],
+   [
+    "2024-06-30",
+    3.63
+   ],
+   [
+    "2026-06-30",
+    4.92
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 10.10509,
+  "forward_pe": 17.914734,
   "free_cashflow": 520204640.0,
-  "market_cap": 9318581248.0,
-  "peg": 1.26,
+  "market_cap": 9406918656.0,
+  "peg": 1.31,
   "profit_margin": 0.15395,
   "revenue_growth": 0.107,
   "roe": 0.24801001,
-  "trailing_pe": 34.028465
+  "trailing_eps": 5.2,
+  "trailing_pe": 34.81346
  },
  "PDD": {
   "debt_to_equity": 1.005,
@@ -4617,28 +4977,68 @@
  "PG": {
   "debt_to_equity": 70.343,
   "earnings_growth": 0.008,
-  "fetched": "2026-11-26",
-  "forward_pe": 23.327435,
+  "eps_history": [
+   [
+    "2023-06-30",
+    5.9
+   ],
+   [
+    "2024-06-30",
+    6.02
+   ],
+   [
+    "2025-06-30",
+    6.51
+   ],
+   [
+    "2026-06-30",
+    6.62
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 7.42602,
+  "forward_pe": 23.27761,
   "free_cashflow": 12652999680.0,
-  "market_cap": 401509548032.0,
-  "peg": 6.46,
+  "market_cap": 400651976704.0,
+  "peg": 6.6,
   "profit_margin": 0.18229,
   "revenue_growth": 0.04,
   "roe": 0.29609,
-  "trailing_pe": 26.088856
+  "trailing_eps": 6.64,
+  "trailing_pe": 26.033133
  },
  "PGR": {
   "debt_to_equity": 24.327,
   "earnings_growth": -0.018,
-  "fetched": "2026-11-26",
-  "forward_pe": 14.870532,
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.18
+   ],
+   [
+    "2023-12-31",
+    6.58
+   ],
+   [
+    "2024-12-31",
+    14.4
+   ],
+   [
+    "2025-12-31",
+    19.23
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 16.05188,
+  "forward_pe": 14.8979435,
   "free_cashflow": 13018125312.0,
-  "market_cap": 137896984576.0,
-  "peg": 0.49,
+  "market_cap": 138151165952.0,
+  "peg": 0.51,
   "profit_margin": 0.12674,
   "revenue_growth": 0.03,
   "roe": 0.33238998,
-  "trailing_pe": 11.875622
+  "trailing_eps": 19.89,
+  "trailing_pe": 12.023128
  },
  "PH": {
   "debt_to_equity": 108.762,
@@ -4827,28 +5227,68 @@
  "PSX": {
   "debt_to_equity": 52.193,
   "earnings_growth": 42.99,
-  "fetched": "2026-11-26",
-  "forward_pe": 7.571938,
+  "eps_history": [
+   [
+    "2022-12-31",
+    23.27
+   ],
+   [
+    "2023-12-31",
+    15.48
+   ],
+   [
+    "2024-12-31",
+    4.99
+   ],
+   [
+    "2025-12-31",
+    10.79
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 31.17828,
+  "forward_pe": 7.765662,
   "free_cashflow": 9516749824.0,
-  "market_cap": 92088279040.0,
+  "market_cap": 94444314624.0,
   "peg": 0.32,
   "profit_margin": 0.07477,
   "revenue_growth": 0.464,
   "roe": 0.39835998,
-  "trailing_pe": 7.5983267
+  "trailing_eps": 31.98,
+  "trailing_pe": 7.570982
  },
  "PTC": {
   "debt_to_equity": 52.659,
   "earnings_growth": -0.5,
-  "fetched": "2026-11-26",
-  "forward_pe": 19.55315,
+  "eps_history": [
+   [
+    "2023-09-30",
+    2.06
+   ],
+   [
+    "2024-09-30",
+    3.12
+   ],
+   [
+    "2025-09-30",
+    6.08
+   ],
+   [
+    "2026-09-30",
+    8.93
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 10.02396,
+  "forward_pe": 19.637947,
   "free_cashflow": 861373760.0,
-  "market_cap": 21369034752.0,
+  "market_cap": 21461706752.0,
   "peg": 1.27,
   "profit_margin": 0.37802,
   "revenue_growth": -0.247,
   "roe": 0.2855,
-  "trailing_pe": 21.948488
+  "trailing_eps": 8.97,
+  "trailing_pe": 21.945374
  },
  "PWR": {
   "debt_to_equity": 67.78,
@@ -4951,15 +5391,35 @@
  "REGN": {
   "debt_to_equity": 8.081,
   "earnings_growth": 0.355,
-  "fetched": "2026-11-26",
-  "forward_pe": 13.60059,
+  "eps_history": [
+   [
+    "2022-12-31",
+    38.22
+   ],
+   [
+    "2023-12-31",
+    34.77
+   ],
+   [
+    "2024-12-31",
+    38.34
+   ],
+   [
+    "2025-12-31",
+    41.48
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 72.19319,
+  "forward_pe": 13.742847,
   "free_cashflow": 2579912448.0,
-  "market_cap": 101572345856.0,
-  "peg": 6.73,
+  "market_cap": 102634758144.0,
+  "peg": 7.02,
   "profit_margin": 0.28511998,
   "revenue_growth": 0.363,
   "roe": 0.14948,
-  "trailing_pe": 21.70358
+  "trailing_eps": 45.24,
+  "trailing_pe": 21.930592
  },
  "RELY": {
   "debt_to_equity": 3.396,
@@ -5016,15 +5476,35 @@
  "ROP": {
   "debt_to_equity": 50.696,
   "earnings_growth": 0.326,
-  "fetched": "2026-11-27",
-  "forward_pe": 19.659239,
+  "eps_history": [
+   [
+    "2022-12-31",
+    42.55
+   ],
+   [
+    "2023-12-31",
+    12.89
+   ],
+   [
+    "2024-12-31",
+    14.35
+   ],
+   [
+    "2025-12-31",
+    14.2
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 24.57318,
+  "forward_pe": 19.714584,
   "free_cashflow": 2435237376.0,
-  "market_cap": 47843508224.0,
-  "peg": 0.71,
+  "market_cap": 47978201088.0,
+  "peg": 0.75,
   "profit_margin": 0.30712998,
   "revenue_growth": 0.076,
   "roe": 0.13229,
-  "trailing_pe": 19.124702
+  "trailing_eps": 25.34,
+  "trailing_pe": 19.117996
  },
  "ROST": {
   "debt_to_equity": 71.072,
@@ -5154,15 +5634,35 @@
  "SBUX": {
   "debt_to_equity": null,
   "earnings_growth": 4.053,
-  "fetched": "2026-11-26",
-  "forward_pe": 28.92279,
+  "eps_history": [
+   [
+    "2023-09-30",
+    3.58
+   ],
+   [
+    "2024-09-30",
+    3.31
+   ],
+   [
+    "2025-09-30",
+    1.63
+   ],
+   [
+    "2026-09-30",
+    2.21
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 3.72509,
+  "forward_pe": 29.207348,
   "free_cashflow": 3193850112.0,
-  "market_cap": 122834370560.0,
-  "peg": 5.02,
+  "market_cap": 124042878976.0,
+  "peg": 5.25,
   "profit_margin": 0.06665,
   "revenue_growth": -0.045,
   "roe": null,
-  "trailing_pe": 48.75113
+  "trailing_eps": 2.21,
+  "trailing_pe": 49.23077
  },
  "SCCO": {
   "debt_to_equity": 62.583,
@@ -5481,15 +5981,35 @@
  "SPOT": {
   "debt_to_equity": 5.171,
   "earnings_growth": -0.245,
-  "fetched": "2026-11-27",
-  "forward_pe": 36.01676,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -2.93
+   ],
+   [
+    "2023-12-31",
+    -2.73
+   ],
+   [
+    "2024-12-31",
+    5.5
+   ],
+   [
+    "2025-12-31",
+    10.51
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 17.115921,
+  "forward_pe": 36.245785,
   "free_cashflow": 1424499968.0,
-  "market_cap": 126698225664.0,
-  "peg": 0.32,
+  "market_cap": 127503884288.0,
+  "peg": 0.34,
   "profit_margin": 0.15726,
   "revenue_growth": 0.163,
   "roe": 0.35811,
-  "trailing_pe": 37.56612
+  "trailing_eps": 16.51,
+  "trailing_pe": 37.576015
  },
  "SSL": {
   "debt_to_equity": 65.33,
@@ -5710,15 +6230,35 @@
  "TMO": {
   "debt_to_equity": 75.362,
   "earnings_growth": 0.087,
-  "fetched": "2026-11-26",
-  "forward_pe": 24.670992,
+  "eps_history": [
+   [
+    "2022-12-31",
+    17.63
+   ],
+   [
+    "2023-12-31",
+    15.45
+   ],
+   [
+    "2024-12-31",
+    16.53
+   ],
+   [
+    "2025-12-31",
+    17.74
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 27.78648,
+  "forward_pe": 24.581738,
   "free_cashflow": 6441625088.0,
-  "market_cap": 253996040192.0,
-  "peg": 16.52,
+  "market_cap": 253077159936.0,
+  "peg": 16.92,
   "profit_margin": 0.14935,
   "revenue_growth": 0.091,
   "roe": 0.13379,
-  "trailing_pe": 36.15612
+  "trailing_eps": 18.96,
+  "trailing_pe": 36.02532
  },
  "TREX": {
   "debt_to_equity": 30.034,
@@ -5749,15 +6289,35 @@
  "TRV": {
   "debt_to_equity": 33.844,
   "earnings_growth": 0.097,
-  "fetched": "2026-11-26",
-  "forward_pe": 13.077811,
+  "eps_history": [
+   [
+    "2022-12-31",
+    11.77
+   ],
+   [
+    "2023-12-31",
+    12.79
+   ],
+   [
+    "2024-12-31",
+    21.47
+   ],
+   [
+    "2025-12-31",
+    27.43
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 31.12994,
+  "forward_pe": 13.083547,
   "free_cashflow": 15819750400.0,
-  "market_cap": 83384467456.0,
-  "peg": 0.48,
+  "market_cap": 83472605184.0,
+  "peg": 0.49,
   "profit_margin": 0.17031999,
   "revenue_growth": -0.005,
   "roe": 0.27497,
-  "trailing_pe": 10.698396
+  "trailing_eps": 38.03,
+  "trailing_pe": 10.709703
  },
  "TS": {
   "debt_to_equity": 2.596,
@@ -6038,28 +6598,68 @@
  "UNP": {
   "debt_to_equity": 141.303,
   "earnings_growth": 0.159,
-  "fetched": "2026-11-26",
-  "forward_pe": 20.729383,
+  "eps_history": [
+   [
+    "2022-12-31",
+    11.21
+   ],
+   [
+    "2023-12-31",
+    10.45
+   ],
+   [
+    "2024-12-31",
+    11.09
+   ],
+   [
+    "2025-12-31",
+    11.98
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 14.39406,
+  "forward_pe": 20.695343,
   "free_cashflow": 5069624832.0,
-  "market_cap": 177312448512.0,
-  "peg": 3.43,
+  "market_cap": 177021272064.0,
+  "peg": 3.56,
   "profit_margin": 0.28897,
   "revenue_growth": 0.153,
   "roe": 0.38747,
-  "trailing_pe": 22.690495
+  "trailing_eps": 12.8,
+  "trailing_pe": 23.272657
  },
  "UPS": {
   "debt_to_equity": 203.115,
   "earnings_growth": -0.116,
-  "fetched": "2026-11-27",
-  "forward_pe": 13.76897,
+  "eps_history": [
+   [
+    "2022-12-31",
+    13.2
+   ],
+   [
+    "2023-12-31",
+    7.8
+   ],
+   [
+    "2024-12-31",
+    6.75
+   ],
+   [
+    "2025-12-31",
+    6.56
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 8.09574,
+  "forward_pe": 13.912254,
   "free_cashflow": 6259624960.0,
-  "market_cap": 94913290240.0,
-  "peg": 21.65,
+  "market_cap": 95900991488.0,
+  "peg": 22.24,
   "profit_margin": 0.0484,
   "revenue_growth": 0.067,
   "roe": 0.28645,
-  "trailing_pe": 21.477842
+  "trailing_eps": 5.19,
+  "trailing_pe": 21.701347
  },
  "URBN": {
   "debt_to_equity": 42.512,
@@ -6110,41 +6710,101 @@
  "VEEV": {
   "debt_to_equity": 2.041,
   "earnings_growth": 0.395,
-  "fetched": "2026-11-26",
-  "forward_pe": 26.51056,
+  "eps_history": [
+   [
+    "2023-01-31",
+    3.0
+   ],
+   [
+    "2024-01-31",
+    3.22
+   ],
+   [
+    "2025-01-31",
+    4.32
+   ],
+   [
+    "2026-01-31",
+    5.44
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 10.25629,
+  "forward_pe": 26.48131,
   "free_cashflow": 1257709824.0,
-  "market_cap": 44023013376.0,
-  "peg": 2.38,
+  "market_cap": 43974443008.0,
+  "peg": 2.41,
   "profit_margin": 0.29345,
   "revenue_growth": 0.176,
   "roe": 0.14425,
-  "trailing_pe": 44.867985
+  "trailing_eps": 6.09,
+  "trailing_pe": 44.597702
  },
  "VLO": {
   "debt_to_equity": 35.391,
   "earnings_growth": 5.768,
-  "fetched": "2026-11-26",
-  "forward_pe": 6.3057733,
+  "eps_history": [
+   [
+    "2022-12-31",
+    29.04
+   ],
+   [
+    "2023-12-31",
+    24.92
+   ],
+   [
+    "2024-12-31",
+    8.58
+   ],
+   [
+    "2025-12-31",
+    7.57
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 51.2229,
+  "forward_pe": 6.4305224,
   "free_cashflow": 12579375104.0,
-  "market_cap": 90079666176.0,
-  "peg": 0.53,
+  "market_cap": 91861745664.0,
+  "peg": 0.51,
   "profit_margin": 0.08834,
   "revenue_growth": 0.465,
   "roe": 0.46872002,
-  "trailing_pe": 7.3459177
+  "trailing_eps": 43.97,
+  "trailing_pe": 7.4912443
  },
  "VLTO": {
   "debt_to_equity": 96.689,
   "earnings_growth": 0.084,
-  "fetched": "2026-11-26",
-  "forward_pe": 24.762247,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.4252
+   ],
+   [
+    "2023-12-31",
+    3.4
+   ],
+   [
+    "2024-12-31",
+    3.34
+   ],
+   [
+    "2025-12-31",
+    3.76
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 4.85376,
+  "forward_pe": 24.735464,
   "free_cashflow": 763374976.0,
-  "market_cap": 29223217152.0,
-  "peg": 5.89,
+  "market_cap": 29191606272.0,
+  "peg": 6.07,
   "profit_margin": 0.17273001,
   "revenue_growth": 0.075,
   "roe": 0.32961,
-  "trailing_pe": 29.676542
+  "trailing_eps": 4.05,
+  "trailing_pe": 29.644442
  },
  "VNOM": {
   "debt_to_equity": 16.32,
@@ -6195,15 +6855,35 @@
  "VRTX": {
   "debt_to_equity": 30.986,
   "earnings_growth": -0.39,
-  "fetched": "2026-11-26",
-  "forward_pe": 28.323315,
+  "eps_history": [
+   [
+    "2022-12-31",
+    12.82
+   ],
+   [
+    "2023-12-31",
+    13.89
+   ],
+   [
+    "2024-12-31",
+    -2.08
+   ],
+   [
+    "2025-12-31",
+    15.32
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 19.91716,
+  "forward_pe": 26.83967,
   "free_cashflow": 2337787392.0,
-  "market_cap": 143025668096.0,
-  "peg": 2.5,
+  "market_cap": 135533641728.0,
+  "peg": 2.74,
   "profit_margin": 0.30698,
   "revenue_growth": 0.118,
   "roe": 0.20802,
-  "trailing_pe": 36.30116
+  "trailing_eps": 15.54,
+  "trailing_pe": 34.399616
  },
  "WAB": {
   "debt_to_equity": 59.609,
@@ -6221,15 +6901,35 @@
  "WCN": {
   "debt_to_equity": 123.958,
   "earnings_growth": 0.288,
-  "fetched": "2026-11-26",
-  "forward_pe": 30.355442,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.24
+   ],
+   [
+    "2023-12-31",
+    2.95
+   ],
+   [
+    "2024-12-31",
+    2.39
+   ],
+   [
+    "2025-12-31",
+    4.17
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 6.16924,
+  "forward_pe": 30.188484,
   "free_cashflow": 1076870656.0,
-  "market_cap": 46850371584.0,
-  "peg": 2.69,
+  "market_cap": 46592692224.0,
+  "peg": 2.8,
   "profit_margin": 0.11399,
   "revenue_growth": 0.073,
   "roe": 0.14187999,
-  "trailing_pe": 41.98879
+  "trailing_eps": 4.46,
+  "trailing_pe": 41.757847
  },
  "WDAY": {
   "debt_to_equity": 98.821,
@@ -6346,15 +7046,35 @@
  "WM": {
   "debt_to_equity": 237.252,
   "earnings_growth": 0.376,
-  "fetched": "2026-11-26",
-  "forward_pe": 27.65458,
+  "eps_history": [
+   [
+    "2022-12-31",
+    5.39
+   ],
+   [
+    "2023-12-31",
+    5.66
+   ],
+   [
+    "2024-12-31",
+    6.81
+   ],
+   [
+    "2025-12-31",
+    6.7
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 8.9421,
+  "forward_pe": 27.565115,
   "free_cashflow": 2479124992.0,
-  "market_cap": 98331131904.0,
-  "peg": 2.4,
+  "market_cap": 98013028352.0,
+  "peg": 2.48,
   "profit_margin": 0.11776,
   "revenue_growth": 0.063,
   "roe": 0.31679,
-  "trailing_pe": 32.452755
+  "trailing_eps": 7.6,
+  "trailing_pe": 32.432896
  },
  "WMT": {
   "debt_to_equity": 76.013,
@@ -6425,15 +7145,35 @@
  "XOM": {
   "debt_to_equity": 12.568,
   "earnings_growth": 1.114,
-  "fetched": "2026-11-26",
-  "forward_pe": 12.66135,
+  "eps_history": [
+   [
+    "2022-12-31",
+    13.26
+   ],
+   [
+    "2023-12-31",
+    8.89
+   ],
+   [
+    "2024-12-31",
+    7.84
+   ],
+   [
+    "2025-12-31",
+    6.7
+   ]
+  ],
+  "fetched": "2026-11-29",
+  "forward_eps": 12.48524,
+  "forward_pe": 12.829549,
   "free_cashflow": 28318750720.0,
-  "market_cap": 644843503616.0,
+  "market_cap": 653409845248.0,
   "peg": 0.3,
   "profit_margin": 0.10463,
   "revenue_growth": 0.326,
   "roe": 0.15528,
-  "trailing_pe": 16.263374
+  "trailing_eps": 9.85,
+  "trailing_pe": 16.261927
  },
  "XYZ": {
   "debt_to_equity": 32.58,
