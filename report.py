@@ -1668,7 +1668,9 @@ def _render_funnel(funnel: dict) -> str:
         ("Fair value / GC 50/200: candidates (fresh crosses) → no fundamentals / not strong / not fair → pass → shown",
          f'{funnel.get("value_raw", 0)} ({funnel.get("value_raw_gc", 0)}) → {funnel.get("value_no_fund", 0)} / '
          f'{funnel.get("value_not_strong", 0)} / {funnel.get("value_not_fair", 0)} → {funnel.get("value_signals", 0)} → {funnel.get("value_shown", 0)}'),
-        ("EMA 20/50 crosses (no gates) → shown", f'{funnel.get("ema2050_signals", 0)} → {funnel.get("ema2050_shown", 0)}'),
+        ("EMA 20/50 crosses → not in an uptrend → pass → shown",
+         f'{funnel.get("ema2050_raw", funnel.get("ema2050_signals", 0))} → {funnel.get("ema2050_not_uptrend", 0)} → '
+         f'{funnel.get("ema2050_signals", 0)} → {funnel.get("ema2050_shown", 0)}'),
         ("Reversal: gated → qualified → shown", f'{funnel.get("reversal_signals", 0)} → {funnel.get("reversal_qualified", 0)} → {funnel.get("reversal_shown", 0)}'),
     ]
     items = "".join(
@@ -1920,7 +1922,7 @@ def _render_methodology() -> str:
         <thead><tr><th></th><th>20/50 EMA (simple)</th><th>20/200 EMA golden cross (positional)</th></tr></thead>
         <tbody>
           <tr><td>Window</td><td class="mono">cross in last 5 sessions</td><td class="mono">cross in last 10 sessions</td></tr>
-          <tr><td>Gates</td><td>None (global liquidity filter only)</td><td>Price above both EMAs, 20 EMA rising, RSI &gt; 50, no −10% gap, RS ≥ 40, Positional quality + fair-value gates</td></tr>
+          <tr><td>Gates</td><td>Uptrend only: close above the 200 SMA, 200 SMA rising over 20 sessions, 50 EMA above the 200 EMA (plus the global liquidity filter)</td><td>Price above both EMAs, 20 EMA rising, RSI &gt; 50, no −10% gap, RS ≥ 40, Positional quality + fair-value gates</td></tr>
           <tr><td>Entry</td><td>Cross-day close; skip if already &gt; 3% above</td><td>Cross-day close, or add on pullbacks to the 20 EMA</td></tr>
           <tr><td>Stop</td><td>10-day swing low − 1%, never more than 2.5 × ATR(14) below entry</td><td>Higher of (200 EMA at the cross − 3%) and (20-day low − 1%)</td></tr>
           <tr><td>Targets</td><td>TP1 = 2R, TP2 = 3R</td><td>TP1 = 2R, TP2 = larger of 3R and the prior 52-week high</td></tr>
@@ -2139,9 +2141,10 @@ CATEGORY_GUIDE = {
         "its 5-bar window closes; stricter traders wait for a daily close above it. SL sits just under the lowest low since "
         "the warning; TP1 2R / TP2 3R. A close below the warning low cancels the setup. Counter-trend: size smaller."),
     "ema2050": (
-        "Every liquid stock whose 20 EMA crossed above its 50 EMA in the last 5 sessions (daily candles). No quality, "
-        "trend or momentum filters, by design: a raw, simple signal. Each signal is logged for 45 days and its outcome "
-        "tracked, so the scoreboard shows whether it is working.",
+        "Liquid stocks in an uptrend whose 20 EMA crossed above its 50 EMA in the last 5 sessions (daily candles). "
+        "Uptrend = price above a rising 200 SMA and the 50 EMA above the 200 EMA, so the cross marks the end of a dip "
+        "inside a bigger uptrend. No other quality or momentum filters. Each signal is logged for 45 days and its "
+        "outcome tracked, so the scoreboard shows whether it is working.",
         "Entry = cross-day close (skip if price is already > 3% above it). Stop = 10-day swing low − 1%, capped at "
         "2.5 × ATR. Take partial profit at TP1 (2R), the rest at TP2 (3R); exit early on a daily close below the 50 EMA. "
         "Expect more false signals than the gated sections; prefer names that also appear elsewhere (coloured rows)."),
@@ -2465,7 +2468,7 @@ multiple (TP2 uses it, capped at +40%). "No history" rows (fewer than 3 usable p
 
 def _render_ema2050_table(rows: list[dict]) -> str:
     if not rows:
-        return _empty("No 20/50 EMA crosses in the last 5 sessions.")
+        return _empty("No 20/50 EMA crosses in uptrending stocks in the last 5 sessions.")
     body = "".join(f"""
 <tr>
   <td class="ticker">{_tk(r)}</td>
@@ -2476,6 +2479,7 @@ def _render_ema2050_table(rows: list[dict]) -> str:
   <td class="num mono">{_ret(r["from_entry_pct"])}</td>
   <td class="num mono">{_fmt(r["stop"], ".2f")}</td><td class="num mono">{r["risk_pct"]:.1f}%</td>
   <td class="num mono">{_fmt(r["tp1"], ".2f")}</td><td class="num mono">{_fmt(r["tp2"], ".2f")}</td>
+  <td class="num mono">{"—" if r.get("pct_above_200") is None else f'{r["pct_above_200"]:+.1f}%'}</td>
   {_rs_cell(r.get("rs_percentile"))}
   <td>{_render_sector_cell(r.get("sector", ""), r.get("sector_rank"))}</td>
 </tr>""" for r in rows)
@@ -2484,10 +2488,11 @@ def _render_ema2050_table(rows: list[dict]) -> str:
   <thead><tr><th>Ticker</th><th class="num">Crossed</th><th class="num">20 EMA</th><th class="num">50 EMA</th>
   <th class="num">Gap</th><th class="num">Entry (cross close)</th><th class="num">Current</th><th class="num">vs entry</th>
   <th class="num">Stop</th><th class="num">Risk</th><th class="num">TP1 (2R)</th><th class="num">TP2 (3R)</th>
-  <th class="num">RS</th><th>Sector</th></tr></thead>
+  <th class="num">vs 200 SMA</th><th class="num">RS</th><th>Sector</th></tr></thead>
   <tbody>{body}</tbody>
 </table>
-<p class="dim" style="font-size:11px;margin-top:6px;">No quality gates: RS and sector are shown for context only.
+<p class="dim" style="font-size:11px;margin-top:6px;">Uptrend filter: close above a rising 200 SMA and the 50 EMA above the
+200 EMA. No other quality gates: RS and sector are shown for context only.
 Signals that have already hit their stop are removed from this list (they stay in the log).
 Skip names already &gt; 3% above the entry (chasing). Exit rule: daily close back below the 50 EMA.</p>
 """
@@ -2737,8 +2742,8 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
     {table}
     {sector_warn}
     <div class="ap-notes" style="margin-top:6px;max-width:none;">Conviction ranks every section on one scale: the signal's strength within
-    its section × a quality weight for that section (1.0 for confirmed, gated setups such as breakouts and retests, down to 0.6 for the
-    ungated 20/50 cross), + up to 20 for appearing in several sections, + 10 for ★ retests, + liquidity, + the section's tracked hit rate once it has
+    its section × a quality weight for that section (1.0 for confirmed, gated setups such as breakouts and retests, down to 0.7 for the
+    simple 20/50 cross), + up to 20 for appearing in several sections, + 10 for ★ retests, + liquidity, + the section's tracked hit rate once it has
     ≥ 15 resolved trades, and a bonus for a sensible stop distance (2–8%). Rules: one idea per ticker, max 2 per sector, skip anything
     already &gt; 3% past its entry, demote earnings inside ~2 weeks and prices above ${sz['trade_size']} per share.
     Shares = smaller of ${sz['trade_size']} ÷ entry and ${sz['risk']} ÷ (entry − SL). Click a setup name to jump to that section's full
@@ -3002,7 +3007,7 @@ def render(
          + _history("This week's quality positional names", len(rq_pos), _render_setup_history_table(rq_pos, date_str))
          + track("positional"),
          None),
-        ("ema2050", "EMA 20/50 crossover (simple, no gates)",
+        ("ema2050", "EMA 20/50 crossover (uptrend only)",
          [("ema2050", r) for r in ema2050],
          [],
          _sub("Today's 20/50 crosses", f"last {f.get('ema2050_max_age', 5)} sessions, freshest first")

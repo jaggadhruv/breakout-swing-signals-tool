@@ -236,10 +236,13 @@ GC_MIN_SHOW_SCORE          = 60
 MAX_GOLDEN_CROSS_SHOWN     = 8
 
 # ----------------------------------------------------------------------------
-# Simple 20/50 EMA crossover: no quality gates (global liquidity filter only)
+# Simple 20/50 EMA crossover: no quality gates, only an uptrend filter (+ global liquidity)
 # ----------------------------------------------------------------------------
 EMA2050_MAX_CROSS_AGE      = 5      # cross within the last 5 sessions
 MAX_EMA2050_SHOWN          = 25     # full table cap (dashboard shows top 10)
+EMA2050_REQUIRE_UPTREND    = True   # only show crosses in stocks that are in an uptrend:
+                                    #   close > 200 SMA, 200 SMA rising over 20 sessions,
+                                    #   and 50 EMA > 200 EMA (the 20/50 cross is a dip-buy, not a bottom call)
 
 # ----------------------------------------------------------------------------
 # Early reversals (long only), ported from the "Reversal Wave Toolkit" Pine script
@@ -317,12 +320,12 @@ STRATEGY_MAX_SCORE = {
 
 # Prior quality weight per strategy: how much a section's raw strength counts before
 # its own track record exists. Gated, confirmed setups weigh 1.0; looser or earlier-
-# stage ones less. The ungated 20/50 cross is discounted most, so a merely fresh cross
+# stage ones less. The simple 20/50 cross (uptrend filter only) is discounted most, so a merely fresh cross
 # cannot outrank a filtered breakout. The scoreboard bonus (±10) adjusts this over time.
 STRATEGY_PRIOR = {
     "breakout": 1.0, "retest": 1.0, "watchlist": 0.9, "supertrend": 0.9, "positional": 0.9,
     "golden_cross": 0.9, "resistance": 0.85, "holding": 0.85, "support": 0.85, "mtf_rsi": 0.85,
-    "reversal": 0.8, "recovery": 0.75, "ema2050": 0.6, "early_reversal": 0.8,
+    "reversal": 0.8, "recovery": 0.75, "ema2050": 0.7, "early_reversal": 0.8,
     "fair_value": 0.8, "golden_cross_50": 0.9,
 }
 
@@ -1765,6 +1768,22 @@ def evaluate_value(f: dict | None, prices: pd.DataFrame, tech: dict) -> dict | N
     }
 
 
+def uptrend_state(prices: pd.DataFrame) -> dict:
+    """Long-term uptrend check used by the 20/50 cross: close above the 200 SMA, the
+    200 SMA rising over the last 20 sessions, and the 50 EMA above the 200 EMA."""
+    c = prices["Close"]
+    if len(c) < 221:
+        return {"ok": False, "above_200": False, "sma200_rising": False, "ema50_over_200": False, "pct_above_200": None}
+    sma200 = c.rolling(200).mean()
+    ema50 = float(c.ewm(span=50, adjust=False).mean().iloc[-1])
+    ema200 = float(c.ewm(span=200, adjust=False).mean().iloc[-1])
+    last, s_now, s_prev = float(c.iloc[-1]), float(sma200.iloc[-1]), float(sma200.iloc[-21])
+    st = {"above_200": last > s_now, "sma200_rising": s_now > s_prev, "ema50_over_200": ema50 > ema200,
+          "pct_above_200": round((last / s_now - 1) * 100, 1), "sma200": round(s_now, 2)}
+    st["ok"] = st["above_200"] and st["sma200_rising"] and st["ema50_over_200"]
+    return st
+
+
 def compute_early_reversal_score(*, sig: dict, confirmed: bool, htf: dict, quality_pts: float) -> float:
     """0 to ~120: clues 12 each, weekly trend up +12, monthly up +8, quality / 2,
     freshness for confirmed BUYs (today 15, 1 day 10, 2 days 5), tight stop +5."""
@@ -2969,6 +2988,7 @@ def main() -> None:
     raw_positional: list[dict] = []
     st_counts = {"fresh": 0, "whipsaw": 0, "old": 0}
     raw_ema2050: list[dict] = []
+    ema2050_not_uptrend = 0
     raw_earlyrev: list[dict] = []
     raw_golden: list[dict] = []
     raw_value: list[dict] = []
@@ -2983,11 +3003,15 @@ def main() -> None:
             if rs_val is not None:
                 ticker_rs[ticker] = rs_val
 
-        # Simple 20/50 EMA cross — deliberately no quality gates (liquidity only)
+        # Simple 20/50 EMA cross — no quality gates, only the uptrend filter (and liquidity)
         x2050 = patterns.ema_cross_up(prices, 20, 50, EMA2050_MAX_CROSS_AGE)
         if x2050:
-            raw_ema2050.append({"ticker": ticker, "entry_info": entry_info, "x": x2050,
-                                "plan": patterns.plan_ema2050_trade(prices, x2050["cross_idx"])})
+            up = uptrend_state(prices)
+            if up["ok"] or not EMA2050_REQUIRE_UPTREND:
+                raw_ema2050.append({"ticker": ticker, "entry_info": entry_info, "x": x2050, "trend": up,
+                                    "plan": patterns.plan_ema2050_trade(prices, x2050["cross_idx"])})
+            else:
+                ema2050_not_uptrend += 1
 
         if len(prices) < 221:
             continue
@@ -3562,11 +3586,14 @@ def main() -> None:
             **plan, "cross_date": x["cross_date"], "cross_age": x["cross_age"], "gap_pct": x["gap_pct"],
             "ema20": x["fast_ema"], "ema50": x["slow_ema"], "close": x["close"],
             "from_entry_pct": round((x["close"] / plan["entry"] - 1) * 100, 2),
+            "pct_above_200": c["trend"].get("pct_above_200"), "sma200": c["trend"].get("sma200"),
+            "uptrend": c["trend"].get("ok"),
         })
     ema2050_list.sort(key=lambda r: r["score"], reverse=True)
     ema2050_shown = ema2050_list[:MAX_EMA2050_SHOWN]
     log(f"Pass 2g complete: golden cross {len(raw_golden)} raw, {gc_no_data} without fundamentals → "
-        f"{len(golden_list)} pass → {len(golden_shown)} shown; 20/50 EMA cross {len(ema2050_list)} "
+        f"{len(golden_list)} pass → {len(golden_shown)} shown; 20/50 EMA cross {len(ema2050_list) + ema2050_not_uptrend} "
+        f"→ {ema2050_not_uptrend} not in an uptrend → {len(ema2050_list)} "
         f"(showing {len(ema2050_shown)}).")
 
     # ---- Pass 2h: early reversals on financially solid names ----
@@ -3876,6 +3903,7 @@ def main() -> None:
         "golden_raw": len(raw_golden), "golden_no_data": gc_no_data, "golden_signals": len(golden_list),
         "golden_shown": len(golden_shown), "max_golden_cap": MAX_GOLDEN_CROSS_SHOWN,
         "ema2050_signals": len(ema2050_list), "ema2050_shown": len(ema2050_shown),
+        "ema2050_raw": len(ema2050_list) + ema2050_not_uptrend, "ema2050_not_uptrend": ema2050_not_uptrend,
         "ema2050_max_age": EMA2050_MAX_CROSS_AGE, "gc_max_age": GC_MAX_CROSS_AGE,
         "crossover_log_days": CROSSOVER_LOG_RETENTION_DAYS,
         "earlyrev_raw": rev_stats["raw"], "earlyrev_no_fund": rev_stats["no_fund"],

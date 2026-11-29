@@ -251,8 +251,11 @@ that is higher than 20 sessions ago) and collects three setup types:
 **EMA crossovers** (detected with `patterns.ema_cross_up()`; the cross bar's close
 is the signal price, and levels use only data up to the cross bar):
 
-- **20/50 EMA, no gates**: any liquid ticker whose 20 EMA crossed above its 50 EMA in
-  the last 5 sessions. Detected before every other Pass 1c check.
+- **20/50 EMA, uptrend only**: any liquid ticker whose 20 EMA crossed above its 50 EMA
+  in the last 5 sessions *and* that is in an uptrend (`uptrend_state()`: close above the
+  200 SMA, 200 SMA rising over 20 sessions, 50 EMA above the 200 EMA; switch off with
+  `EMA2050_REQUIRE_UPTREND`). Detected before every other Pass 1c check; crosses that
+  fail the trend test are counted in the funnel.
   `plan_ema2050_trade()`: stop = 10-day swing low − 1%, never more than 2.5 × ATR
   below entry; TP1 2R, TP2 3R; exit on a daily close below the 50 EMA. Ranked
   freshest first.
@@ -357,7 +360,7 @@ RS percentiles are computed once, across the full universe (see Pass 1c).
 | MTF RSI momentum | ≥ 60 | rank ≤ 7 | `compute_mtf_rsi_score` | 147 |
 | Positional | ≥ 40 | none | `evaluate_positional` + RS ÷ 5 + sector | 132 |
 | Golden cross | ≥ 40 | none | quality + valuation + freshness (6–20) + RS ÷ 5 + sector | 132 |
-| EMA 20/50 cross | none | none | 100 − 15 × cross age − gap (freshest first) | 100 |
+| EMA 20/50 cross | uptrend (above rising 200 SMA, 50 EMA > 200 EMA) | none | 100 − 15 × cross age − gap (freshest first) | 100 |
 
 Score components (see docstrings and the report's Methodology section for detail):
 
@@ -469,7 +472,7 @@ weekly quality-list name whose plan is still actionable today (aged −3 per ses
 breakouts excluded; signals whose logged trade already Stopped, hit TP2 or Expired are
 skipped; market and buy-stop ideas already > 3% past their entry are skipped).
 Conviction = strength within its section (score ÷ `STRATEGY_MAX_SCORE`) ×
-`STRATEGY_PRIOR` (1.0 for confirmed gated setups down to 0.6 for the ungated 20/50
+`STRATEGY_PRIOR` (1.0 for confirmed gated setups down to 0.7 for the simple 20/50
 cross) + up to 20 for multiple sections + 10 for ★ + liquidity (5/3) + track record
 (±10 once a strategy has ≥ 15 resolved trades) + stop-distance adjustment. One
 candidate per ticker (best section kept), max 2 per known sector.
@@ -530,7 +533,7 @@ external assets):
 | Positional | navy | quality at a fair price, golden crosses | setups: positional + golden-cross log & scoreboard |
 | Early reversals | brown | confirmed BUYs (≤ 2 sessions) and live ⚠ warnings, financially solid names | setups: early_reversal |
 | Fair value & golden cross 50/200 | raspberry | strong fundamentals at or below their own historical P/E, fresh 50/200 EMA crosses; each row typed Fair value / Golden cross 50/200 / Both | setups: fair_value, golden_cross_50 |
-| EMA 20/50 crossover | olive | 20/50 crosses (no gates) | 20/50 signal log & scoreboard (45 d) |
+| EMA 20/50 crossover | olive | 20/50 crosses in uptrending stocks | 20/50 signal log & scoreboard (45 d) |
 
 **Multi-section highlighting.** `render()` maps each ticker to the set of today
 sections it appears in (11 sections; Fake/failed and the ★ subset are excluded).
@@ -589,6 +592,7 @@ pipeline. The ones you are most likely to touch:
 | `POS_MAX_PEG` / `POS_MAX_PCT_ABOVE_200SMA` / `POS_MAX_DAILY_RSI` | 2.0 / 15 / 65 | Positional valuation and extension limits |
 | `FUNDAMENTALS_MAX_REFRESH_PER_RUN` | 120 | Yahoo lookups per run (runtime vs cache fill speed) |
 | `GC_MAX_CROSS_AGE` / `EMA2050_MAX_CROSS_AGE` | 10 / 5 | How recent a cross must be to show |
+| `EMA2050_REQUIRE_UPTREND` | True | 20/50 crosses only in stocks above a rising 200 SMA with 50 EMA > 200 EMA |
 | `CROSSOVER_LOG_RETENTION_DAYS` | 45 | How long trades and outcomes are kept (all sections) |
 | `PENDING_EXPIRY_SESSIONS` | 10 | Unfilled buy-stop / buy-limit orders expire after this |
 | `RECOVERY_STRICT_MOMENTUM` | False | True restores Recovery's original 3-of-4 momentum gate |
