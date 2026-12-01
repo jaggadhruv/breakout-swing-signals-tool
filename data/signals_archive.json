@@ -53,6 +53,163 @@
         "risk_pct": 8.65
       },
       "shown": true
+    },
+    {
+      "date": "2026-12-01",
+      "ticker": "WMT",
+      "name": "WMT",
+      "sector": "Unknown",
+      "score": 67.8,
+      "pattern_labels": [
+        "Resistance Break"
+      ],
+      "entry": 130.03,
+      "stop": 123.03,
+      "tp1": 144.03,
+      "tp2": 151.03,
+      "piotroski": null,
+      "days_on_report": 8,
+      "volume_multiple": 1.78,
+      "plan": {
+        "entry": 130.03,
+        "stop": 123.03,
+        "tp1": 144.03,
+        "tp2": 151.03,
+        "entry_type": "market",
+        "risk_pct": 5.38
+      },
+      "shown": true
+    },
+    {
+      "date": "2026-12-01",
+      "ticker": "ADP",
+      "name": "ADP",
+      "sector": "Unknown",
+      "score": 58.9,
+      "pattern_labels": [
+        "Resistance Break"
+      ],
+      "entry": 315.16,
+      "stop": 292.29,
+      "tp1": 360.9,
+      "tp2": 383.77,
+      "piotroski": null,
+      "days_on_report": 6,
+      "volume_multiple": 1.89,
+      "plan": {
+        "entry": 315.16,
+        "stop": 292.29,
+        "tp1": 360.9,
+        "tp2": 383.77,
+        "entry_type": "market",
+        "risk_pct": 7.26
+      },
+      "shown": false
+    },
+    {
+      "date": "2026-12-01",
+      "ticker": "DIS",
+      "name": "DIS",
+      "sector": "Unknown",
+      "score": 131.6,
+      "pattern_labels": [
+        "52W High",
+        "Resistance Break"
+      ],
+      "entry": 128.59,
+      "stop": 118.56,
+      "tp1": 148.66,
+      "tp2": 158.69,
+      "piotroski": null,
+      "days_on_report": 6,
+      "volume_multiple": 2.16,
+      "plan": {
+        "entry": 128.59,
+        "stop": 118.56,
+        "tp1": 148.66,
+        "tp2": 158.69,
+        "entry_type": "market",
+        "risk_pct": 7.8
+      },
+      "shown": true
+    },
+    {
+      "date": "2026-12-01",
+      "ticker": "GILD",
+      "name": "GILD",
+      "sector": "Unknown",
+      "score": 60.2,
+      "pattern_labels": [
+        "Resistance Break"
+      ],
+      "entry": 175.06,
+      "stop": 164.0,
+      "tp1": 197.18,
+      "tp2": 208.24,
+      "piotroski": null,
+      "days_on_report": 7,
+      "volume_multiple": 1.98,
+      "plan": {
+        "entry": 175.06,
+        "stop": 164.0,
+        "tp1": 197.18,
+        "tp2": 208.24,
+        "entry_type": "market",
+        "risk_pct": 6.32
+      },
+      "shown": true
+    },
+    {
+      "date": "2026-12-01",
+      "ticker": "MSI",
+      "name": "MSI",
+      "sector": "Unknown",
+      "score": 62.8,
+      "pattern_labels": [
+        "Resistance Break"
+      ],
+      "entry": 546.75,
+      "stop": 498.39,
+      "tp1": 643.48,
+      "tp2": 691.84,
+      "piotroski": null,
+      "days_on_report": 8,
+      "volume_multiple": 1.78,
+      "plan": {
+        "entry": 546.75,
+        "stop": 498.39,
+        "tp1": 643.48,
+        "tp2": 691.84,
+        "entry_type": "market",
+        "risk_pct": 8.84
+      },
+      "shown": false
+    },
+    {
+      "date": "2026-12-01",
+      "ticker": "VLTO",
+      "name": "VLTO",
+      "sector": "Unknown",
+      "score": 67.5,
+      "pattern_labels": [
+        "Resistance Break"
+      ],
+      "entry": 119.09,
+      "stop": 111.77,
+      "tp1": 133.72,
+      "tp2": 141.04,
+      "piotroski": null,
+      "days_on_report": 8,
+      "volume_multiple": 1.59,
+      "plan": {
+        "entry": 119.09,
+        "stop": 111.77,
+        "tp1": 133.72,
+        "tp2": 141.04,
+        "entry_type": "market",
+        "risk_pct": 6.15
+      },
+      "shown": true
     }
   ]
 }

@@ -337,6 +337,58 @@
         "risk_pct": 14.52
       },
       "shown": false
+    },
+    {
+      "date": "2026-12-01",
+      "ticker": "MA",
+      "name": "MA",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 97.4,
+      "rs_percentile": 86.8,
+      "momentum_passes": 4,
+      "accumulation_days": 4,
+      "close": 663.77,
+      "supertrend_level": 627.53,
+      "stop_distance_pct": 5.77,
+      "days_since_flip": 1,
+      "flip_date": "2026-11-27",
+      "piotroski": null,
+      "plan": {
+        "entry": 663.77,
+        "stop": 627.53,
+        "tp1": 736.25,
+        "tp2": 772.49,
+        "entry_type": "market",
+        "risk_pct": 5.46
+      },
+      "shown": true
+    },
+    {
+      "date": "2026-12-01",
+      "ticker": "V",
+      "name": "V",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 99.2,
+      "rs_percentile": 86.4,
+      "momentum_passes": 4,
+      "accumulation_days": 6,
+      "close": 428.75,
+      "supertrend_level": 405.57,
+      "stop_distance_pct": 5.72,
+      "days_since_flip": 1,
+      "flip_date": "2026-11-27",
+      "piotroski": null,
+      "plan": {
+        "entry": 428.75,
+        "stop": 405.57,
+        "tp1": 475.11,
+        "tp2": 498.29,
+        "entry_type": "market",
+        "risk_pct": 5.41
+      },
+      "shown": true
     }
   ]
 }
