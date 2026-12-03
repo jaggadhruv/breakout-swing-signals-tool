@@ -210,6 +210,33 @@
         "risk_pct": 6.15
       },
       "shown": true
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "OKTA",
+      "name": "OKTA",
+      "sector": "Unknown",
+      "score": 77.8,
+      "pattern_labels": [
+        "20D High",
+        "Resistance Break"
+      ],
+      "entry": 232.17,
+      "stop": 212.9,
+      "tp1": 270.7,
+      "tp2": 289.97,
+      "piotroski": null,
+      "days_on_report": 7,
+      "volume_multiple": 1.54,
+      "plan": {
+        "entry": 232.17,
+        "stop": 212.9,
+        "tp1": 270.71,
+        "tp2": 289.97,
+        "entry_type": "market",
+        "risk_pct": 8.3
+      },
+      "shown": false
     }
   ]
 }
