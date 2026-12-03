@@ -476,7 +476,7 @@ _SUB_INTERPRETATIONS: dict[str, dict[str, str]] = {
         "sub-weak":   "Broad short-term pullback — most stocks below 50-day.",
     },
     "New 52W highs vs lows": {
-        "sub-strong": "Leadership strong — new highs dominate; risk-on.",
+        "sub-strong": "Leadership strong: new 52-week highs (last 10 sessions) clearly outnumber new lows.",
         "sub-mid":    "Balanced highs and lows — no clear leadership tape.",
         "sub-weak":   "Weak tape — more new lows than highs; distribution.",
     },
@@ -1973,6 +1973,24 @@ def _render_methodology() -> str:
     </div>
   </details>
 
+  <details class="method-block" open>
+    <summary>Signal quality rules applied to every section (Dec 2026 audit)</summary>
+    <div class="method-body">
+      <table class="method-table">
+        <thead><tr><th>Rule</th><th>What it does, and the fault it fixes</th></tr></thead>
+        <tbody>
+          <tr><td>Genuine crosses only</td><td>An EMA cross counts only if the fast EMA had been under the slow EMA for a real phase before it: 20/50 ≥ 5 sessions and ≥ 0.5% below; 20/200 (golden cross, Recovery) ≥ 15 sessions and ≥ 1% below; 50/200 ≥ 20 sessions and ≥ 1% below. Before, a single bar touching the slow EMA counted, so EMAs that had been above for months were flagged as "fresh crosses from below". Recovery also only needed a touch anywhere in 30 sessions; it now needs a genuine cross in the last 15. Every cross shows its date.</td></tr>
+          <tr><td>Completed sessions only</td><td>A bar dated today is dropped until 16:20 New York time. A scan run during the session (e.g. a manual run at 17:00 UTC) used to score a midday price as the "close".</td></tr>
+          <tr><td>Stop hygiene</td><td>Every stop is at least 1 × ATR(14) below entry (tighter stops get hit by normal daily noise), and signals whose stop is more than 10% below entry (12% for positional, golden-cross and fair-value holds) are dropped instead of shown.</td></tr>
+          <tr><td>Near support needs confirmation</td><td>Resting on support is not a buy signal by itself. Entry is a buy-stop just above today's high (valid 3 sessions), or the close if today already closed above yesterday's high.</td></tr>
+          <tr><td>Like-for-like valuation</td><td>Forward P/E (analysts' adjusted EPS) is compared with the stock's own history (reported GAAP EPS) only when the two earnings figures are on a comparable basis, and only for companies with stable, positive earnings. Fair-value targets are capped at +40%.</td></tr>
+          <tr><td>Breadth highs/lows</td><td>New 52-week highs and lows are counted over the last 10 sessions and small samples are pulled toward neutral, so a handful of new highs no longer scores 10/10.</td></tr>
+          <tr><td>Independent self-check</td><td>Before publishing, every signal is re-tested with a second, separately written implementation (plain-loop EMA, RSI and Supertrend matching Pine's ta.ema / ta.rsi / ta.supertrend) plus basic trade rules. Any disagreement removes the signal; the list is in Diagnostics. Weekly quality lists are re-checked the same way each day.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
   <details class="method-block">
     <summary>Fair value &amp; golden cross 50/200 (fundamentals first, forward P/E weighted most)</summary>
     <div class="method-body">
@@ -2141,12 +2159,13 @@ CATEGORY_GUIDE = {
         "its 5-bar window closes; stricter traders wait for a daily close above it. SL sits just under the lowest low since "
         "the warning; TP1 2R / TP2 3R. A close below the warning low cancels the setup. Counter-trend: size smaller."),
     "ema2050": (
-        "Liquid stocks in an uptrend whose 20 EMA crossed above its 50 EMA in the last 5 sessions (daily candles). "
+        "Liquid stocks in an uptrend whose 20 EMA made a genuine cross above its 50 EMA in the last 5 sessions (it "
+        "had been under the 50 EMA for ≥ 5 sessions and ≥ 0.5% below it; 1–3 day dips are whipsaws and ignored). "
         "Uptrend = price above a rising 200 SMA and the 50 EMA above the 200 EMA, so the cross marks the end of a dip "
-        "inside a bigger uptrend. No other quality or momentum filters. Each signal is logged for 45 days and its "
+        "inside a bigger uptrend. The cross date is shown so you can check it on TradingView. Each signal is logged for 45 days and its "
         "outcome tracked, so the scoreboard shows whether it is working.",
-        "Entry = cross-day close (skip if price is already > 3% above it). Stop = 10-day swing low − 1%, capped at "
-        "2.5 × ATR. Take partial profit at TP1 (2R), the rest at TP2 (3R); exit early on a daily close below the 50 EMA. "
+        "Entry = cross-day close (skip if price is already > 3% above it). Stop = 10-day swing low − 1%, at least 1 ATR "
+        "and at most 2.5 ATR below entry; signals with a stop > 10% away are dropped. Take partial profit at TP1 (2R), the rest at TP2 (3R); exit early on a daily close below the 50 EMA. "
         "Expect more false signals than the gated sections; prefer names that also appear elsewhere (coloured rows)."),
     "breakout": (
         "Stocks clearing a 20/55/252-day high, horizontal resistance or a volatility contraction today on ≥ 1.5× volume, "
@@ -2173,11 +2192,14 @@ CATEGORY_GUIDE = {
     "pullback": (
         "Buying dips inside uptrends: price resting on tested support, bullish reversal candles after a 5–25% pullback, "
         "and RSI resets (monthly & weekly RSI > 60, daily RSI back above 50).",
-        "Wait for confirmation (bounce candle or close above the prior day's high). Keep stops tight under the level or "
-        "the 5-day low. Short-term counter-trend, so size smaller than breakouts."),
+        "Near-support names get a buy-stop (↑) just above today's high, valid 3 sessions: you only buy once price "
+        "confirms the bounce (or at the close if today already closed above yesterday's high). Reversal candles and RSI "
+        "resets enter at the close. Stops sit under the level or the 5-day low, never inside one day's range (≥ 1 ATR). "
+        "Short-term counter-trend, so size smaller than breakouts."),
     "recovery": (
-        "Stocks coming out of a correction: the 20 EMA just crossed above the 200 EMA and is still within 10% of it. "
-        "Looser RS gates, because relative strength is still rebuilding.",
+        "Stocks coming out of a correction: the 20 EMA made a genuine cross above the 200 EMA in the last 15 sessions "
+        "(after ≥ 15 sessions and ≥ 1% below it, so a touch-and-lift is not counted) and is still within 10% of it. The "
+        "cross date is shown so you can check it. Looser RS gates, because relative strength is still rebuilding.",
         "Higher reward, higher failure rate. Entry at the close (or better on a pullback to the 20 EMA); SL = higher of "
         "200 EMA − 3% and the 20-day low − 1%; TP1 2R / TP2 3R. Size small."),
     "positional": (
@@ -2404,7 +2426,8 @@ must be ▲. SL = lowest low since the warning − 0.1 ATR (minimum 0.5 ATR of r
 
 
 _VT_CLS = {"Fair value": "vt-fair", "Golden cross 50/200": "vt-gc", "Both": "vt-both"}
-_VAL_CLS = {"Below history": "pos", "In line": "pos", "Above history": "warn", "Well above history": "neg", "No history": ""}
+_VAL_CLS = {"Below history": "pos", "In line": "pos", "Above history": "warn", "Well above history": "neg",
+            "No reliable history": ""}
 
 
 def _render_value_table(rows: list[dict]) -> str:
@@ -2419,16 +2442,22 @@ def _render_value_table(rows: list[dict]) -> str:
         if r.get("hist_pe"):
             lo, hi = r.get("hist_pe_range") or (None, None)
             rng = f' ({lo:.0f}–{hi:.0f})' if lo is not None else ""
-            pe_cell = (f'<b>{_fmt(r.get("forward_pe"), ".1f")}</b> vs {r["hist_pe"]:.1f} = <b>{r["pe_ratio_vs_hist"]:.2f}×</b>'
-                       + sm(f'own median{rng}, {r.get("hist_pe_points", 0)} pts'))
+            if r.get("pe_basis") == "trailing":
+                pe_cell = (f'trailing <b>{_fmt(r.get("trailing_pe"), ".1f")}</b> vs {r["hist_pe"]:.1f} = <b>{r["pe_ratio_vs_hist"]:.2f}×</b>'
+                           + sm(f'fwd {_fmt(r.get("forward_pe"), ".1f")} not comparable (fwd EPS {r.get("eps_step") or 0:.2f}× GAAP)'))
+            else:
+                pe_cell = (f'<b>{_fmt(r.get("forward_pe"), ".1f")}</b> vs {r["hist_pe"]:.1f} = <b>{r["pe_ratio_vs_hist"]:.2f}×</b>'
+                           + sm(f'own median{rng}, {r.get("hist_pe_points", 0)} pts'))
         else:
-            pe_cell = f'<b>{_fmt(r.get("forward_pe"), ".1f")}</b>' + sm("no usable P/E history")
+            why_no = "EPS unstable / cyclical" if not r.get("eps_stable") else "too few years"
+            pe_cell = f'<b>{_fmt(r.get("forward_pe"), ".1f")}</b>' + sm(f"no reliable history ({why_no})")
         cross = "—"
         if r.get("cross_date"):
             cross = ('<span class="streak">today</span>' if r["cross_age"] == 0 else f'{r["cross_age"]}d ago') + sm(escape(r["cross_date"][5:]))
         de = "—" if r.get("debt_to_equity") is None else f'{r["debt_to_equity"] / 100:.2f}×'
         peg = "—" if not r.get("peg") else f'{r["peg"]:.2f}'
-        fair = "—" if not r.get("fair_price") else _fmt(r["fair_price"], ".2f") + sm(_ret(r.get("upside_pct")))
+        fair = "—" if not r.get("fair_price") else _fmt(r["fair_price"], ".2f") + sm(
+            ("≥ " if r.get("upside_capped") else "") + _ret(r.get("upside_pct")) + (" (capped)" if r.get("upside_capped") else ""))
         e_mark = {"buy_stop": "↑", "buy_limit": "↓"}.get(pl.get("entry_type"), "")
         body.append(f"""
 <tr>
@@ -2460,9 +2489,11 @@ def _render_value_table(rows: list[dict]) -> str:
 </div>
 <p class="dim" style="font-size:11px;margin-top:6px;">Own historical P/E = median of (close at each fiscal year end ÷ that
 year's diluted EPS) over the last ~3 years plus today's trailing P/E; outliers (P/E &gt; 150, or 4× away from today's) are
-dropped. Fair price = forward EPS × that historical P/E, i.e. what the stock would trade at if it returned to its usual
-multiple (TP2 uses it, capped at +40%). "No history" rows (fewer than 3 usable points) count as fair only at a forward P/E
-≤ 20 and score 0 of the 30 history points. Golden-cross rows valued &gt; 1.5× their history are skipped.</p>
+dropped. History is only used when annual EPS stayed positive and within 2× (no cyclicals or one-off swings), and forward
+P/E is only compared with it when analysts' forward EPS is 0.85–1.40× the reported (GAAP) trailing EPS; otherwise the
+comparison uses trailing P/E (same GAAP basis) at half weight. Fair price = EPS on the same basis × that historical P/E,
+capped at +40%. "No reliable history" rows count as fair only at a forward P/E ≤ 20 with comparable earnings bases.
+Golden-cross rows valued &gt; 1.5× their history are skipped.</p>
 """
 
 
@@ -2544,13 +2575,18 @@ def _mini_today(items: list[tuple[str, dict]], cap: int = 10) -> str:
         label = _TODAY_FIELDS[kind][0]
         if kind == "supertrend" and r.get("days_since_flip") is not None:
             label = f'ST flip {r["days_since_flip"]}d ago'
-        elif kind == "golden_cross" and r.get("cross_age") is not None:
-            label = f'Golden × {r["cross_age"]}d ago'
+        elif kind == "golden_cross" and r.get("cross_date"):
+            label = f'20/200 × {r["cross_date"][5:]}'
+        elif kind == "ema2050" and r.get("cross_date"):
+            label = f'20/50 × {r["cross_date"][5:]}'
+        elif kind == "recovery" and r.get("recovery_cross_date"):
+            label = f'20/200 × {r["recovery_cross_date"][5:]}'
         elif kind == "fair_value":
-            label = "Fair value" + (f' · {r["upside_pct"]:.0f}% to fair' if r.get("upside_pct") else "")
+            up = r.get("upside_pct")
+            label = "Fair value" + (f' · {"≥" if r.get("upside_capped") else ""}{up:.0f}% to fair' if up else "")
         elif kind == "golden_cross_50":
-            label = (f'Both · GC {r.get("cross_age", 0)}d' if r.get("value_type") == "Both"
-                     else f'GC 50/200 {r.get("cross_age", 0)}d ago')
+            label = (f'Both · 50/200 × {r.get("cross_date", "")[5:]}' if r.get("value_type") == "Both"
+                     else f'50/200 × {r.get("cross_date", "")[5:]}')
         elif kind == "early_reversal":
             age = r.get("confirm_age", 0)
             label = ((f'Rev BUY {age}d ago' if age else "Rev BUY today") if r.get("status") == "confirmed"
@@ -2904,6 +2940,7 @@ def render(
     ema2050: list[dict] | None = None,
     early_reversal: list[dict] | None = None,
     recent_earlyrev: list[dict] | None = None,
+    self_check: dict | None = None,
     value: list[dict] | None = None,
     recent_value: list[dict] | None = None,
     trade_logs: dict | None = None,
@@ -3068,7 +3105,23 @@ def render(
         _category(cid, title, today, week, detail, date_str, avoid,
                   *(week_override[cid] if cid in week_override else (None, "This week's quality list", None)))
         for cid, title, today, week, detail, avoid in cats)
+    sc = self_check or {}
+    sc_rows = "".join(
+        f'<tr><td class="ticker">{escape(x["ticker"])}</td><td>{escape(_STRAT_LABELS.get(x["section"], x["section"]))}</td>'
+        f'<td>{"would have been shown today" if x["shown"] else "gated, not shown"}</td><td>{escape(x["reason"])}</td></tr>'
+        for x in sc.get("removed", [])[:60])
+    ws = sc.get("whipsaw_crosses", {})
+    ws_txt = ", ".join(f'{_STRAT_LABELS.get(k, k)} {v}' for k, v in ws.items() if v) or "none"
+    self_check_html = f"""
+  <h3 class="subsection">Signal self-check</h3>
+  <p class="dim" style="font-size:12px;margin:4px 0 8px;">Every planned signal is re-tested with a second, independent
+  implementation (plain-loop EMA, RSI and Supertrend) and basic trade rules. {sc.get("checked", 0)} checked today,
+  {len(sc.get("removed", []))} removed. Whipsaw crosses rejected at detection (EMA under the other for too short or too
+  shallow a phase): {escape(ws_txt)}.</p>
+  {('<table class="candidates"><thead><tr><th>Ticker</th><th>Section</th><th>Status</th><th>Why it was removed</th></tr></thead><tbody>'
+    + sc_rows + '</tbody></table>') if sc_rows else '<p class="dim">Nothing removed today.</p>'}"""
     diag_body = f"""
+  {self_check_html}
   <div class="secondary">
     <div><h3 class="subsection">Sector distribution</h3>{_render_sector_breakdown(sector_counts)}</div>
     <div><h3 class="subsection">Funnel (where candidates drop out)</h3>{_render_funnel(funnel)}</div>
@@ -3123,7 +3176,7 @@ def render(
   </details>
 
   <details class="panel" id="p-diag" style="--pc:{PANEL_COLORS['diag']}">
-    <summary><span class="p-title">Diagnostics</span><span class="p-desc">Sector distribution and the full filter funnel.</span></summary>
+    <summary><span class="p-title">Diagnostics</span><span class="p-desc">Signal self-check, sector distribution and the full filter funnel.</span></summary>
     <div class="panel-body">{diag_body}</div>
   </details>
   <details class="panel" id="p-method" style="--pc:{PANEL_COLORS['diag']}">

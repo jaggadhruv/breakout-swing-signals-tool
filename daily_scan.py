@@ -25,6 +25,7 @@ import json
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +33,7 @@ import pandas as pd
 import yfinance as yf
 
 import patterns
+import verify
 import report
 
 
@@ -110,7 +112,7 @@ SUPERTREND_ELITE_MOMENTUM_MIN = 3   # ...and 3 of 4 momentum checks (weekly MACD
 RECOVERY_SHORT_EMA_PERIOD    = 20   # 20 EMA
 RECOVERY_LONG_EMA_PERIOD     = 200  # 200 EMA
 RECOVERY_MAX_DISTANCE_PCT    = 10.0 # 20 EMA max 10% above 200 EMA (else too extended)
-RECOVERY_CROSSOVER_LOOKBACK  = 30   # crossover must have happened within last 30 bars
+RECOVERY_CROSSOVER_LOOKBACK  = 15   # genuine 20/200 cross within the last 15 sessions (was 30: too stale for "just crossed")
 RECOVERY_RISING_LOOKBACK     = 5    # 20 EMA must be rising vs 5 bars ago
 RECOVERY_RS_MIN              = 60   # looser than base RS gate (75) and elite (85)
 RECOVERY_SECTOR_RANK_MAX     = 7    # looser than elite (4)
@@ -286,8 +288,35 @@ VAL_MAX_DAILY_RSI         = 70
 VAL_GC_MAX_AGE            = 10     # 50/200 EMA cross within the last 10 sessions
 VAL_GC_MAX_RATIO          = 1.5    # golden-cross rows: skip if forward P/E > 1.5x its history
 VAL_MAX_TP2_PCT           = 40     # valuation target used as TP2 is capped at +40%
+VAL_MAX_EPS_SWING         = 2.0    # history only trusted if annual EPS stayed positive and max/min <= 2x
+                                   # (cyclicals and one-off charges make "own history" meaningless)
+VAL_EPS_STEP_RANGE        = (0.85, 1.40)  # forward EPS / trailing GAAP EPS. Outside this, analysts'
+                                   # (adjusted) forward EPS is not comparable with GAAP history
 VAL_MIN_SHOW_SCORE        = 45
 MAX_VALUE_SHOWN           = 10
+
+# ----------------------------------------------------------------------------
+# Signal quality rules shared by every section (Dec 2026 audit)
+# ----------------------------------------------------------------------------
+# A cross only counts if it is a GENUINE cross from below: before the cross bar the
+# fast EMA sat under the slow EMA for at least N sessions and was at least D% below it.
+# A 1-3 day dip-and-lift of an EMA that has been above for weeks is a whipsaw, not a
+# crossover, and is how the tool used to flag "fresh" crosses that never happened.
+#                 (min sessions below, min depth % below)
+CROSS_RULES = {
+    "ema2050":         (5, 0.5),
+    "golden_cross":    (15, 1.0),   # 20/200
+    "golden_cross_50": (20, 1.0),   # 50/200
+    "recovery":        (15, 1.0),   # 20/200
+}
+# Stops: never inside one day's normal range, never so wide the trade stops being a swing.
+MIN_STOP_ATR      = 1.0     # stop at least 1 x ATR(14) below entry (tighter stops get hit by noise)
+MAX_RISK_PCT      = 10.0    # swing sections: skip a signal whose stop is > 10% below entry
+MAX_RISK_PCT_POS  = 12.0    # positional-type sections (weeks-months holds)
+POSITIONAL_TYPES  = {"positional", "golden_cross", "golden_cross_50", "fair_value"}
+SUPPORT_CONFIRM_EXPIRY = 3  # Near-support buy-stop (confirmation) stays valid 3 sessions
+# Partial-bar guard: a bar dated today (New York) is only used once the session is over.
+US_CLOSE_SETTLE = (16, 20)  # 16:20 New York
 
 # Trade log with outcome tracking for every section
 CROSSOVER_LOG_RETENTION_DAYS = 45   # retention (by signal date) for the whole trade log
@@ -507,6 +536,11 @@ def fetch_prices(ticker: str, period: str = PRICE_HISTORY_PERIOD) -> pd.DataFram
             repaired += 1
         if _bad_bar(hist.iloc[-1]):
             return None
+        # In-session guard: while the US session is still open (or has just closed),
+        # a bar dated today is a partial bar. A midday "close" creates crosses,
+        # breakouts and RSI bounces that do not exist at the real close, so drop it.
+        if _session_unfinished(hist.index[-1]):
+            hist = hist.iloc[:-1]
         # Partial-day guard: if the most recent bar has less than 30% of the
         # prior 20-day average volume, treat it as an incomplete session and
         # drop it. Scan will then use the last complete trading day.
@@ -521,6 +555,17 @@ def fetch_prices(ticker: str, period: str = PRICE_HISTORY_PERIOD) -> pd.DataFram
         return hist
     except Exception:
         return None
+
+
+def _session_unfinished(last_ts) -> bool:
+    """True when `last_ts` is today's (New York) bar and the session has not settled yet."""
+    try:
+        now_ny = datetime.now(ZoneInfo("America/New_York"))
+        bar_day = pd.Timestamp(last_ts).date()
+    except Exception:
+        return False
+    settled = (now_ny.hour, now_ny.minute) >= US_CLOSE_SETTLE
+    return bar_day == now_ny.date() and not settled
 
 
 def _bad_bar(row: pd.Series) -> bool:
@@ -1442,6 +1487,7 @@ def update_recovery_archive(
             "long_ema": e.get("long_ema"),
             "distance_pct": e.get("distance_pct"),
             "days_since_cross": e.get("days_since_cross"),
+            "cross_date": e.get("recovery_cross_date"),
             "piotroski": e.get("piotroski"),
             "plan": e.get("plan"), "shown": bool(e.get("shown")),
         })
@@ -1709,14 +1755,27 @@ def historical_pe(eps_history: list | None, prices: pd.DataFrame | None, trailin
 
 
 def evaluate_value(f: dict | None, prices: pd.DataFrame, tech: dict) -> dict | None:
-    """Fundamentally strong gate + valuation against the stock's own past.
+    """Fundamentally strong gate + valuation against the stock's own past, like for like.
 
     Gate: financially_solid (ROE >= 10%, profitable, FCF > 0, D/E <= 2x), revenue not
     shrinking, forward P/E between 0 and 60. Returns None when it fails.
+
+    Comparability (Dec 2026 audit): the historical P/E is built from reported (GAAP)
+    annual EPS, while Yahoo's forward P/E uses analysts' adjusted EPS. For companies with
+    large stock-based pay or one-off charges the two differ several-fold, which made
+    WDAY/CRM/ADSK look "350% below fair value". So:
+      - own history is only used when annual EPS was positive and stable
+        (max/min <= VAL_MAX_EPS_SWING); otherwise "No reliable history" (cyclicals too);
+      - forward P/E is compared with that history only when forward EPS / trailing GAAP
+        EPS is within VAL_EPS_STEP_RANGE (same earnings basis). Otherwise the comparison
+        falls back to trailing P/E vs history (same GAAP basis) at half weight;
+      - without reliable history a row counts as fair only if forward P/E <= 20 AND the
+        earnings bases agree.
+
     Value score (0-100), forward P/E = 55 of the 100 points:
-      forward P/E vs own history  <=0.70x 30, <=0.80x 24, <=0.90x 16, <=1.00x 8
-      forward P/E level           <=12 15, <=18 11, <=25 6
-      forward vs trailing P/E     <=0.85 10, <1.0 5 (earnings expected to grow)
+      forward P/E vs own history  <=0.70x 30, <=0.80x 24, <=0.90x 16, <=1.00x 8 (halved on trailing basis)
+      forward P/E level           <=12 15, <=18 11, <=25 6 (halved when bases disagree)
+      forward vs trailing P/E     <=0.85 10, <1.0 5 (only when bases agree)
       PEG <=1 8, <=1.5 5, <=2 2;  financial quality / 2 (up to 20);
       FCF yield >=5% 7, >=3% 4, >=1.5% 2;  revenue growth >=10% +5;  above 200 SMA +5."""
     fq = financially_solid(f)
@@ -1728,21 +1787,39 @@ def evaluate_value(f: dict | None, prices: pd.DataFrame, tech: dict) -> dict | N
     fpe, tpe, peg = f.get("forward_pe"), f.get("trailing_pe"), f.get("peg")
     if fpe is None or not (0 < fpe <= VAL_MAX_FWD_PE):
         return None
-    hist = historical_pe(f.get("eps_history"), prices, tpe)
-    ratio = fpe / hist["median"] if hist else None
+    close = float(prices["Close"].iloc[-1])
+    t_eps = f.get("trailing_eps") or (close / tpe if (tpe and tpe > 0) else None)
+    f_eps = f.get("forward_eps") or close / fpe
+    eps_pts = [e for _, e in (f.get("eps_history") or [])][-4:]
+    stable = bool(len(eps_pts) >= 2 and t_eps and t_eps > 0 and all(e > 0 for e in eps_pts)
+                  and max(eps_pts + [t_eps]) / min(eps_pts + [t_eps]) <= VAL_MAX_EPS_SWING)
+    eps_step = (f_eps / t_eps) if (t_eps and t_eps > 0) else None
+    basis_ok = eps_step is not None and VAL_EPS_STEP_RANGE[0] <= eps_step <= VAL_EPS_STEP_RANGE[1]
+    hist = historical_pe(f.get("eps_history"), prices, tpe) if stable else None
+
+    if hist and basis_ok:
+        ratio, basis = fpe / hist["median"], "forward"
+    elif hist and tpe and tpe > 0:
+        ratio, basis = tpe / hist["median"], "trailing"
+    else:
+        ratio, basis = None, None
     if ratio is None:
-        label, fair = "No history", fpe <= VAL_NO_HISTORY_MAX_FWD_PE
+        label = "No reliable history"
+        fair = fpe <= VAL_NO_HISTORY_MAX_FWD_PE and basis_ok
     else:
         label = ("Below history" if ratio <= 0.80 else "In line" if ratio <= VAL_FAIR_MAX_RATIO
                  else "Above history" if ratio <= VAL_GC_MAX_RATIO else "Well above history")
         fair = ratio <= VAL_FAIR_MAX_RATIO
 
-    fwd = 0
+    fwd = 0.0
     if ratio is not None:
-        fwd += 30 if ratio <= 0.70 else 24 if ratio <= 0.80 else 16 if ratio <= 0.90 else 8 if ratio <= VAL_FAIR_MAX_RATIO else 0
-    fwd += 15 if fpe <= 12 else 11 if fpe <= 18 else 6 if fpe <= 25 else 0
+        hp = 30 if ratio <= 0.70 else 24 if ratio <= 0.80 else 16 if ratio <= 0.90 else 8 if ratio <= VAL_FAIR_MAX_RATIO else 0
+        fwd += hp if basis == "forward" else hp / 2
+    lvl = 15 if fpe <= 12 else 11 if fpe <= 18 else 6 if fpe <= 25 else 0
+    fwd += lvl if basis_ok else lvl / 2
     fvt = fpe / tpe if (tpe and tpe > 0) else None
-    fwd += 10 if (fvt is not None and fvt <= 0.85) else 5 if (fvt is not None and fvt < 1) else 0
+    if basis_ok and fvt is not None:
+        fwd += 10 if fvt <= 0.85 else 5 if fvt < 1 else 0
 
     other = fq["quality_pts"] / 2
     if peg is not None and peg > 0:
@@ -1754,16 +1831,24 @@ def evaluate_value(f: dict | None, prices: pd.DataFrame, tech: dict) -> dict | N
     other += 5 if (growth is not None and growth >= 0.10) else 0
     other += 5 if tech["pct_above_200"] >= 0 else 0
 
-    close = float(prices["Close"].iloc[-1])
-    fair_price = close / ratio if ratio else None     # = forward EPS x historical P/E
+    fair_price = upside = None
+    capped = False
+    if hist:
+        raw = (f_eps if basis == "forward" else t_eps) * hist["median"]   # same earnings basis as the multiple
+        cap = close * (1 + VAL_MAX_TP2_PCT / 100)
+        capped = raw > cap
+        fair_price = min(raw, cap)
+        upside = (fair_price / close - 1) * 100
     return {
-        "value_score": round(fwd + other, 1), "forward_pe_pts": fwd, "fair": fair,
-        "valuation_label": label, "pe_ratio_vs_hist": round(ratio, 2) if ratio else None,
+        "value_score": round(fwd + other, 1), "forward_pe_pts": round(fwd, 1), "fair": fair,
+        "valuation_label": label, "pe_basis": basis, "eps_stable": stable,
+        "eps_step": round(eps_step, 2) if eps_step else None, "basis_ok": basis_ok,
+        "pe_ratio_vs_hist": round(ratio, 2) if ratio else None,
         "hist_pe": hist["median"] if hist else None, "hist_pe_points": hist["points"] if hist else 0,
         "hist_pe_range": [hist["low"], hist["high"]] if hist else None,
         "fwd_vs_trailing": round(fvt, 2) if fvt else None, "fcf_yield": fcf_yield,
         "fair_price": round(fair_price, 2) if fair_price else None,
-        "upside_pct": round((fair_price / close - 1) * 100, 1) if fair_price else None,
+        "upside_pct": round(upside, 1) if upside is not None else None, "upside_capped": capped,
         "quality_pts": fq["quality_pts"],
     }
 
@@ -1879,9 +1964,15 @@ def plan_trade(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
     def mk(entry, stop, tp2=None, etype="market", tp1=None):
         if entry is None or stop is None or not (0 < stop < entry):
             return None
+        # A stop inside one day's normal range gets hit by noise: keep >= MIN_STOP_ATR x ATR.
+        if a == a and a > 0 and entry - stop < MIN_STOP_ATR * a:
+            stop = entry - MIN_STOP_ATR * a
+            if stop <= 0:
+                return None
         risk = entry - stop
-        t1 = tp1 if (tp1 and tp1 > entry) else entry + 2 * risk
-        t2 = tp2 if (tp2 and tp2 > t1) else entry + 3 * risk
+        # targets never below 2R / 3R of the (possibly widened) risk
+        t1 = max(tp1, entry + 2 * risk) if (tp1 and tp1 > entry) else entry + 2 * risk
+        t2 = tp2 if (tp2 and tp2 > t1) else max(entry + 3 * risk, t1 * 1.0001)
         return {"entry": round(entry, 2), "stop": round(stop, 2), "tp1": round(t1, 2), "tp2": round(t2, 2),
                 "entry_type": etype, "risk_pct": round(risk / entry * 100, 2)}
 
@@ -1904,7 +1995,15 @@ def plan_trade(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
     if strategy == "supertrend":      # the Supertrend line is the stop
         return mk(r.get("close"), r.get("supertrend_level"))
     if strategy == "support":
-        return mk(r.get("close"), r.get("stop"), tp2=r.get("target"))
+        # Resting on support is not a signal by itself: buy only once price confirms the
+        # bounce. Today already closed above yesterday's high -> enter now; otherwise a
+        # buy-stop just above today's high, valid SUPPORT_CONFIRM_EXPIRY sessions.
+        if close > float(prices["High"].iloc[-2]):
+            return mk(close, r.get("stop"), tp2=r.get("target"))
+        plan = mk(float(prices["High"].iloc[-1]) * 1.001, r.get("stop"), tp2=r.get("target"), etype="buy_stop")
+        if plan:
+            plan["expiry_sessions"] = SUPPORT_CONFIRM_EXPIRY
+        return plan
     if strategy == "recovery":
         stop = max(r["long_ema"] * 0.97, float(prices["Low"].iloc[-20:].min()) * 0.99)
         if stop >= close:
@@ -2027,6 +2126,34 @@ def supertrend_still_valid(r: dict, prices: pd.DataFrame) -> bool:
     return True
 
 
+def verify_config() -> dict:
+    return {"cross_rules": CROSS_RULES, "risk_cap": MAX_RISK_PCT, "risk_cap_pos": MAX_RISK_PCT_POS,
+            "positional_types": POSITIONAL_TYPES, "st_period": SUPERTREND_ATR_PERIOD,
+            "st_mult": SUPERTREND_MULTIPLIER, "st_min_prior": SUPERTREND_MIN_PRIOR_BARS,
+            "mtf_level": MTF_RSI_DAILY_LEVEL, "mtf_lookback": MTF_RSI_CROSS_LOOKBACK}
+
+
+_CROSS_WEEKLY = {"recovery": (20, 200, "recovery"), "golden_cross_50": (50, 200, "golden_cross_50")}
+
+
+def weekly_entry_problem(strategy: str, src: dict, plan: dict | None, prices: pd.DataFrame) -> str | None:
+    """Re-check a weekly-list name with today's bars: stop within the section's cap and,
+    for cross setups, a genuine cross on the recorded date. Entries recorded before the
+    Dec 2026 audit have no cross date and are dropped (they used the old, loose rule)."""
+    if plan:
+        cap = MAX_RISK_PCT_POS if strategy in POSITIONAL_TYPES else MAX_RISK_PCT
+        if plan.get("risk_pct", 0) > cap:
+            return "stop too wide"
+    if strategy in _CROSS_WEEKLY:
+        fast, slow, rule = _CROSS_WEEKLY[strategy]
+        if strategy == "golden_cross_50" and src.get("value_type") == "Fair value":
+            return None
+        if not src.get("cross_date"):
+            return "cross recorded before the audit (unverified)"
+        return verify.check_cross(prices, fast, slow, src["cross_date"], *CROSS_RULES[rule])
+    return None
+
+
 def finalize_quality_list(rows: list[dict], entries: list[dict], strategy_of, price_cache: dict,
                           n: int, still_valid=None) -> tuple[list[dict], dict]:
     """Turn a weekly quality list from a frozen snapshot into a live, actionable one.
@@ -2060,6 +2187,9 @@ def finalize_quality_list(rows: list[dict], entries: list[dict], strategy_of, pr
         r["trade"] = None
         prices = price_cache.get(r["ticker"])
         if still_valid is not None and prices is not None and not still_valid(r, prices):
+            dropped += 1
+            continue
+        if prices is not None and weekly_entry_problem(st, src, plan, prices):
             dropped += 1
             continue
         if not plan or prices is None:
@@ -2305,6 +2435,7 @@ def update_setups_archive(entries: list[dict], rows_by_setup: dict[str, list[dic
                 "high_probability": bool(r.get("high_probability")),
                 "plan": r.get("plan"), "shown": bool(r.get("shown")),
                 **({"value_type": r["value_type"]} if r.get("value_type") else {}),
+                **({"cross_date": r["cross_date"]} if r.get("cross_date") else {}),
             })
     return entries
 
@@ -2426,10 +2557,11 @@ def _normalize_pct_above_sma(pct: float) -> float:
 
 
 def _normalize_high_low_ratio(new_highs: int, new_lows: int) -> float:
-    """Ratio-based: 5:1 highs>lows -> 10, 1:1 -> 5, 1:5 -> 0."""
-    if new_highs + new_lows == 0:
-        return 5.0
-    share = new_highs / (new_highs + new_lows)
+    """Ratio-based: 5:1 highs>lows -> 10, 1:1 -> 5, 1:5 -> 0, with small samples pulled
+    toward neutral (5 pseudo-counts each side). Before the Dec 2026 audit, 3 highs and
+    0 lows on one day scored 10/10 "leadership strong" in a market where only half the
+    universe was above its 200 SMA."""
+    share = (new_highs + 5) / (new_highs + new_lows + 10)
     # share of 0.5 = 5, share of 0.83 (5:1) = 10, share of 0.17 (1:5) = 0
     return max(0.0, min(10.0, (share - 0.17) / (0.83 - 0.17) * 10))
 
@@ -2469,14 +2601,12 @@ def compute_market_breadth(
             above_50_count += 1
         if pd.notna(sma_200) and close_now > sma_200:
             above_200_count += 1
-        # 52-week high/low detection
+        # 52-week high/low made within the last 10 sessions (one day is too noisy a sample)
         if len(prices) >= 252:
             hi_252 = float(prices["High"].iloc[-252:].max())
             lo_252 = float(prices["Low"].iloc[-252:].min())
-            today_high = float(prices["High"].iloc[-1])
-            today_low = float(prices["Low"].iloc[-1])
-            if today_high >= hi_252: new_highs += 1
-            if today_low <= lo_252: new_lows += 1
+            if float(prices["High"].iloc[-10:].max()) >= hi_252: new_highs += 1
+            if float(prices["Low"].iloc[-10:].min()) <= lo_252: new_lows += 1
 
     pct_above_200 = (above_200_count / total * 100) if total else 0
     pct_above_50 = (above_50_count / total * 100) if total else 0
@@ -2917,6 +3047,7 @@ def main() -> None:
     recovery_cross_pass = 0
     recovery_momentum_pass = 0
     eligible_lookup = {e["ticker"]: e for e in eligible}
+    cross_whipsaws: dict[str, dict] = {}   # per section: whipsaw re-crosses rejected
 
     for ticker, prices in price_cache.items():
         entry_info = eligible_lookup.get(ticker)
@@ -2936,6 +3067,9 @@ def main() -> None:
             max_distance_pct=RECOVERY_MAX_DISTANCE_PCT,
             crossover_lookback_days=RECOVERY_CROSSOVER_LOOKBACK,
             rising_lookback_days=RECOVERY_RISING_LOOKBACK,
+            min_below_bars=CROSS_RULES["recovery"][0],
+            min_depth_pct=CROSS_RULES["recovery"][1],
+            stats=cross_whipsaws.setdefault("recovery", {}),
         )
         if recovery_state is None:
             continue
@@ -3004,7 +3138,12 @@ def main() -> None:
                 ticker_rs[ticker] = rs_val
 
         # Simple 20/50 EMA cross — no quality gates, only the uptrend filter (and liquidity)
-        x2050 = patterns.ema_cross_up(prices, 20, 50, EMA2050_MAX_CROSS_AGE)
+        x2050 = patterns.ema_cross_up(prices, 20, 50, EMA2050_MAX_CROSS_AGE, *CROSS_RULES["ema2050"],
+                                      stats=cross_whipsaws.setdefault("ema2050", {}))
+        # still a valid signal today: price above both EMAs and the 20 EMA rising
+        if x2050 and not (x2050["close"] > x2050["fast_ema"] and x2050["close"] > x2050["slow_ema"]
+                          and x2050["fast_rising"]):
+            x2050 = None
         if x2050:
             up = uptrend_state(prices)
             if up["ok"] or not EMA2050_REQUIRE_UPTREND:
@@ -3040,7 +3179,8 @@ def main() -> None:
         tech_v = {"pct_above_200": (last_v / sma200_v - 1) * 100, "rsi": float(patterns.rsi(close_v, 14).iloc[-1])}
         trend_v = ((last_v >= sma200_v * VAL_TREND_TOLERANCE or not VAL_REQUIRE_TREND)
                    and tech_v["pct_above_200"] <= VAL_MAX_PCT_ABOVE_200SMA and tech_v["rsi"] <= VAL_MAX_DAILY_RSI)
-        x50 = patterns.ema_cross_up(prices, 50, 200, VAL_GC_MAX_AGE)
+        x50 = patterns.ema_cross_up(prices, 50, 200, VAL_GC_MAX_AGE, *CROSS_RULES["golden_cross_50"],
+                                    stats=cross_whipsaws.setdefault("golden_cross_50", {}))
         gc_ok = bool(x50 and x50["close"] > x50["fast_ema"] and x50["close"] > x50["slow_ema"] and x50["fast_rising"])
         if trend_v or gc_ok:
             raw_value.append({
@@ -3051,7 +3191,8 @@ def main() -> None:
 
         # Golden cross (20/200 EMA): fresh, price above both EMAs, 20 EMA rising, RSI > 50.
         # Fundamentals are checked after the loop.
-        xgc = patterns.ema_cross_up(prices, 20, 200, GC_MAX_CROSS_AGE)
+        xgc = patterns.ema_cross_up(prices, 20, 200, GC_MAX_CROSS_AGE, *CROSS_RULES["golden_cross"],
+                                    stats=cross_whipsaws.setdefault("golden_cross", {}))
         if xgc:
             rsi_gc = float(patterns.rsi(prices["Close"], 14).iloc[-1])
             if (xgc["close"] > xgc["fast_ema"] and xgc["close"] > xgc["slow_ema"]
@@ -3364,6 +3505,11 @@ def main() -> None:
             "long_ema": cand["recovery_state"]["long_ema"],
             "distance_pct": cand["recovery_state"]["distance_pct"],
             "days_since_cross": cand["recovery_state"]["days_since_cross"],
+            # not "cross_date": the recovery entry is today's close, so its trade-log
+            # signal date must stay today (cross_date would replay from the cross day)
+            "recovery_cross_date": cand["recovery_state"]["cross_date"],
+            "below_bars": cand["recovery_state"]["below_bars"],
+            "below_depth_pct": cand["recovery_state"]["below_depth_pct"],
         })
 
     log(f"Pass 2d (recovery) complete: {rec_rs_gated} dropped by RS<{RECOVERY_RS_MIN}, "
@@ -3572,6 +3718,7 @@ def main() -> None:
             **fq, **f, **plan,
             "cross_date": x["cross_date"], "cross_age": x["cross_age"], "gap_pct": x["gap_pct"],
             "ema20": x["fast_ema"], "ema200": x["slow_ema"], "close": x["close"], "rsi": round(c["rsi"], 1),
+            "below_bars": x["below_bars"], "below_depth_pct": x["below_depth_pct"],
             "from_entry_pct": round((x["close"] / plan["entry"] - 1) * 100, 2),
         })
     golden_qualified, golden_shown = _curate(golden_list, GC_MIN_SHOW_SCORE, MAX_GOLDEN_CROSS_SHOWN)
@@ -3585,6 +3732,7 @@ def main() -> None:
             "score": round(100 - 15 * x["cross_age"] - min(abs(x["gap_pct"]), 10), 1),  # freshest first
             **plan, "cross_date": x["cross_date"], "cross_age": x["cross_age"], "gap_pct": x["gap_pct"],
             "ema20": x["fast_ema"], "ema50": x["slow_ema"], "close": x["close"],
+            "below_bars": x["below_bars"], "below_depth_pct": x["below_depth_pct"],
             "from_entry_pct": round((x["close"] / plan["entry"] - 1) * 100, 2),
             "pct_above_200": c["trend"].get("pct_above_200"), "sma200": c["trend"].get("sma200"),
             "uptrend": c["trend"].get("ok"),
@@ -3677,6 +3825,7 @@ def main() -> None:
             score += 20 if x["cross_age"] <= 3 else 12 if x["cross_age"] <= 6 else 6
             score += 10 if is_fair else 0
             row.update({**gp, "cross_date": x["cross_date"], "cross_age": x["cross_age"], "gap_pct": x["gap_pct"],
+                        "below_bars": x["below_bars"], "below_depth_pct": x["below_depth_pct"],
                         "ema50": x["fast_ema"], "ema200": x["slow_ema"],
                         "from_entry_pct": round((x["close"] / gp["entry"] - 1) * 100, 2)})
         row["score"] = round(score, 1)
@@ -3806,6 +3955,42 @@ def main() -> None:
             plan = plan_trade(strategy, r, prices) if prices is not None else None
             if plan:
                 r["plan"] = plan
+
+    # ---- Independent self-check (verify.py) ----
+    # Every planned signal is re-tested with separate plain implementations. Anything that
+    # fails (whipsaw cross, cross not on the stated date, stop too wide, levels out of
+    # order, price already under the stop...) is removed before it reaches the report,
+    # the trade log, the weekly lists or the Action Plan, and listed in Diagnostics.
+    vcfg = verify_config()
+    rejected: dict[int, dict] = {}
+    checked = 0
+    for strategy, rows in list(today_lists.items()) + list(all_lists.items()):
+        for r in rows:
+            if id(r) in rejected or r.get("_verified") == strategy:
+                continue
+            r["_verified"] = strategy
+            checked += 1
+            prices = price_cache.get(r["ticker"])
+            why = "no price data" if prices is None else verify.verify_signal(strategy, r, prices, vcfg)
+            if why:
+                rejected[id(r)] = {"section": strategy, "ticker": r["ticker"], "reason": why,
+                                   "shown": any(r is x for x in today_lists.get(strategy, []))}
+    for d in (today_lists, all_lists):
+        for rows in d.values():
+            rows[:] = [r for r in rows if id(r) not in rejected]
+    value_shown[:] = [r for r in value_shown if id(r) not in rejected]
+    for d in (today_lists, all_lists):
+        for rows in d.values():
+            for r in rows:
+                r.pop("_verified", None)
+    self_check = {"checked": checked, "removed": sorted(rejected.values(), key=lambda x: (not x["shown"], x["section"], x["ticker"])),
+                  "whipsaw_crosses": {k: v.get("whipsaw", 0) for k, v in cross_whipsaws.items()}}
+    log(f"Self-check: {checked} signals re-verified, {len(rejected)} removed "
+        f"({sum(x['shown'] for x in rejected.values())} would have been shown today). "
+        f"Whipsaw crosses rejected at detection: {self_check['whipsaw_crosses']}.")
+    for x in self_check["removed"][:40]:
+        log(f"  removed {x['section']}/{x['ticker']}: {x['reason']}")
+
     new_signals = []
     for strategy, rows in today_lists.items():
         for r in rows:
@@ -4048,6 +4233,7 @@ def main() -> None:
         ema2050=ema2050_shown,
         early_reversal=earlyrev_shown,
         recent_earlyrev=recent_earlyrev,
+        self_check=self_check,
         value=value_shown,
         recent_value=recent_value,
         trade_logs=trade_logs,

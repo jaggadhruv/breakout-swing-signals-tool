@@ -33,6 +33,7 @@ breakout-swing-tool/
 ├── daily_scan.py                      Orchestrator: fetch, filter, score, archive, render
 ├── patterns.py                        Pure indicator / pattern functions (no I/O)
 ├── report.py                          Pure HTML rendering (no I/O except write helpers)
+├── verify.py                          Independent self-check of every signal (plain-loop EMA/RSI/Supertrend)
 ├── eligible_universe.json             Generated each run from the CSV (committed)
 ├── data/                              Persistent state (committed by CI)
 │   ├── report_history.json            Per-ticker appearance dates (14 d) + breadth history
@@ -192,8 +193,11 @@ Recovery candidates have just come out of a correction, so they usually fail the
 ticker**, skipping the trend filter:
 
 1. Behavioral filter
-2. `patterns.golden_cross_recovery()`: 20 EMA above 200 EMA, gap ≤ 10%, crossover
-   from below within the last 30 bars, 20 EMA higher than 5 bars ago
+2. `patterns.golden_cross_recovery()`: a **genuine** 20/200 EMA cross from below in the
+   last 15 sessions (`ema_cross_up` with `CROSS_RULES["recovery"]`: ≥ 15 sessions and
+   ≥ 1% below before the cross), gap ≤ 10%, 20 EMA higher than 5 bars ago. Before the
+   Dec 2026 audit this only asked whether the 20 EMA was ≤ the 200 EMA on any bar of a
+   30-bar window, so a one-day touch counted as a crossover.
 3. Close above both EMAs and daily RSI ≥ 50. (The original 3-of-4 momentum gate
    is kept behind `RECOVERY_STRICT_MOMENTUM = True`; it was dropped by default
    because weekly MACD and 52-week range position lag a fresh cross.)
@@ -251,8 +255,9 @@ that is higher than 20 sessions ago) and collects three setup types:
 **EMA crossovers** (detected with `patterns.ema_cross_up()`; the cross bar's close
 is the signal price, and levels use only data up to the cross bar):
 
-- **20/50 EMA, uptrend only**: any liquid ticker whose 20 EMA crossed above its 50 EMA
-  in the last 5 sessions *and* that is in an uptrend (`uptrend_state()`: close above the
+- **20/50 EMA, uptrend only**: any liquid ticker whose 20 EMA made a genuine cross above
+  its 50 EMA (≥ 5 sessions and ≥ 0.5% below it first) in the last 5 sessions, with close
+  above both EMAs and the 20 EMA rising, *and* that is in an uptrend (`uptrend_state()`: close above the
   200 SMA, 200 SMA rising over 20 sessions, 50 EMA above the 200 EMA; switch off with
   `EMA2050_REQUIRE_UPTREND`). Detected before every other Pass 1c check; crosses that
   fail the trend test are counted in the funnel.
@@ -314,7 +319,12 @@ at the warning high with `expiry_sessions` = bars left in its 5-bar window (per-
 expiry is honoured by the trade log, quality lists and Action Plan "valid until").
 Archived in `setups_archive.json` as `early_reversal` (bar 65); block `earlyrev`.
 
-**Fair value & golden cross 50/200 (Pass 2i).** Candidates are collected in Pass 1c
+**Fair value & golden cross 50/200 (Pass 2i).** *Dec 2026 audit:* own history is used only
+when annual EPS stayed positive within 2× (`VAL_MAX_EPS_SWING`); forward P/E is compared
+with it only when forward EPS ÷ trailing GAAP EPS is within `VAL_EPS_STEP_RANGE`
+(0.85–1.40), otherwise trailing P/E vs history at half weight; fair price uses EPS on the
+same basis and is capped at +40%. This fixed "350% to fair" readings for companies whose
+adjusted forward EPS is several times their GAAP EPS (WDAY, CRM, ADSK). Original design: Candidates are collected in Pass 1c
 after the behavioral filter: either the fair-value trend context holds (close ≥ 95% of
 the 200 SMA when `VAL_REQUIRE_TREND`, ≤ 25% above it, RSI ≤ 70) or
 `patterns.ema_cross_up(prices, 50, 200, 10)` finds a fresh 50/200 EMA cross with price
@@ -341,6 +351,40 @@ existed are treated as stale once, so the section fills over the first 2–3 run
 **High-probability retest** = retest + bounce today + resistance_touches ≥ 2 +
 zero fake flags. It gets +15 score and a gold ★ row, both in its own subsection and
 in Near Support when the support level matches the broken resistance.
+
+### 5.3c Signal quality rules and the independent self-check (Dec 2026 audit)
+
+The audit compared a live report (2026-12-02) against the code and found shared faults;
+these rules now apply to every section:
+
+- **Genuine crosses only.** `patterns.ema_cross_up(prices, fast, slow, max_age,
+  min_below_bars, min_depth_pct, stats)` rejects a cross unless the fast EMA spent a real
+  phase under the slow EMA first (`CROSS_RULES`: 20/50 5 sessions / 0.5%; 20/200 and
+  Recovery 15 / 1%; 50/200 20 / 1%). Rejected whipsaws are counted per section. The
+  old rule (one bar at or below) flagged EMAs that had been above for months as fresh
+  crosses. Rows carry `below_bars` / `below_depth_pct`, and compact labels show the
+  cross date (`20/200 × 11-24`) so it can be checked on a chart.
+- **Completed sessions only.** `_session_unfinished()` drops a bar dated today (New
+  York) until 16:20 ET. The volume heuristic alone kept midday bars for many tickers
+  during a manual run at 17:19 UTC.
+- **Stop hygiene** in `plan_trade().mk()`: stop ≥ `MIN_STOP_ATR` (1) × ATR(14) below entry,
+  targets re-based to ≥ 2R / 3R. Plans with a stop > `MAX_RISK_PCT` (10%) or, for
+  `POSITIONAL_TYPES`, > `MAX_RISK_PCT_POS` (12%) are removed by the self-check.
+- **Near support needs confirmation**: buy-stop above today's high (valid
+  `SUPPORT_CONFIRM_EXPIRY` = 3 sessions) unless today closed above yesterday's high.
+- **Like-for-like valuation** (`evaluate_value`): see the fair-value paragraph.
+- **Breadth highs/lows**: counted over 10 sessions, 5 pseudo-counts each side.
+
+**Self-check (`verify.py`).** After every gated signal is planned, `verify_signal()`
+re-tests it with separately written plain-loop implementations (`ema_loop` = Pine
+ta.ema, `rsi_loop` = ta.rsi, `supertrend_loop` = ta.supertrend) and basic plan rules
+(levels ordered, stop within cap, price above stop). Failures are removed in place from
+every today list and gated list (so they never reach the trade log, archives, weekly
+lists or Action Plan) and shown in Diagnostics with the reason. Weekly lists are
+re-checked daily by `weekly_entry_problem()` (stop cap; cross setups re-verified on
+their recorded `cross_date`; pre-audit cross entries without a date are dropped).
+Verified offline: plain-loop EMA equals pandas EMA exactly, RSI agrees to < 0.0001,
+Supertrend direction and flip date agree on 300/300 random paths.
 
 ### 5.4 Confluence gates and scoring (Pass 2, 2b, 2c, 2d, 2e)
 
@@ -612,7 +656,10 @@ died at pattern detection, a base gate, or the elite filter.
 
 ## 9. Testing
 
-There is no unit-test suite yet. Two checks are used before every release:
+There is no unit-test suite in the repo yet. The Dec 2026 audit added targeted checks
+(whipsaw vs genuine cross, recovery touch, EMA/RSI/Supertrend agreement between
+`patterns.py` and `verify.py`, in-session bar, WDAY-like valuation, breadth sample size,
+stop widening and caps, support confirmation). Two checks are used before every release:
 
 1. **Parse check**: `python -c "import ast; [ast.parse(open(f).read()) for f in
    ['build_universe.py','patterns.py','report.py','daily_scan.py']]"`

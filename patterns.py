@@ -309,63 +309,38 @@ def golden_cross_recovery(
     short_period: int = 20,
     long_period: int = 200,
     max_distance_pct: float = 10.0,
-    crossover_lookback_days: int = 30,
+    crossover_lookback_days: int = 15,
     rising_lookback_days: int = 5,
+    min_below_bars: int = 15,
+    min_depth_pct: float = 1.0,
+    stats: dict | None = None,
 ) -> dict | None:
-    """Detect stocks "coming out of correction" via 20 EMA crossing above 200 EMA
-    from below, where the crossover is recent and the 20 EMA has not yet run too
-    far above the 200 EMA.
+    """Stocks coming out of a correction: the 20 EMA made a GENUINE cross above the
+    200 EMA from below within the last `crossover_lookback_days` sessions (after at
+    least `min_below_bars` sessions below it, at least `min_depth_pct` % under it),
+    is still above it, within `max_distance_pct` of it, and rising.
 
-    Returns dict with ema values, distance %, days since cross, rising flag.
-    Returns None if any condition fails (not above, too extended, no recent
-    crossover, or 20 EMA not rising).
-    """
-    required_bars = long_period + crossover_lookback_days
-    if len(prices) < required_bars:
+    Earlier versions only asked whether the 20 EMA had been at or below the 200 EMA on
+    any bar of the window, so a single touch by an EMA that had been above for months
+    counted as a "crossover". That is fixed here."""
+    x = ema_cross_up(prices, short_period, long_period, crossover_lookback_days,
+                     min_below_bars, min_depth_pct, stats)
+    if x is None:
         return None
-
-    close = prices["Close"]
-    short_ema = close.ewm(span=short_period, adjust=False).mean()
-    long_ema = close.ewm(span=long_period, adjust=False).mean()
-
-    cur_short = float(short_ema.iloc[-1])
-    cur_long = float(long_ema.iloc[-1])
-
-    # Must be above (crossed up or in process)
-    if cur_short <= cur_long:
-        return None
-
-    distance_pct = (cur_short - cur_long) / cur_long * 100
-    if distance_pct > max_distance_pct:
-        return None  # too extended — no longer "coming out of correction"
-
-    # Confirm recent crossover: at least one bar in lookback window where short <= long
-    window_start = max(0, len(short_ema) - crossover_lookback_days)
-    lookback_short = short_ema.iloc[window_start:]
-    lookback_long = long_ema.iloc[window_start:]
-    if not (lookback_short <= lookback_long).any():
-        return None  # above for too long; this is a mature uptrend, not a recovery
-
-    # Count days since the most recent "below or equal" bar
-    days_since = 0
-    for i in range(len(short_ema) - 1, max(0, len(short_ema) - crossover_lookback_days * 2) - 1, -1):
-        if short_ema.iloc[i] <= long_ema.iloc[i]:
-            break
-        days_since += 1
-
-    # 20 EMA must be rising
-    if len(short_ema) < rising_lookback_days + 1:
-        return None
-    past_short = float(short_ema.iloc[-(rising_lookback_days + 1)])
-    if cur_short <= past_short:
-        return None
-
+    if x["gap_pct"] > max_distance_pct:
+        return None  # too extended: no longer "coming out of correction"
+    short_ema = prices["Close"].ewm(span=short_period, adjust=False).mean()
+    if len(short_ema) < rising_lookback_days + 1 or short_ema.iloc[-1] <= short_ema.iloc[-(rising_lookback_days + 1)]:
+        return None  # 20 EMA must be rising
     return {
-        "short_ema": round(cur_short, 2),
-        "long_ema": round(cur_long, 2),
-        "distance_pct": round(distance_pct, 2),
-        "days_since_cross": int(days_since),
-        "close": round(float(close.iloc[-1]), 2),
+        "short_ema": x["fast_ema"],
+        "long_ema": x["slow_ema"],
+        "distance_pct": x["gap_pct"],
+        "days_since_cross": x["cross_age"],
+        "cross_date": x["cross_date"],
+        "below_bars": x["below_bars"],
+        "below_depth_pct": x["below_depth_pct"],
+        "close": x["close"],
     }
 
 
@@ -699,10 +674,19 @@ def reversal_swing_setup(
     }
 
 
-def ema_cross_up(prices: pd.DataFrame, fast: int, slow: int, max_age: int) -> dict | None:
-    """Most recent bullish EMA cross (fast crosses above slow from below) within the
-    last `max_age` sessions (0 = today), still in force today. Returns the cross bar
-    index plus EMA values, or None."""
+def ema_cross_up(prices: pd.DataFrame, fast: int, slow: int, max_age: int,
+                 min_below_bars: int = 1, min_depth_pct: float = 0.0, stats: dict | None = None) -> dict | None:
+    """Most recent bullish EMA cross within the last `max_age` sessions (0 = today),
+    still in force today, that is a GENUINE cross from below:
+
+      - before the cross bar the fast EMA sat at/below the slow EMA for at least
+        `min_below_bars` consecutive sessions, and
+      - during that below-phase it was at least `min_depth_pct` % under the slow EMA.
+
+    A fast EMA that rode above the slow one, touched it for a day or two and lifted
+    again is NOT a cross from below: on a chart it never left the slow line. Those
+    whipsaws return None (counted in `stats["whipsaw"]` when a dict is passed).
+    EMAs are the standard recursive EMA seeded with the first close (= Pine ta.ema)."""
     if len(prices) < slow + max_age + 5:
         return None
     c = prices["Close"]
@@ -713,10 +697,21 @@ def ema_cross_up(prices: pd.DataFrame, fast: int, slow: int, max_age: int) -> di
         return None
     for i in range(n - 1, n - 2 - max_age, -1):
         if f_ema[i] > s_ema[i] and f_ema[i - 1] <= s_ema[i - 1]:
+            below, depth, j = 0, 0.0, i - 1
+            while j >= 0 and f_ema[j] <= s_ema[j]:
+                below += 1
+                depth = max(depth, (1 - f_ema[j] / s_ema[j]) * 100)
+                j -= 1
+            if below < min_below_bars or depth < min_depth_pct:
+                if stats is not None:
+                    stats["whipsaw"] = stats.get("whipsaw", 0) + 1
+                return None
             return {
                 "cross_idx": i,
                 "cross_age": n - 1 - i,
                 "cross_date": prices.index[i].strftime("%Y-%m-%d"),
+                "below_bars": int(below),
+                "below_depth_pct": round(float(depth), 2),
                 "fast_ema": round(float(f_ema[-1]), 2),
                 "slow_ema": round(float(s_ema[-1]), 2),
                 "gap_pct": float(round((f_ema[-1] / s_ema[-1] - 1) * 100, 2)),
