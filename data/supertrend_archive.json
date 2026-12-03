@@ -1,58 +1,6 @@
 {
   "supertrend": [
     {
-      "date": "2026-11-25",
-      "ticker": "AMGN",
-      "name": "AMGN",
-      "sector": "Unknown",
-      "sector_rank": null,
-      "supertrend_score": 95.3,
-      "rs_percentile": 84.6,
-      "momentum_passes": 4,
-      "accumulation_days": 3,
-      "close": 473.94,
-      "supertrend_level": 428.57,
-      "stop_distance_pct": 10.59,
-      "days_since_flip": 0,
-      "flip_date": "2026-11-24",
-      "piotroski": null,
-      "plan": {
-        "entry": 473.94,
-        "stop": 428.57,
-        "tp1": 564.68,
-        "tp2": 610.05,
-        "entry_type": "market",
-        "risk_pct": 9.57
-      },
-      "shown": true
-    },
-    {
-      "date": "2026-11-25",
-      "ticker": "OKTA",
-      "name": "OKTA",
-      "sector": "Unknown",
-      "sector_rank": null,
-      "supertrend_score": 84.8,
-      "rs_percentile": 91.5,
-      "momentum_passes": 2,
-      "accumulation_days": 4,
-      "close": 198.12,
-      "supertrend_level": 172.48,
-      "stop_distance_pct": 14.86,
-      "days_since_flip": 3,
-      "flip_date": "2026-11-19",
-      "piotroski": null,
-      "plan": {
-        "entry": 198.12,
-        "stop": 172.48,
-        "tp1": 249.4,
-        "tp2": 275.04,
-        "entry_type": "market",
-        "risk_pct": 12.94
-      },
-      "shown": false
-    },
-    {
       "date": "2026-11-26",
       "ticker": "OKTA",
       "name": "OKTA",
@@ -519,6 +467,110 @@
         "risk_pct": 16.05
       },
       "shown": false
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "MA",
+      "name": "MA",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 92.2,
+      "rs_percentile": 86.4,
+      "momentum_passes": 4,
+      "accumulation_days": 4,
+      "close": 672.19,
+      "supertrend_level": 636.16,
+      "stop_distance_pct": 5.66,
+      "days_since_flip": 3,
+      "flip_date": "2026-11-27",
+      "piotroski": null,
+      "plan": {
+        "entry": 672.19,
+        "stop": 636.16,
+        "tp1": 744.25,
+        "tp2": 780.28,
+        "entry_type": "market",
+        "risk_pct": 5.36
+      },
+      "shown": true
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "V",
+      "name": "V",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 93.8,
+      "rs_percentile": 85.5,
+      "momentum_passes": 4,
+      "accumulation_days": 6,
+      "close": 433.11,
+      "supertrend_level": 408.32,
+      "stop_distance_pct": 6.07,
+      "days_since_flip": 3,
+      "flip_date": "2026-11-27",
+      "piotroski": null,
+      "plan": {
+        "entry": 433.11,
+        "stop": 408.32,
+        "tp1": 482.69,
+        "tp2": 507.48,
+        "entry_type": "market",
+        "risk_pct": 5.72
+      },
+      "shown": true
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "AMGN",
+      "name": "AMGN",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 85.2,
+      "rs_percentile": 94.5,
+      "momentum_passes": 4,
+      "accumulation_days": 3,
+      "close": 482.4,
+      "supertrend_level": 445.67,
+      "stop_distance_pct": 8.24,
+      "days_since_flip": 5,
+      "flip_date": "2026-11-24",
+      "piotroski": null,
+      "plan": {
+        "entry": 482.4,
+        "stop": 445.67,
+        "tp1": 555.86,
+        "tp2": 592.59,
+        "entry_type": "market",
+        "risk_pct": 7.61
+      },
+      "shown": true
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "ROP",
+      "name": "ROP",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 102.6,
+      "rs_percentile": 95.3,
+      "momentum_passes": 4,
+      "accumulation_days": 5,
+      "close": 488.5,
+      "supertrend_level": 460.14,
+      "stop_distance_pct": 6.16,
+      "days_since_flip": 0,
+      "flip_date": "2026-12-02",
+      "piotroski": null,
+      "plan": {
+        "entry": 488.5,
+        "stop": 460.14,
+        "tp1": 545.22,
+        "tp2": 573.58,
+        "entry_type": "market",
+        "risk_pct": 5.81
+      },
+      "shown": true
     }
   ]
 }
