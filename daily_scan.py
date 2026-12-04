@@ -195,7 +195,7 @@ LIQUIDITY_TIERS = [(100_000_000, "Very high"), (25_000_000, "High"), (MIN_AVG_DO
 SETUP_QUALITY_THRESHOLDS = {      # each ~55-60% of that section's score scale
     "resistance": 78, "support": 70, "retest": 73, "holding": 73,
     "reversal": 80, "mtf_rsi": 80, "positional": 75, "early_reversal": 65,
-    "fair_value": 60, "golden_cross_50": 70,
+    "fair_value": 60, "golden_cross_50": 70, "base_support": 62, "vcp": 65,
 }
 
 # Quality-list ranking and live status
@@ -339,6 +339,21 @@ LEADERS_PREWARM        = 40     # top template passers whose fundamentals are ke
 LEADERS_EARNINGS_DAYS  = 10     # flag members reporting within 10 calendar days
 LEADER_LIMIT_EXPIRY    = 5      # pullback buy-limit at the 20 EMA stays valid 5 sessions
 
+# ----------------------------------------------------------------------------
+# Bases at support (consolidation / double bottom) and VCP forming (patterns.py)
+# ----------------------------------------------------------------------------
+BASE_RS_MIN            = 40     # bases often form after a pullback, so RS gate is looser than breakouts
+BASE_DB_MIN_SMA200     = 0.90   # double bottom: 2nd low >= 90% of the (rising) 200 SMA: a dip in an uptrend
+BASE_CONFLUENCE_PCT    = 2.0    # support counts as "strong" when a 3+ touch level or the 50/200 SMA is within 2%
+BASE_MIN_SHOW_SCORE    = 50
+MAX_BASES_SHOWN        = 10
+NECKLINE_ORDER_EXPIRY  = 10     # double-bottom neckline buy-stop valid 10 sessions
+VCP_RS_MIN             = 70     # VCPs are leaders' patterns: top 30% RS only
+VCP_MAX_FROM_HIGH_PCT  = 25     # pivot within 25% of the 52-week high
+VCP_MIN_SHOW_SCORE     = 55
+MAX_VCP_SHOWN          = 8
+VCP_ORDER_EXPIRY       = 10     # pivot buy-stop valid 10 sessions
+
 # Trade log with outcome tracking for every section
 CROSSOVER_LOG_RETENTION_DAYS = 45   # retention (by signal date) for the whole trade log
 PENDING_EXPIRY_SESSIONS      = 10   # unfilled buy-stop / buy-limit orders expire after this
@@ -365,7 +380,7 @@ STRATEGY_MAX_SCORE = {
     "breakout": 180, "watchlist": 112, "resistance": 142, "retest": 132, "holding": 132,
     "supertrend": 122, "support": 122, "reversal": 147, "mtf_rsi": 147, "recovery": 142,
     "positional": 132, "golden_cross": 132, "ema2050": 100, "early_reversal": 120,
-    "fair_value": 100, "golden_cross_50": 130, "leader": 100,
+    "fair_value": 100, "golden_cross_50": 130, "leader": 100, "base_support": 100, "vcp": 100,
 }
 
 # Prior quality weight per strategy: how much a section's raw strength counts before
@@ -376,16 +391,17 @@ STRATEGY_PRIOR = {
     "breakout": 1.0, "retest": 1.0, "watchlist": 0.9, "supertrend": 0.9, "positional": 0.9,
     "golden_cross": 0.9, "resistance": 0.85, "holding": 0.85, "support": 0.85, "mtf_rsi": 0.85,
     "reversal": 0.8, "recovery": 0.75, "ema2050": 0.7, "early_reversal": 0.8,
-    "fair_value": 0.8, "golden_cross_50": 0.9, "leader": 0.85,
+    "fair_value": 0.8, "golden_cross_50": 0.9, "leader": 0.85, "base_support": 0.85, "vcp": 0.95,
 }
 
 # Which strategies feed each dashboard block's scoreboard and signal log
 CATEGORY_STRATEGIES = {
-    "breakout": ["breakout"], "watch": ["watchlist", "resistance"], "retest": ["retest", "holding"],
+    "breakout": ["breakout"], "watch": ["watchlist", "resistance", "vcp"], "retest": ["retest", "holding"],
     "trend": ["supertrend"], "pullback": ["support", "reversal", "mtf_rsi"], "recovery": ["recovery"],
     "positional": ["positional", "golden_cross"], "ema2050": ["ema2050"], "earlyrev": ["early_reversal"],
     "value": ["fair_value", "golden_cross_50"],
     "leaders": ["leader"],
+    "bases": ["base_support"],
 }
 
 # ----------------------------------------------------------------------------
@@ -2033,6 +2049,29 @@ def plan_trade(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
         return mk(close, stop)
     if strategy == "positional":
         return mk(r.get("close"), r.get("stop"), tp2=r.get("target"))
+    if strategy == "base_support":
+        stage, tgt = r["stage"], r.get("target")
+        if stage == "Confirmed":                         # double bottom: closed above the neckline
+            return mk(close, max(r["neckline"] * 0.97, close - 2.5 * a), tp2=tgt)
+        if stage == "Neckline buy-stop":                 # buy only on the neckline break
+            e = r["neckline"] * 1.005
+            plan = mk(e, max(r["low2"] * 0.985, e - 2.5 * a), tp2=tgt, etype="buy_stop")
+            if plan:
+                plan["expiry_sessions"] = NECKLINE_ORDER_EXPIRY
+            return plan
+        # At support / at the 2nd low: buy only once price confirms the bounce
+        stop = r["support"] * 0.985
+        if close > float(prices["High"].iloc[-2]):
+            return mk(close, stop, tp2=tgt)
+        plan = mk(float(prices["High"].iloc[-1]) * 1.001, stop, tp2=tgt, etype="buy_stop")
+        if plan:
+            plan["expiry_sessions"] = SUPPORT_CONFIRM_EXPIRY
+        return plan
+    if strategy == "vcp":                                # buy-stop at the pivot; stop under the last contraction
+        plan = mk(r["pivot"] * 1.002, r["last_low"] * 0.99, etype="buy_stop")
+        if plan:
+            plan["expiry_sessions"] = VCP_ORDER_EXPIRY
+        return plan
     if strategy == "leader":
         # Leaders are bought on pullbacks or breakouts, never chased. Stop = the higher of
         # the 50 SMA - 1% and entry - 2.5 ATR (the trend's own support, but not miles away).
@@ -2577,7 +2616,7 @@ def update_setups_archive(entries: list[dict], rows_by_setup: dict[str, list[dic
     entries = [e for e in entries if e.get("date", "") >= cutoff and e.get("date") != today_str]
     level_key = {"support": "level", "resistance": "level", "retest": "breakout_level", "holding": "breakout_level",
                  "reversal": "entry", "mtf_rsi": "entry", "positional": "close", "early_reversal": "close",
-                 "fair_value": "close", "golden_cross_50": "close"}
+                 "fair_value": "close", "golden_cross_50": "close", "base_support": "support", "vcp": "pivot"}
     for setup, rows in rows_by_setup.items():
         for r in rows:
             entries.append({
@@ -2589,6 +2628,7 @@ def update_setups_archive(entries: list[dict], rows_by_setup: dict[str, list[dic
                 "plan": r.get("plan"), "shown": bool(r.get("shown")),
                 **({"value_type": r["value_type"]} if r.get("value_type") else {}),
                 **({"cross_date": r["cross_date"]} if r.get("cross_date") else {}),
+                **({"pattern": r["pattern"], "stage": r.get("stage")} if r.get("pattern") else {}),
             })
     return entries
 
@@ -3279,6 +3319,8 @@ def main() -> None:
     raw_earlyrev: list[dict] = []
     raw_golden: list[dict] = []
     raw_value: list[dict] = []
+    raw_bases: list[dict] = []
+    raw_vcp: list[dict] = []
     quality_base_pass = 0
 
     for ticker, prices in price_cache.items():
@@ -3325,6 +3367,34 @@ def main() -> None:
 
         if not beh_ok:
             continue
+
+        # Bases at support + VCP forming (daily patterns; uptrend context only)
+        cb = prices["Close"]
+        s200 = cb.rolling(200).mean()
+        s50_b, s200_b, s200_prev = float(cb.rolling(50).mean().iloc[-1]), float(s200.iloc[-1]), float(s200.iloc[-21])
+        last_b = float(cb.iloc[-1])
+        rising200 = s200_b > s200_prev
+        if rising200:
+            pat = patterns.double_bottom(prices)
+            if pat and pat["low2"] < s200_b * BASE_DB_MIN_SMA200:
+                pat = None
+            if pat is None and last_b > s200_b:
+                pat = patterns.consolidation_at_support(prices)
+            if pat:
+                lv = [x for x in patterns.sr_levels(prices, SR_LOOKBACK_BARS, SR_PIVOT_WING, SR_CLUSTER_PCT)
+                      if x["touches"] >= 3 and abs(x["level"] / pat["support"] - 1) * 100 <= BASE_CONFLUENCE_PCT]
+                ma = [name for name, val in (("50 SMA", s50_b), ("200 SMA", s200_b))
+                      if abs(val / pat["support"] - 1) * 100 <= BASE_CONFLUENCE_PCT]
+                raw_bases.append({"ticker": ticker, "entry_info": entry_info, "pat": pat,
+                                  "sr_confluence": max((x["touches"] for x in lv), default=0), "ma_confluence": ma,
+                                  "above200": last_b > s200_b, "s50_over_200": s50_b > s200_b,
+                                  "bounce_today": last_b > float(prices["High"].iloc[-2])})
+            if last_b > s50_b > s200_b:
+                vp = patterns.vcp_forming(prices)
+                hi52 = float(prices["High"].iloc[-252:].max())
+                if vp and (1 - vp["pivot"] / hi52) * 100 <= VCP_MAX_FROM_HIGH_PCT:
+                    raw_vcp.append({"ticker": ticker, "entry_info": entry_info, "vcp": vp,
+                                    "pivot_from_high": round((1 - vp["pivot"] / hi52) * 100, 1)})
 
         # Fair value & 50/200 golden cross: technical context now, fundamentals after the loop.
         close_v = prices["Close"]
@@ -4005,6 +4075,71 @@ def main() -> None:
         f"{sum(r['value_type'] == 'Golden cross 50/200' for r in value_list)} golden cross, "
         f"{sum(r['value_type'] == 'Both' for r in value_list)} both) → {len(value_shown)} shown.")
 
+    # ---- Pass 2j: bases at support (consolidation / double bottom) and VCP forming ----
+    def score_base(c: dict, rs: float) -> float:
+        p_ = c["pat"]
+        sc = rs * 0.20 + (10 if c["above200"] else 4) + (5 if c["s50_over_200"] else 0)
+        sc += 10 if c["sr_confluence"] >= 3 else 0
+        sc += 8 if c["ma_confluence"] else 0
+        if p_["pattern"] == "Double bottom":
+            d = abs(p_["lows_diff_pct"])
+            sc += 15 if d <= 1 else 10 if d <= 2 else 5
+            sc += 5 if p_["undercut"] else 0
+            vr = p_.get("vol_ratio_lows")
+            sc += 8 if (vr is not None and vr <= 0.8) else 4 if (vr is not None and vr <= 1.0) else 0
+            sc += 10 if p_["peak_pct"] >= 15 else 6 if p_["peak_pct"] >= 10 else 3
+        else:
+            sc += 15 if p_["range_pct"] <= 6 else 10 if p_["range_pct"] <= 9 else 5
+            sc += 12 if p_["floor_touches"] >= 3 else 7
+            dr = p_["dry_up_ratio"]
+            sc += 10 if dr <= 0.7 else 5 if dr <= 0.85 else 2
+            sc += 5 if p_["base_len"] >= 25 else 0
+        stage = p_["stage"]
+        sc += 10 if stage == "Confirmed" else 4 if stage == "Neckline buy-stop" else (8 if c["bounce_today"] else 0)
+        return round(sc, 1)
+
+    bases_list: list[dict] = []
+    base_stats = {"raw": len(raw_bases), "db": sum(c["pat"]["pattern"] == "Double bottom" for c in raw_bases), "gated": 0}
+    for c in raw_bases:
+        rs = rs_percentiles.get(c["ticker"])
+        rank = _rank_for(c["entry_info"])
+        if rs is None or rs < BASE_RS_MIN or not sector_rank_ok(rank, SR_SECTOR_RANK_MAX):
+            base_stats["gated"] += 1
+            continue
+        e = c["entry_info"]
+        notes = ([f'{c["sr_confluence"]}-touch level'] if c["sr_confluence"] >= 3 else []) + [f"at {m}" for m in c["ma_confluence"]]
+        bases_list.append({
+            "ticker": c["ticker"], "name": e.get("name", ""), "sector": e.get("sector", "Unknown"), "sector_rank": rank,
+            "rs_percentile": rs, **c["pat"], "support_notes": notes, "bounce_today": c["bounce_today"],
+            "score": score_base(c, rs),
+        })
+    bases_qualified, bases_shown = _curate(bases_list, BASE_MIN_SHOW_SCORE, MAX_BASES_SHOWN)
+
+    vcp_list: list[dict] = []
+    vcp_gated = 0
+    for c in raw_vcp:
+        rs = rs_percentiles.get(c["ticker"])
+        rank = _rank_for(c["entry_info"])
+        if rs is None or rs < VCP_RS_MIN or not sector_rank_ok(rank, SR_SECTOR_RANK_MAX):
+            vcp_gated += 1
+            continue
+        v_ = c["vcp"]
+        last = v_["contractions"][-1]
+        sc = (rs * 0.25 + (15 if v_["n_contractions"] >= 3 else 8)
+              + (15 if last <= 5 else 10 if last <= 8 else 5)
+              + (15 if v_["dry_up_ratio"] <= 0.6 else 8 if v_["dry_up_ratio"] <= 0.8 else 3)
+              + (10 if v_["dist_to_pivot_pct"] <= 2 else 5 if v_["dist_to_pivot_pct"] <= 4 else 2)
+              + (10 if c["pivot_from_high"] <= 5 else 5 if c["pivot_from_high"] <= 15 else 0)
+              + (10 if v_["base_len"] >= 30 else 5))
+        e = c["entry_info"]
+        vcp_list.append({"ticker": c["ticker"], "name": e.get("name", ""), "sector": e.get("sector", "Unknown"),
+                         "sector_rank": rank, "rs_percentile": rs, **v_, "pivot_from_high": c["pivot_from_high"],
+                         "score": round(sc, 1)})
+    vcp_qualified, vcp_shown = _curate(vcp_list, VCP_MIN_SHOW_SCORE, MAX_VCP_SHOWN)
+    log(f"Pass 2j complete: bases at support {base_stats['raw']} ({base_stats['db']} double bottoms) → "
+        f"{base_stats['gated']} gated by RS/sector → {len(bases_list)} → {len(bases_shown)} shown; "
+        f"VCP forming {len(raw_vcp)} → {vcp_gated} gated → {len(vcp_list)} → {len(vcp_shown)} shown.")
+
 
     # Update history with today's signals (all four pipelines) BEFORE breadth
     update_history(history, [s["ticker"] for s in signals])
@@ -4118,7 +4253,7 @@ def main() -> None:
         "golden_cross": golden_shown, "ema2050": ema2050_shown, "early_reversal": earlyrev_shown,
         "fair_value": [r for r in value_shown if r["strategy"] == "fair_value"],
         "golden_cross_50": [r for r in value_shown if r["strategy"] == "golden_cross_50"],
-        "leader": leader_today,
+        "leader": leader_today, "base_support": bases_shown, "vcp": vcp_shown,
     }
     # Plan every gated signal (not only displayed ones) so the weekly quality lists
     # carry real entry / SL / TP levels and can be checked for validity later.
@@ -4129,6 +4264,7 @@ def main() -> None:
         "recovery": recovery_list, "positional": positional_list,
         "golden_cross": golden_list, "ema2050": ema2050_list, "early_reversal": earlyrev_list,
         "fair_value": fair_value_list, "golden_cross_50": gc50_list, "leader": leader_rows,
+        "base_support": bases_list, "vcp": vcp_list,
     }
     for strategy, rows in all_lists.items():
         for r in rows:
@@ -4160,6 +4296,8 @@ def main() -> None:
         for rows in d.values():
             rows[:] = [r for r in rows if id(r) not in rejected]
     value_shown[:] = [r for r in value_shown if id(r) not in rejected]
+    bases_shown[:] = [r for r in bases_shown if id(r) not in rejected]
+    vcp_shown[:] = [r for r in vcp_shown if id(r) not in rejected]
     for d in (today_lists, all_lists):
         for rows in d.values():
             for r in rows:
@@ -4284,6 +4422,10 @@ def main() -> None:
         "value_not_strong": val_stats["not_strong"], "value_not_fair": val_stats["not_fair"],
         "value_signals": len(value_list), "value_qualified": value_qualified, "value_shown": len(value_shown),
         "max_value_cap": MAX_VALUE_SHOWN, "val_gc_max_age": VAL_GC_MAX_AGE,
+        "bases_raw": base_stats["raw"], "bases_db": base_stats["db"], "bases_gated": base_stats["gated"],
+        "bases_signals": len(bases_list), "bases_shown": len(bases_shown), "max_bases_cap": MAX_BASES_SHOWN,
+        "vcp_raw": len(raw_vcp), "vcp_gated": vcp_gated, "vcp_signals": len(vcp_list), "vcp_shown": len(vcp_shown),
+        "max_vcp_cap": MAX_VCP_SHOWN,
         "supertrend_max_flip_age_days": SUPERTREND_MAX_FLIP_AGE_DAYS,
         "supertrend_whipsaw": st_counts["whipsaw"], "supertrend_old": st_counts["old"],
         "min_show_score_used": adaptive_min_score,
@@ -4336,6 +4478,7 @@ def main() -> None:
         "support": support_list, "resistance": resistance_list, "retest": retest_list, "holding": holding_list,
         "reversal": reversal_list, "mtf_rsi": mtf_rsi_list, "positional": positional_list,
         "early_reversal": earlyrev_list, "fair_value": fair_value_list, "golden_cross_50": gc50_list,
+        "base_support": bases_list, "vcp": vcp_list,
     }, today_str)
     save_setups_archive(setups_archive)
     recent_resistance = compute_recent_setups(setups_archive, ["resistance"])
@@ -4361,13 +4504,16 @@ def main() -> None:
     recent_positional, qm_pos = finalize_quality_list(compute_recent_setups(setups_archive, ["positional"], n=P), setups_archive, by_setup, price_cache, 10)
     recent_earlyrev, qm_rev = finalize_quality_list(compute_recent_setups(setups_archive, ["early_reversal"], n=P), setups_archive, by_setup, price_cache, 10)
     recent_value, qm_val = finalize_quality_list(compute_recent_setups(setups_archive, ["fair_value", "golden_cross_50"], n=P), setups_archive, by_setup, price_cache, 10)
+    recent_bases, qm_bases = finalize_quality_list(compute_recent_setups(setups_archive, ["base_support"], n=P), setups_archive, by_setup, price_cache, 10)
+    recent_vcp, qm_vcp = finalize_quality_list(compute_recent_setups(setups_archive, ["vcp"], n=P), setups_archive, by_setup, price_cache, 8)
     def _qsum(*ms):
         return {k: sum(m[k] for m in ms) for k in ("listed", "actionable", "dropped", "no_plan")}
-    quality_meta = {"breakout": _qsum(qm_bo), "watch": _qsum(qm_wl, qm_res), "retest": _qsum(qm_ret), "trend": _qsum(qm_st),
+    quality_meta = {"breakout": _qsum(qm_bo), "watch": _qsum(qm_wl, qm_res, qm_vcp), "bases": _qsum(qm_bases), "retest": _qsum(qm_ret), "trend": _qsum(qm_st),
                     "pullback": _qsum(qm_pb), "recovery": _qsum(qm_rec), "positional": _qsum(qm_pos),
                     "earlyrev": _qsum(qm_rev), "value": _qsum(qm_val)}
     history_lists = [recent_quality, recent_quality_watchlist, recent_quality_supertrend, recent_quality_recovery,
-                     recent_resistance, recent_retest, recent_pullback, recent_positional, recent_earlyrev, recent_value]
+                     recent_resistance, recent_retest, recent_pullback, recent_positional, recent_earlyrev, recent_value,
+                     recent_bases, recent_vcp]
     qtot = _qsum(*quality_meta.values())
     log(f"Quality lists: {qtot['listed']} names listed, {qtot['actionable']} actionable now, "
         f"{qtot['dropped']} removed (stopped/expired), {qtot['no_plan']} without a plan (older entries).")
@@ -4379,6 +4525,7 @@ def main() -> None:
                  recent_quality_watchlist, recent_quality_supertrend, recent_quality_recovery,
                  recent_resistance, recent_retest, recent_pullback, recent_positional,
                  golden_shown, ema2050_shown, earlyrev_shown, recent_earlyrev, value_shown, recent_value,
+                 bases_shown, recent_bases, vcp_shown, recent_vcp,
                  *trade_logs.values()):
         for r in rows:
             r["liquidity"] = liquidity_info.get(r["ticker"])
@@ -4422,6 +4569,10 @@ def main() -> None:
         monthly_leaders=monthly,
         value=value_shown,
         recent_value=recent_value,
+        bases=bases_shown,
+        recent_bases=recent_bases,
+        vcp=vcp_shown,
+        recent_vcp=recent_vcp,
         trade_logs=trade_logs,
         action_plan=action_plan,
         quality_meta=quality_meta,

@@ -1222,7 +1222,8 @@ def _tk(c: dict, compact: bool = False) -> str:
 
 _SETUP_LABELS = {"support": "Near support", "resistance": "Near resistance", "retest": "Break & retest", "holding": "Holding above BO",
                  "reversal": "Reversal", "mtf_rsi": "MTF RSI", "positional": "Positional",
-                 "early_reversal": "Early reversal", "fair_value": "Fair value", "golden_cross_50": "Golden cross 50/200"}
+                 "early_reversal": "Early reversal", "fair_value": "Fair value", "golden_cross_50": "Golden cross 50/200",
+                 "base_support": "Base at support", "vcp": "VCP forming"}
 
 
 def _render_setup_history_table(rows: list[dict], today_str: str) -> str:
@@ -1686,6 +1687,11 @@ def _render_funnel(funnel: dict) -> str:
         ("Fair value / GC 50/200: candidates (fresh crosses) → no fundamentals / not strong / not fair → pass → shown",
          f'{funnel.get("value_raw", 0)} ({funnel.get("value_raw_gc", 0)}) → {funnel.get("value_no_fund", 0)} / '
          f'{funnel.get("value_not_strong", 0)} / {funnel.get("value_not_fair", 0)} → {funnel.get("value_signals", 0)} → {funnel.get("value_shown", 0)}'),
+        ("Bases at support: found (double bottoms) → gated by RS/sector → pass → shown",
+         f'{funnel.get("bases_raw", 0)} ({funnel.get("bases_db", 0)}) → {funnel.get("bases_gated", 0)} → '
+         f'{funnel.get("bases_signals", 0)} → {funnel.get("bases_shown", 0)}'),
+        ("VCP forming: found → gated by RS ≥ 70 / sector → pass → shown",
+         f'{funnel.get("vcp_raw", 0)} → {funnel.get("vcp_gated", 0)} → {funnel.get("vcp_signals", 0)} → {funnel.get("vcp_shown", 0)}'),
         ("EMA 20/50 crosses → not in an uptrend → pass → shown",
          f'{funnel.get("ema2050_raw", funnel.get("ema2050_signals", 0))} → {funnel.get("ema2050_not_uptrend", 0)} → '
          f'{funnel.get("ema2050_signals", 0)} → {funnel.get("ema2050_shown", 0)}'),
@@ -2010,6 +2016,27 @@ def _render_methodology() -> str:
   </details>
 
   <details class="method-block">
+    <summary>Bases at support (consolidation, double bottom) and VCP forming</summary>
+    <div class="method-body">
+      <p>All three are read from daily candles with one swing-point routine (a zigzag: a swing high/low counts once price
+      reverses ≥ max(4%, 2 ATR) from it; 3% / 1.5 ATR for VCPs). Every row shows its dates and levels so you can check it on a chart,
+      and the self-check re-reads those bars before publishing.</p>
+      <table class="method-table">
+        <thead><tr><th>Pattern</th><th>Rules</th></tr></thead>
+        <tbody>
+          <tr><td>Context (bases)</td><td>200 SMA rising over 20 sessions; consolidations need close above the 200 SMA; a double bottom's 2nd low must be ≥ 90% of the 200 SMA (a dip in an uptrend, not a collapse). RS ≥ 40.</td></tr>
+          <tr><td>Consolidation at support</td><td>Longest window of 15–40 sessions with a high-to-low range ≤ 12%; the floor visited ≥ 2 times (separate visits within 1.5%); volume in the last 10 sessions ≤ 90% of the 50 sessions before the base; close in the lower 40% of the range.</td></tr>
+          <tr><td>Double bottom</td><td>Two consecutive swing lows 15–50 sessions apart, within 3% of each other; the highest high between them (neckline) ≥ 8% above the lows; ≥ 10% decline into the first low; no close &gt; 3% below the lows since. Stages: at 2nd low (within 12 sessions, close within 6%), neckline buy-stop (close within 4% below the neckline), confirmed (first close above the neckline ≤ 5 sessions ago, ≤ 5% above it).</td></tr>
+          <tr><td>Strong support</td><td>+10 when a horizontal level tested ≥ 3 times sits within 2% of the pattern's support, +8 when the 50 or 200 SMA does.</td></tr>
+          <tr><td>VCP forming</td><td>Close &gt; 50 SMA &gt; 200 SMA, 200 SMA rising, RS ≥ 70. Base from the highest high of the last 65 sessions (≥ 20 sessions ago). ≥ 2 pullbacks, each ≤ 85% of the previous, the first ≤ 35%, the last ≤ 10%; each low higher than the last; pivot within 8% of the base high and within 25% of the 52-week high; close within 6% below the pivot; 10-day volume below the prior 50-day average.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Scores.</strong> Bases (0–100): RS × 0.2, trend 15, support confluence 18, pattern quality up to 38 (lows within 1% / tight range, undercut shakeout, lighter volume on the 2nd low, floor touches, dry-up, base length), stage up to 10. VCP (0–100): RS × 0.25, number of contractions 15, final tightness 15, volume dry-up 15, distance to pivot 10, pivot near the 52-week high 10, base length 10.</p>
+      <p><strong>Limits.</strong> Pattern recognition by rules will miss some patterns you would accept by eye, and occasionally accept an untidy one; check the dates on a chart. Double bottoms in this universe are rare (often 0–3 at a time). These patterns are only tested on simulated prices so far.</p>
+    </div>
+  </details>
+
+  <details class="method-block">
     <summary>Fair value &amp; golden cross 50/200 (fundamentals first, forward P/E weighted most)</summary>
     <div class="method-body">
       <p>Each row carries a <b>type</b>: <span class="vt vt-fair">Fair value</span>, <span class="vt vt-gc">Golden cross 50/200</span> or <span class="vt vt-both">Both</span>. Every row must first pass the fundamentals gate.</p>
@@ -2155,6 +2182,7 @@ PANEL_COLORS = {
     "breakout": "#2A6FDB", "watch": "#138A8A", "retest": "#C8961E", "trend": "#7B4FBF",
     "pullback": "#2E7D5B", "recovery": "#D9731A", "positional": "#1F3A5F", "diag": "#6B6B75",
     "ema2050": "#6B8E23", "earlyrev": "#8D4E2A", "value": "#A33A5A", "leaders": "#7A5C00",
+    "bases": "#3D6E99",
 }
 
 CATEGORY_GUIDE = {
@@ -2191,11 +2219,21 @@ CATEGORY_GUIDE = {
         "Enter near the close or next session if price holds above the breakout level. Skip High fakeout risk rows or "
         "anything > 5% above the level. Use the shown stop; take partial profits at TP1 (2R)."),
     "watch": (
-        "Quality names coiling just under a trigger (20/55-day high) or under a horizontal resistance tested ≥ 2 times. "
-        "Not actionable yet.",
+        "Quality names coiling just under a trigger (20/55-day high), under a horizontal resistance tested ≥ 2 times, or "
+        "forming a VCP: 2–4 pullbacks that each get shallower (e.g. 20% → 11% → 5%) on drying-up volume, with price within "
+        "6% of the pivot. Not actionable until price breaks out.",
         "Each row has a pending buy-stop (↑): at the trigger for watchlist names, 0.5% above the level for near-resistance "
-        "names. Enter only if price reaches it, ideally on ≥ 1.5× volume; unfilled orders expire after 10 sessions. "
-        "SL and TP1/TP2 (2R/3R) apply from the fill."),
+        "names, 0.2% above the pivot for VCPs (SL just under the last contraction low). Enter only if price reaches it, "
+        "ideally on ≥ 1.5× volume; unfilled orders expire after 10 sessions. TP1/TP2 (2R/3R) apply from the fill."),
+    "bases": (
+        "Stocks in an uptrend (rising 200 SMA) sitting on a strong support and building a base: a tight consolidation "
+        "(sideways ≤ 12% for 3–8 weeks, floor tested ≥ 2×, volume drying up, price back in the lower 40% of the range) or a "
+        "double bottom (two lows within 3%, 3–10 weeks apart, ≥ 8% rally between them). Support is marked stronger when "
+        "a 3+ touch level or the 50/200 SMA sits within 2%. Dates are shown so you can check each pattern on a chart.",
+        "At support / at 2nd low: buy only once the bounce confirms (buy-stop above today's high, valid 3 sessions, or the "
+        "close if it already closed above yesterday's high); SL 1.5% under the support. Double-bottom 'neckline ↑': "
+        "buy-stop 0.5% above the neckline (valid 10 sessions), SL under the 2nd low. Confirmed: entry at the close, SL 3% "
+        "under the neckline. TP1 2R; TP2 = the measured move (pattern height added to the top) or 3R."),
     "retest": (
         "Recent breakouts (last 20 sessions): pullbacks to the old breakout level (the lowest-risk entry), names still "
         "holding above, and failed breakouts. ★ = old resistance tested ≥ 2× now holding as support, bounced today.",
@@ -2256,6 +2294,8 @@ _TODAY_FIELDS = {
     "early_reversal": ("Reversal",    "entry",   "stop",             "tp1"),
     "fair_value": ("Fair value",      "close",   "stop",             "tp1"),
     "golden_cross_50": ("GC 50/200",  "entry",   "stop",             "tp1"),
+    "base_support": ("Base",          "close",   "stop",             "tp1"),
+    "vcp":        ("VCP",             "pivot",   "stop",             "tp1"),
 }
 # (label, level key) per weekly-list kind
 _WEEK_FIELDS = {
@@ -2344,7 +2384,8 @@ _STRAT_LABELS = {"breakout": "Breakout", "watchlist": "Watchlist", "resistance":
                  "retest": "Break & retest", "holding": "Holding above", "supertrend": "Supertrend",
                  "support": "Near support", "reversal": "Reversal", "mtf_rsi": "MTF RSI", "recovery": "Recovery",
                  "positional": "Positional", "golden_cross": "Golden cross", "ema2050": "20/50 cross", "leader": "Monthly leader",
-                 "early_reversal": "Early reversal", "fair_value": "Fair value", "golden_cross_50": "Golden cross 50/200"}
+                 "early_reversal": "Early reversal", "fair_value": "Fair value", "golden_cross_50": "Golden cross 50/200",
+                 "base_support": "Base at support", "vcp": "VCP forming"}
 
 
 def _mini_log(rows: list[dict], cap: int = 8) -> str:
@@ -2515,6 +2556,79 @@ Golden-cross rows valued &gt; 1.5× their history are skipped.</p>
 """
 
 
+def _render_bases_table(rows: list[dict]) -> str:
+    if not rows:
+        return _empty("No consolidations or double bottoms on strong support in uptrending stocks today.")
+    sm = lambda x: f'<br><span class="dim nw" style="font-size:10px">{x}</span>'
+    body = []
+    for r in rows:
+        pl = r.get("plan") or {}
+        e_mark = {"buy_stop": "↑", "buy_limit": "↓"}.get(pl.get("entry_type"), "")
+        if r.get("pattern") == "Double bottom":
+            what = (f'Double bottom{sm(f"lows {r["low1_date"][5:]} {r["low1"]:.2f} · {r["low2_date"][5:]} {r["low2"]:.2f} ({r["lows_diff_pct"]:+.1f}%)")}'
+                    f'{sm(f"neckline {r["neckline"]:.2f} ({r["neckline_date"][5:]}) · +{r["peak_pct"]:.0f}% between")}')
+            qual = (("undercut shakeout · " if r.get("undercut") else "")
+                    + (f'vol at 2nd low {r["vol_ratio_lows"]:.2f}× the 1st' if r.get("vol_ratio_lows") else ""))
+        else:
+            what = (f'Consolidation{sm(f"since {r["base_start"][5:]} ({r["base_len"]} sessions) · range {r["range_pct"]:.1f}%")}'
+                    f'{sm(f"{r["support"]:.2f}–{r["base_high"]:.2f} · floor tested {r["floor_touches"]}×")}')
+            qual = f'volume {r["dry_up_ratio"]:.2f}× pre-base' + (" · bounced today" if r.get("bounce_today") else "")
+        stage = escape(r.get("stage", ""))
+        body.append(f"""
+<tr>
+  <td class="ticker">{_tk(r)}</td>
+  <td class="nw">{what}</td>
+  <td class="nw"><span class="tag">{stage}</span>{sm(escape(qual)) if qual else ""}</td>
+  <td class="{_score_class(r["score"])} num mono">{_fmt(r["score"], ".0f")}</td>
+  <td class="num mono nw">{_fmt(r.get("support"), ".2f")}{sm(escape(", ".join(r.get("support_notes") or [])) or "pattern low only")}</td>
+  <td class="num mono">{_fmt(r.get("close"), ".2f")}</td>
+  <td class="num mono nw">{e_mark}{_fmt(pl.get("entry"), ".2f")}{sm(f'valid {pl["expiry_sessions"]} sessions' if pl.get("expiry_sessions") else "at the close")}</td>
+  <td class="num mono nw">{_fmt(pl.get("stop"), ".2f")}{sm(_fmt(pl.get("risk_pct"), ".1f") + "%")}</td>
+  <td class="num mono nw">{_fmt(pl.get("tp1"), ".2f")}{sm(_fmt(pl.get("tp2"), ".2f"))}</td>
+  <td class="num mono">{_fmt(r.get("rs_percentile"), ".0f")}</td>
+  <td>{_render_sector_cell(r.get("sector", ""), r.get("sector_rank"))}</td>
+</tr>""")
+    return f"""
+<div style="overflow-x:auto"><table class="candidates">
+  <thead><tr><th>Ticker</th><th>Pattern (check on chart)</th><th>Stage</th><th class="num">Score</th>
+  <th class="num">Support<br>confluence</th><th class="num">Close</th><th class="num">Entry</th><th class="num">SL<br>risk</th>
+  <th class="num">TP1 (2R)<br>TP2</th><th class="num">RS</th><th>Sector</th></tr></thead>
+  <tbody>{"".join(body)}</tbody>
+</table></div>"""
+
+
+def _render_vcp_table(rows: list[dict]) -> str:
+    if not rows:
+        return _empty("No VCPs forming in leading stocks today.")
+    sm = lambda x: f'<br><span class="dim nw" style="font-size:10px">{x}</span>'
+    body = []
+    for r in rows:
+        pl = r.get("plan") or {}
+        cs = " → ".join(f"{d:.0f}%" for d in r.get("contractions") or [])
+        body.append(f"""
+<tr>
+  <td class="ticker">{_tk(r)}</td>
+  <td class="nw">{cs}{sm(f'base since {r["base_start"][5:]} ({r["base_len"]} sessions)')}</td>
+  <td class="{_score_class(r["score"])} num mono">{_fmt(r["score"], ".0f")}</td>
+  <td class="num mono nw">{r["pivot"]:.2f}{sm(f'{r["pivot_date"][5:]} · {r["dist_to_pivot_pct"]:.1f}% away')}</td>
+  <td class="num mono nw">{r["last_low"]:.2f}{sm(r["last_low_date"][5:])}</td>
+  <td class="num mono">{r["dry_up_ratio"]:.2f}×</td>
+  <td class="num mono">{r["pivot_from_high"]:.1f}%</td>
+  <td class="num mono nw">↑{_fmt(pl.get("entry"), ".2f")}{sm(f'valid {pl.get("expiry_sessions", 10)} sessions')}</td>
+  <td class="num mono nw">{_fmt(pl.get("stop"), ".2f")}{sm(_fmt(pl.get("risk_pct"), ".1f") + "%")}</td>
+  <td class="num mono nw">{_fmt(pl.get("tp1"), ".2f")}{sm(_fmt(pl.get("tp2"), ".2f"))}</td>
+  <td class="num mono">{_fmt(r.get("rs_percentile"), ".0f")}</td>
+  <td>{_render_sector_cell(r.get("sector", ""), r.get("sector_rank"))}</td>
+</tr>""")
+    return f"""
+<div style="overflow-x:auto"><table class="candidates">
+  <thead><tr><th>Ticker</th><th>Contractions</th><th class="num">Score</th><th class="num">Pivot</th>
+  <th class="num">Last low</th><th class="num">Volume<br>vs prior</th><th class="num">Pivot below<br>52W high</th>
+  <th class="num">Buy-stop</th><th class="num">SL<br>risk</th><th class="num">TP1 (2R)<br>TP2</th><th class="num">RS</th><th>Sector</th></tr></thead>
+  <tbody>{"".join(body)}</tbody>
+</table></div>"""
+
+
 def _render_ema2050_table(rows: list[dict]) -> str:
     if not rows:
         return _empty("No 20/50 EMA crosses in uptrending stocks in the last 5 sessions.")
@@ -2605,6 +2719,14 @@ def _mini_today(items: list[tuple[str, dict]], cap: int = 10) -> str:
         elif kind == "golden_cross_50":
             label = (f'Both · 50/200 × {r.get("cross_date", "")[5:]}' if r.get("value_type") == "Both"
                      else f'50/200 × {r.get("cross_date", "")[5:]}')
+        elif kind == "base_support":
+            pat = "Double bottom" if r.get("pattern") == "Double bottom" else "Base"
+            st = {"At 2nd low": "at 2nd low", "Neckline buy-stop": "neckline ↑", "Confirmed": "confirmed",
+                  "At support": "at support"}.get(r.get("stage"), "")
+            label = f"{pat} · {st}"
+        elif kind == "vcp":
+            cs = r.get("contractions") or []
+            label = f'VCP {len(cs)}T · last {cs[-1]:.0f}%' if cs else "VCP"
         elif kind == "early_reversal":
             age = r.get("confirm_age", 0)
             label = ((f'Rev BUY {age}d ago' if age else "Rev BUY today") if r.get("status") == "confirmed"
@@ -2636,6 +2758,8 @@ def _mini_week(items: list[tuple[str, dict]], today_str: str, cap: int = 8) -> s
             label, level = _TODAY_FIELDS.get(r["setup"], (_SETUP_LABELS.get(r["setup"], r["setup"]),))[0], r.get("level")
             if r.get("value_type") == "Both":
                 label = "Both (GC + fair)"
+            if r.get("setup") == "base_support" and r.get("pattern"):
+                label = "Double bottom" if r["pattern"] == "Double bottom" else "Base at support"
         else:
             label, lk = _WEEK_FIELDS[kind]
             level = r.get(lk)
@@ -2701,7 +2825,7 @@ _ORDER_LABEL = {"market": "Market", "buy_stop": "Buy-stop ↑", "buy_limit": "Bu
 _STRATEGY_BLOCK = {"breakout": "breakout", "watchlist": "watch", "resistance": "watch", "retest": "retest",
                    "holding": "retest", "supertrend": "trend", "support": "pullback", "reversal": "pullback",
                    "mtf_rsi": "pullback", "recovery": "recovery", "positional": "positional",
-                   "golden_cross": "positional", "ema2050": "ema2050", "early_reversal": "earlyrev", "leader": "leaders",
+                   "golden_cross": "positional", "ema2050": "ema2050", "early_reversal": "earlyrev", "leader": "leaders", "base_support": "bases", "vcp": "watch",
                    "fair_value": "value", "golden_cross_50": "value"}
 
 
@@ -3094,6 +3218,10 @@ def render(
     monthly_leaders: dict | None = None,
     value: list[dict] | None = None,
     recent_value: list[dict] | None = None,
+    bases: list[dict] | None = None,
+    recent_bases: list[dict] | None = None,
+    vcp: list[dict] | None = None,
+    recent_vcp: list[dict] | None = None,
     trade_logs: dict | None = None,
     trade_scoreboards: dict | None = None,
     strategy_scoreboards: dict | None = None,
@@ -3114,8 +3242,9 @@ def render(
     golden_cross, ema2050 = L(golden_cross), L(ema2050)
     early_reversal, rq_rev = L(early_reversal), L(recent_earlyrev)
     value, rq_val = L(value), L(recent_value)
+    bases, rq_bases, vcp, rq_vcp = L(bases), L(recent_bases), L(vcp), L(recent_vcp)
     trade_logs, trade_scoreboards, strategy_scoreboards = trade_logs or {}, trade_scoreboards or {}, strategy_scoreboards or {}
-    CAT_STRATS = {"breakout": ["breakout"], "watch": ["watchlist", "resistance"], "retest": ["retest", "holding"],
+    CAT_STRATS = {"breakout": ["breakout"], "watch": ["watchlist", "resistance", "vcp"], "bases": ["base_support"], "retest": ["retest", "holding"],
                   "trend": ["supertrend"], "pullback": ["support", "reversal", "mtf_rsi"], "recovery": ["recovery"],
                   "positional": ["positional", "golden_cross"], "ema2050": ["ema2050"],
                   "earlyrev": ["early_reversal"], "value": ["fair_value", "golden_cross_50"],
@@ -3136,14 +3265,14 @@ def render(
         "Near support": support, "Reversal": reversal, "MTF RSI": mtf_rsi,
         "Recovery": recovery, "Positional": positional,
         "Golden cross": golden_cross, "EMA 20/50 cross": ema2050, "Early reversal": early_reversal,
-        "Fair value / GC 50/200": value,
+        "Fair value / GC 50/200": value, "Bases at support": bases, "VCP": vcp,
     }
     sections_by_ticker: dict[str, set] = {}
     for name, rows in section_rows.items():
         for r in rows:
             sections_by_ticker.setdefault(r["ticker"], set()).add(name)
     for rows in list(section_rows.values()) + [high_prob, fake, rq, rq_wl, rq_st, rq_rec, rq_res, rq_ret, rq_pb, rq_pos,
-                                               rq_rev, rq_val, *trade_logs.values()]:
+                                               rq_rev, rq_val, rq_bases, rq_vcp, *trade_logs.values()]:
         for r in rows:
             r["confluence"] = sorted(sections_by_ticker.get(r["ticker"], ()))
     multi = sorted(((t, sorted(sec)) for t, sec in sections_by_ticker.items() if len(sec) >= 2),
@@ -3156,12 +3285,21 @@ def render(
          _sub("Today's breakouts", f"top {f.get('max_breakouts_cap', 5)}") + _render_candidates_table(candidates)
          + _history("This week's quality breakouts", len(rq), _render_recent_quality_table(rq, date_str)) + track("breakout"), None),
         ("watch", "Pre-breakout watch",
-         [("watchlist", r) for r in watchlist] + [("resistance", r) for r in resistance],
-         [("watchlist", r) for r in rq_wl] + [("setup", r) for r in rq_res],
+         [("watchlist", r) for r in watchlist] + [("resistance", r) for r in resistance] + [("vcp", r) for r in vcp],
+         [("watchlist", r) for r in rq_wl] + [("setup", r) for r in rq_res] + [("setup", r) for r in rq_vcp],
          _sub("Swing-ready watchlist", f"top {f.get('max_watchlist_cap', 8)}") + _render_watchlist_table(watchlist)
          + _sub("Near resistance", f"top {f.get('max_resistance_cap', 10)}") + _render_resistance_table(resistance)
+         + _sub("VCP forming", f"volatility contraction, buy-stop at the pivot · top {f.get('max_vcp_cap', 8)}") + _render_vcp_table(vcp)
+         + _history("This week's quality VCPs", len(rq_vcp), _render_setup_history_table(rq_vcp, date_str))
          + _history("This week's quality watchlist", len(rq_wl), _render_recent_quality_watchlist_table(rq_wl, date_str))
          + _history("This week's quality near-resistance names", len(rq_res), _render_setup_history_table(rq_res, date_str)) + track("watch"), None),
+        ("bases", "Bases at support: consolidation &amp; double bottom",
+         [("base_support", r) for r in bases],
+         [("setup", r) for r in rq_bases],
+         _sub("Today's bases on strong support", f"uptrend context · top {f.get('max_bases_cap', 10)}") + _render_bases_table(bases)
+         + _history("This week's quality bases", len(rq_bases), _render_setup_history_table(rq_bases, date_str))
+         + track("bases"),
+         None),
         ("retest", "Break &amp; retest",
          [("high_prob" if r.get("high_probability") else "retest", r) for r in retest] + [("holding", r) for r in holding],
          [("setup", r) for r in rq_ret],

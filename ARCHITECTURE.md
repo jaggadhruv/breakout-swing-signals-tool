@@ -422,6 +422,41 @@ A shortlist of the strongest stocks for the month, shown right under the Action 
 - **Scoreboard**: equal-weight list return vs SPY since selection (removed members frozen
   at their exit close), 12 past months, and the "leader" trade-log scoreboard.
 
+### 5.3e Bases at support and VCP forming (Pass 1c collection, Pass 2j scoring)
+
+Pattern detectors in `patterns.py`, all built on `zigzag(prices, start, threshold_pct)`
+(swing points confirmed by a reversal of max(4%, 2 ATR); 3% / 1.5 ATR for VCPs; the last
+point is provisional):
+
+- `double_bottom()`: two consecutive zigzag lows 15–50 sessions apart, within 3%; neckline
+  = highest high between them, ≥ 8% above the lows; ≥ 10% decline into the first low; no
+  close > 3% below the lows since. Stage: "At 2nd low", "Neckline buy-stop" or "Confirmed"
+  (first close above the neckline ≤ 5 sessions ago, ≤ 5% above it). Target = measured move.
+- `consolidation_at_support()`: longest 15–40 session window with range ≤ 12%, floor
+  visited ≥ 2× (separate visits within 1.5%), 10-day volume ≤ 90% of the 50 sessions
+  before the base, close in the lower 40% of the range.
+- `vcp_forming()`: base from the highest high of the last 65 sessions (≥ 20 ago); ≥ 2
+  contractions each ≤ 85% of the previous, first ≤ 35%, last ≤ 10%; rising lows; pivot
+  within 8% of the base high; close within 6% below the pivot; volume drying up.
+
+Collected in Pass 1c after the behavioral filter (needs a rising 200 SMA; consolidations
+need close > 200 SMA; a double bottom's 2nd low ≥ 90% of the 200 SMA; VCPs need close >
+50 SMA > 200 SMA and the pivot within 25% of the 52-week high). Support confluence: a 3+
+touch `sr_levels` level or the 50/200 SMA within 2%. Pass 2j applies RS gates
+(`BASE_RS_MIN` 40, `VCP_RS_MIN` 70) and sector gates, scores (formulas in the report's
+methodology) and curates (bases ≥ 50 shown, top 10; VCP ≥ 55, top 8).
+
+Strategies: `base_support` (block `bases`) and `vcp` (inside block `watch`, beside the
+watchlist and near-resistance lists). Plans: at support / 2nd low = buy-stop above today's
+high (3 sessions) unless today closed above yesterday's high; neckline = buy-stop 0.5% above
+it (10 sessions), SL under the 2nd low; confirmed = close, SL 3% under the neckline; VCP =
+buy-stop 0.2% above the pivot (10 sessions), SL 1% under the last contraction low. The
+self-check (`verify.check_double_bottom / check_consolidation / check_vcp`) re-reads the
+stated dates and levels from the bars. Archived in `setups_archive.json` (with `pattern`
+and `stage`) for the weekly lists. Tested on hand-built charts (each stage detected; a
+downtrend and 300 random walks give no consolidations or VCPs and 5% double bottoms before
+the trend/RS gates) and in a full simulated run.
+
 ### 5.4 Confluence gates and scoring (Pass 2, 2b, 2c, 2d, 2e)
 
 RS percentiles are computed once, across the full universe (see Pass 1c).

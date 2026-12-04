@@ -1006,6 +1006,240 @@ def early_reversal_scan(
     return out
 
 
+# ============================================================================
+# Base patterns: swing points, double bottom, consolidation at support, VCP
+# ============================================================================
+
+def zigzag(prices: pd.DataFrame, start: int, threshold_pct: float) -> list[dict]:
+    """Swing highs/lows from bar `start` to today. A swing point is confirmed once price
+    reverses by >= threshold_pct from it; the LAST point is provisional (the running
+    extreme since the last confirmed swing). Points alternate high/low.
+    Each point: {"idx", "price", "kind": "high"|"low", "provisional"}."""
+    hi = prices["High"].to_numpy(float)
+    lo = prices["Low"].to_numpy(float)
+    n, t = len(hi), threshold_pct / 100.0
+    if start < 0 or start >= n - 1:
+        return []
+    pts: list[dict] = []
+    direction, c_hi, c_lo, cand = 0, start, start, start
+    for i in range(start, n):
+        if direction == 0:
+            if hi[i] > hi[c_hi]:
+                c_hi = i
+            if lo[i] < lo[c_lo]:
+                c_lo = i
+            up = hi[i] >= lo[c_lo] * (1 + t)
+            down = lo[i] <= hi[c_hi] * (1 - t)
+            if up and (not down or c_lo < c_hi):
+                pts.append({"idx": c_lo, "price": float(lo[c_lo]), "kind": "low"})
+                direction, cand = 1, c_hi if c_hi > c_lo else i
+            elif down:
+                pts.append({"idx": c_hi, "price": float(hi[c_hi]), "kind": "high"})
+                direction, cand = -1, c_lo if c_lo > c_hi else i
+        elif direction == 1:                      # rising: tracking a candidate high
+            if hi[i] >= hi[cand]:
+                cand = i
+            elif lo[i] <= hi[cand] * (1 - t):
+                pts.append({"idx": cand, "price": float(hi[cand]), "kind": "high"})
+                direction, cand = -1, i
+        else:                                     # falling: tracking a candidate low
+            if lo[i] <= lo[cand]:
+                cand = i
+            elif hi[i] >= lo[cand] * (1 + t):
+                pts.append({"idx": cand, "price": float(lo[cand]), "kind": "low"})
+                direction, cand = 1, i
+    for q in pts:
+        q["provisional"] = False
+    if direction == 1:
+        pts.append({"idx": cand, "price": float(hi[cand]), "kind": "high", "provisional": True})
+    elif direction == -1:
+        pts.append({"idx": cand, "price": float(lo[cand]), "kind": "low", "provisional": True})
+    return pts
+
+
+def _swing_threshold(prices: pd.DataFrame, floor_pct: float, atr_mult: float) -> float:
+    a = atr(prices, 14).iloc[-1]
+    c = float(prices["Close"].iloc[-1])
+    return max(floor_pct, atr_mult * float(a) / c * 100) if a == a and c > 0 else floor_pct
+
+
+def _d(prices: pd.DataFrame, i: int) -> str:
+    return prices.index[i].strftime("%Y-%m-%d")
+
+
+def double_bottom(prices: pd.DataFrame, lookback: int = 90, min_gap: int = 15, max_gap: int = 50,
+                  max_diff_pct: float = 3.0, min_peak_pct: float = 8.0) -> dict | None:
+    """Daily double bottom (a "W"): two consecutive swing lows 15-50 sessions apart
+    (3-10 weeks), within 3% of each other, separated by a rally of >= 8% (the middle
+    peak = the neckline), after a decline of >= 10% into the first low. Neither low may
+    have been broken by a close more than 3% below it since.
+
+    Stage (only these three are returned):
+      "At 2nd low"        second low within the last 12 sessions, close within 6% of it
+      "Neckline buy-stop" close within 4% below the neckline
+      "Confirmed"         first close above the neckline was <= 5 sessions ago, and
+                          price is no more than 5% above the neckline (not chased)"""
+    n = len(prices)
+    if n < lookback + 45:
+        return None
+    hi = prices["High"].to_numpy(float)
+    c = prices["Close"].to_numpy(float)
+    v = prices["Volume"].to_numpy(float)
+    zz = zigzag(prices, n - lookback, _swing_threshold(prices, 4.0, 2.0))
+    lows = [q for q in zz if q["kind"] == "low"]
+    if len(lows) < 2:
+        return None
+    l1, l2 = lows[-2], lows[-1]
+    gap = l2["idx"] - l1["idx"]
+    diff = (l2["price"] / l1["price"] - 1) * 100
+    if not (min_gap <= gap <= max_gap) or abs(diff) > max_diff_pct:
+        return None
+    seg = hi[l1["idx"]:l2["idx"] + 1]
+    neck_i = l1["idx"] + int(np.argmax(seg))
+    neck = float(hi[neck_i])
+    floor = min(l1["price"], l2["price"])
+    peak_pct = (neck / max(l1["price"], l2["price"]) - 1) * 100
+    if peak_pct < min_peak_pct:
+        return None
+    pre = hi[max(0, l1["idx"] - 40):l1["idx"]]
+    if pre.size == 0 or pre.max() < l1["price"] * 1.10:
+        return None                                   # no decline into the first low: not a bottom
+    if (c[l2["idx"] + 1:] < floor * 0.97).any():
+        return None                                   # the lows have given way
+    close = float(c[-1])
+    age2 = n - 1 - l2["idx"]
+    above = np.where(c[l2["idx"]:] > neck)[0]
+    break_date = None
+    if close > neck:
+        first = l2["idx"] + int(above[0])
+        if n - 1 - first > 5 or close > neck * 1.05:
+            return None
+        stage, break_date = "Confirmed", _d(prices, first)
+    elif close >= neck * 0.96:
+        stage = "Neckline buy-stop"
+    elif close <= l2["price"] * 1.06 and age2 <= 12:
+        stage = "At 2nd low"
+    else:
+        return None
+    vol_at = lambda i: float(v[max(0, i - 2):i + 3].mean())
+    return {
+        "pattern": "Double bottom", "stage": stage,
+        "low1": round(l1["price"], 2), "low1_date": _d(prices, l1["idx"]),
+        "low2": round(l2["price"], 2), "low2_date": _d(prices, l2["idx"]),
+        "neckline": round(neck, 2), "neckline_date": _d(prices, neck_i), "break_date": break_date,
+        "lows_diff_pct": round(diff, 2), "peak_pct": round(peak_pct, 1), "gap_sessions": int(gap),
+        "undercut": bool(-max_diff_pct <= diff < 0),
+        "vol_ratio_lows": round(vol_at(l2["idx"]) / vol_at(l1["idx"]), 2) if vol_at(l1["idx"]) > 0 else None,
+        "support": round(floor, 2), "target": round(neck + (neck - floor), 2),
+        "close": round(close, 2), "second_low_provisional": bool(l2["provisional"]),
+    }
+
+
+def consolidation_at_support(prices: pd.DataFrame, min_len: int = 15, max_len: int = 40,
+                             max_range_pct: float = 12.0, touch_band_pct: float = 1.5) -> dict | None:
+    """Tight sideways base whose floor has been tested at least twice, with price now in
+    the lower 40% of the range (i.e. back at support).
+
+    Base = the longest window ending today (15-40 sessions) whose high-to-low range is
+    <= 12%. Floor touches = separate visits (>= 4 sessions apart) to within 1.5% of the
+    base low. Volume dry-up = last 10 sessions vs the 50 sessions before the base."""
+    n = len(prices)
+    if n < max_len + 60:
+        return None
+    hi = prices["High"].to_numpy(float)
+    lo = prices["Low"].to_numpy(float)
+    c = prices["Close"].to_numpy(float)
+    v = prices["Volume"].to_numpy(float)
+    best = None
+    for L in range(min_len, max_len + 1):
+        if (hi[-L:].max() / lo[-L:].min() - 1) * 100 <= max_range_pct:
+            best = L
+        else:
+            break
+    if best is None:
+        return None
+    L = best
+    top, floor = float(hi[-L:].max()), float(lo[-L:].min())
+    rng = (top / floor - 1) * 100
+    touch_idx = np.where(lo[-L:] <= floor * (1 + touch_band_pct / 100))[0]
+    touches, last = 0, -99
+    for k in touch_idx:
+        if k - last >= 4:
+            touches += 1
+        last = k
+    close = float(c[-1])
+    pos = (close - floor) / (top - floor) if top > floor else 0.5
+    if touches < 2 or pos > 0.40 or close < floor:
+        return None
+    before = v[-L - 50:-L]
+    dry = float(v[-10:].mean() / before.mean()) if before.size and before.mean() > 0 else None
+    if dry is None or dry > 0.90:
+        return None                    # a real base is quiet: volume must have dried up
+    return {
+        "pattern": "Consolidation", "stage": "At support",
+        "base_start": _d(prices, n - L), "base_len": int(L), "range_pct": round(rng, 1),
+        "base_high": round(top, 2), "support": round(floor, 2), "floor_touches": int(touches),
+        "last_touch_date": _d(prices, n - L + int(touch_idx[-1])), "range_position": round(pos, 2),
+        "dry_up_ratio": round(dry, 2) if dry else None,
+        "target": round(top + (top - floor), 2), "close": round(close, 2),
+    }
+
+
+def vcp_forming(prices: pd.DataFrame, max_base: int = 65, min_base: int = 20,
+                max_first_pct: float = 35.0, max_last_pct: float = 10.0, shrink: float = 0.85) -> dict | None:
+    """Volatility contraction pattern still FORMING (not yet broken out).
+
+    Base = from the highest high of the last 65 sessions (at least 20 sessions ago) to
+    today. Contractions = each swing high -> next swing low decline (zigzag, threshold
+    max(3%, 1.5 ATR)). Requires: >= 2 contractions, each <= 85% of the one before, the
+    first <= 35%, the last <= 10%; each swing low higher than the one before; the
+    pivot (high of the last contraction) within 8% of the base high; close within 6%
+    below the pivot and not below the last low; volume in the last 10 sessions below
+    the prior 50-session average."""
+    n = len(prices)
+    if n < max_base + 60:
+        return None
+    hi = prices["High"].to_numpy(float)
+    c = prices["Close"].to_numpy(float)
+    v = prices["Volume"].to_numpy(float)
+    start = n - max_base
+    b0 = start + int(np.argmax(hi[start:]))
+    if n - 1 - b0 < min_base:
+        return None
+    base_high = float(hi[b0])
+    zz = zigzag(prices, b0, _swing_threshold(prices, 3.0, 1.5))
+    legs = []
+    for a_, b_ in zip(zz, zz[1:]):
+        if a_["kind"] == "high" and b_["kind"] == "low":
+            legs.append((a_, b_, (a_["price"] - b_["price"]) / a_["price"] * 100))
+    if len(legs) < 2 or legs[0][0]["idx"] != b0:
+        return None
+    depths = [d for _, _, d in legs]
+    if depths[0] > max_first_pct or depths[-1] > max_last_pct:
+        return None
+    if any(d2 > d1 * shrink for d1, d2 in zip(depths, depths[1:])):
+        return None
+    lows = [lw["price"] for _, lw, _ in legs]
+    if any(l2 < l1 * 0.99 for l1, l2 in zip(lows, lows[1:])):
+        return None
+    piv_pt, last_low_pt = legs[-1][0], legs[-1][1]
+    pivot, last_low = piv_pt["price"], last_low_pt["price"]
+    close = float(c[-1])
+    if pivot < base_high * 0.92 or not (pivot * 0.94 <= close <= pivot) or close < last_low:
+        return None
+    prior = v[-60:-10]
+    dry = float(v[-10:].mean() / prior.mean()) if prior.mean() > 0 else None
+    if dry is None or dry >= 1.0:
+        return None
+    return {
+        "pattern": "VCP", "base_start": _d(prices, b0), "base_len": int(n - 1 - b0), "base_high": round(base_high, 2),
+        "contractions": [round(d, 1) for d in depths], "n_contractions": len(depths),
+        "pivot": round(pivot, 2), "pivot_date": _d(prices, piv_pt["idx"]),
+        "last_low": round(last_low, 2), "last_low_date": _d(prices, last_low_pt["idx"]),
+        "dist_to_pivot_pct": round((pivot / close - 1) * 100, 2), "dry_up_ratio": round(dry, 2), "close": round(close, 2),
+    }
+
+
 def accumulation_day_count(prices: pd.DataFrame, lookback: int = 25, vol_avg_window: int = 20) -> int:
     """Count accumulation days in the last `lookback` sessions.
 

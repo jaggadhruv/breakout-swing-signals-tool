@@ -158,6 +158,67 @@ def check_plan(plan: dict | None, close: float, cap_pct: float) -> str | None:
     return None
 
 
+def _near(x: float, y: float, tol_pct: float = 0.6) -> bool:
+    return abs(x / y - 1) * 100 <= tol_pct
+
+
+def check_double_bottom(prices: pd.DataFrame, r: dict) -> str | None:
+    """Re-read the W on the stated dates: two lows, the neckline between them, lows intact."""
+    i1, i2 = _pos(prices, r["low1_date"]), _pos(prices, r["low2_date"])
+    if i1 is None or i2 is None or not i1 < i2:
+        return "double-bottom dates not in price history"
+    lo = prices["Low"].to_numpy(float)
+    hi = prices["High"].to_numpy(float)
+    c = prices["Close"].to_numpy(float)
+    if not (_near(lo[i1], r["low1"]) and _near(lo[i2], r["low2"])):
+        return "stated lows do not match the bars on those dates"
+    if abs(lo[i2] / lo[i1] - 1) * 100 > 3.0:
+        return "the two lows are more than 3% apart"
+    neck = max(hi[k] for k in range(i1, i2 + 1))
+    if not _near(neck, r["neckline"]):
+        return "neckline is not the highest high between the two lows"
+    floor = min(lo[i1], lo[i2])
+    for k in range(i2 + 1, len(c)):
+        if c[k] < floor * 0.97:
+            return "a close broke below the double-bottom lows"
+    if r["stage"] == "Confirmed" and not c[-1] > neck:
+        return "marked Confirmed but the close is not above the neckline"
+    return None
+
+
+def check_consolidation(prices: pd.DataFrame, r: dict) -> str | None:
+    i0 = _pos(prices, r["base_start"])
+    if i0 is None:
+        return "base start not in price history"
+    hi = prices["High"].to_numpy(float)[i0:]
+    lo = prices["Low"].to_numpy(float)[i0:]
+    top, floor, close = max(hi), min(lo), float(prices["Close"].iloc[-1])
+    if (top / floor - 1) * 100 > 12.0:
+        return f"base range is {(top / floor - 1) * 100:.1f}%, wider than 12%"
+    if not (floor <= close <= floor + 0.40 * (top - floor)):
+        return "price is not in the lower 40% of the base (not at support)"
+    return None
+
+
+def check_vcp(prices: pd.DataFrame, r: dict) -> str | None:
+    ip, il = _pos(prices, r["pivot_date"]), _pos(prices, r["last_low_date"])
+    if ip is None or il is None or not ip < il:
+        return "VCP pivot / last-low dates not in price history"
+    hi = prices["High"].to_numpy(float)
+    lo = prices["Low"].to_numpy(float)
+    close = float(prices["Close"].iloc[-1])
+    if not (_near(hi[ip], r["pivot"]) and _near(lo[il], r["last_low"])):
+        return "stated pivot / last low do not match the bars"
+    if max(hi[ip:]) > r["pivot"] * 1.006 and close > r["pivot"]:
+        return "price has already broken out above the pivot (no longer forming)"
+    if close < r["last_low"]:
+        return "price is below the last contraction low"
+    depths = r["contractions"]
+    if len(depths) < 2 or any(b > a for a, b in zip(depths, depths[1:])):
+        return "contractions are not getting smaller"
+    return None
+
+
 # ---------------------------------------------------------------- driver
 def verify_signal(strategy: str, r: dict, prices: pd.DataFrame, cfg: dict) -> str | None:
     """Run every check that applies to this signal. None = passed, else the first failure."""
@@ -176,6 +237,10 @@ def verify_signal(strategy: str, r: dict, prices: pd.DataFrame, cfg: dict) -> st
         return check_cross(prices, 20, 200, r["recovery_cross_date"], *rules["recovery"])
     if strategy == "supertrend" and r.get("flip_date"):
         return check_supertrend(prices, r["flip_date"], cfg["st_period"], cfg["st_mult"], cfg["st_min_prior"])
+    if strategy == "base_support":
+        return check_double_bottom(prices, r) if r.get("pattern") == "Double bottom" else check_consolidation(prices, r)
+    if strategy == "vcp":
+        return check_vcp(prices, r)
     if strategy == "mtf_rsi":
         return check_rsi_cross(prices, cfg["mtf_level"], cfg["mtf_lookback"])
     return None
