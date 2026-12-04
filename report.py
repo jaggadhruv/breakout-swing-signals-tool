@@ -163,6 +163,24 @@ details.detail .detail-body { overflow-x: auto; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 11px; color: var(--muted); margin: -10px 0 22px; align-items: center; }
 .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -3px; margin-right: 5px; border: 1px solid var(--rule); }
 
+/* Monthly leaders */
+.ml-sched { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; padding: 12px 16px 0; }
+.ml-sched div { background: var(--surface); border: 1px solid color-mix(in srgb, var(--pc) 30%, transparent); border-radius: 8px;
+                padding: 6px 10px; font-size: 11px; color: var(--muted); }
+.ml-sched b { display: block; font-size: 15px; color: var(--ink); font-family: "SF Mono", Menlo, Consolas, monospace; }
+.ml-wrap { padding: 12px 16px; overflow-x: auto; }
+table.ml { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); border-radius: 8px; }
+table.ml th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+              border-bottom: 1px solid var(--rule); padding: 6px 6px; font-weight: 600; white-space: nowrap; }
+table.ml td { padding: 6px; border-bottom: 1px solid var(--rule); white-space: nowrap; vertical-align: top; }
+table.ml th.num, table.ml td.num { text-align: right; font-family: "SF Mono", Menlo, Consolas, monospace; }
+table.ml tr.out td { color: var(--muted); background: color-mix(in srgb, var(--sig-neg) 5%, transparent); }
+table.ml tr.out td.tk { text-decoration: line-through; }
+.mls { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.mls.go { background: #DDF2E4; color: #1D6B3A; } .mls.wait { background: #FFF1D6; color: #7A5200; }
+.mls.watch { background: #EEE; color: #555; } .mls.out { background: #FBE2E0; color: #9B2C22; }
+.mlk { font-size: 10px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--rule); color: var(--muted); margin-left: 4px; }
+
 /* Action Plan */
 .ap { border: 2px solid #1F3A5F; border-radius: 12px; background: var(--surface); margin: 0 0 26px; overflow: hidden; }
 .ap-head { background: #1F3A5F; color: #fff; padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; }
@@ -2136,7 +2154,7 @@ def _render_methodology() -> str:
 PANEL_COLORS = {
     "breakout": "#2A6FDB", "watch": "#138A8A", "retest": "#C8961E", "trend": "#7B4FBF",
     "pullback": "#2E7D5B", "recovery": "#D9731A", "positional": "#1F3A5F", "diag": "#6B6B75",
-    "ema2050": "#6B8E23", "earlyrev": "#8D4E2A", "value": "#A33A5A",
+    "ema2050": "#6B8E23", "earlyrev": "#8D4E2A", "value": "#A33A5A", "leaders": "#7A5C00",
 }
 
 CATEGORY_GUIDE = {
@@ -2325,7 +2343,7 @@ def _scoreboard(sb: dict | None, label: str) -> str:
 _STRAT_LABELS = {"breakout": "Breakout", "watchlist": "Watchlist", "resistance": "Near resistance",
                  "retest": "Break & retest", "holding": "Holding above", "supertrend": "Supertrend",
                  "support": "Near support", "reversal": "Reversal", "mtf_rsi": "MTF RSI", "recovery": "Recovery",
-                 "positional": "Positional", "golden_cross": "Golden cross", "ema2050": "20/50 cross",
+                 "positional": "Positional", "golden_cross": "Golden cross", "ema2050": "20/50 cross", "leader": "Monthly leader",
                  "early_reversal": "Early reversal", "fair_value": "Fair value", "golden_cross_50": "Golden cross 50/200"}
 
 
@@ -2683,8 +2701,138 @@ _ORDER_LABEL = {"market": "Market", "buy_stop": "Buy-stop ↑", "buy_limit": "Bu
 _STRATEGY_BLOCK = {"breakout": "breakout", "watchlist": "watch", "resistance": "watch", "retest": "retest",
                    "holding": "retest", "supertrend": "trend", "support": "pullback", "reversal": "pullback",
                    "mtf_rsi": "pullback", "recovery": "recovery", "positional": "positional",
-                   "golden_cross": "positional", "ema2050": "ema2050", "early_reversal": "earlyrev",
+                   "golden_cross": "positional", "ema2050": "ema2050", "early_reversal": "earlyrev", "leader": "leaders",
                    "fair_value": "value", "golden_cross_50": "value"}
+
+
+_ML_CLS = {"Breaking out": "go", "Buy zone: bounce off 20 EMA": "go", "Near 20 EMA: wait for bounce": "wait",
+           "Extended: wait for pullback": "wait",
+           "Below 20 EMA: wait to reclaim": "wait", "Holding trend": "wait", "At 50 SMA: watch only": "watch"}
+
+
+def _render_monthly_leaders(ml: dict | None, track_html: str = "") -> str:
+    """Top panel: this month's leader shortlist, fixed between monthly selections."""
+    if not ml:
+        return ""
+    rows = ml.get("rows", [])
+    active = [r for r in rows if not r.get("removed_on")]
+    month_name = pd_month(ml["month"])
+    body = []
+    for r in sorted(rows, key=lambda x: (bool(x.get("removed_on")), x.get("rank", 99))):
+        out = bool(r.get("removed_on"))
+        pl = r.get("plan") or {}
+        if out:
+            status = f'<span class="mls out">Removed {escape(r["removed_on"][5:])}</span><br><span class="dim" style="font-size:10px">{escape(r.get("removed_reason", ""))}</span>'
+            order = "—"
+        else:
+            st = r.get("state", "")
+            status = f'<span class="mls {_ML_CLS.get(st, "watch")}">{escape(st)}</span>'
+            if pl:
+                mark = {"buy_stop": "Buy-stop ↑ ", "buy_limit": "Buy-limit ↓ "}.get(pl.get("entry_type"), "Entry ")
+                exp = f' · valid {pl["expiry_sessions"]} sessions' if pl.get("expiry_sessions") else " · at the close"
+                order = (f'{mark}<b>{pl["entry"]:.2f}</b> · SL {pl["stop"]:.2f} · TP1 {pl["tp1"]:.2f} · TP2 {pl["tp2"]:.2f}'
+                         f'<br><span class="dim" style="font-size:10px">risk {pl["risk_pct"]:.1f}%{exp}</span>')
+            elif r.get("no_plan_reason"):
+                order = f'<span class="dim">No order: {escape(r["no_plan_reason"])}</span>'
+            else:
+                order = '<span class="dim">No order today</span>'
+        notes = []
+        if r.get("kept"):
+            notes.append('<span class="mlk" title="Was already on last month\'s list and still ranks inside the top 20">kept</span>')
+        if r.get("earnings_soon"):
+            notes.append(f'<span class="mlk" style="color:#9B2C22;border-color:#E3A29B">earnings {escape(r["next_earnings"][5:])}</span>')
+        for fl in r.get("flags") or []:
+            notes.append(f'<span class="mlk">{escape(fl)}</span>')
+        if not r.get("fund_known", True):
+            notes.append('<span class="mlk" title="Fundamentals not cached at selection: scored neutral">no fundamentals</span>')
+        body.append(f"""
+<tr class="{'out' if out else ''}">
+  <td class="num">{r.get("rank", "")}</td>
+  <td class="tk">{_tk(r, compact=True)}<br><span class="dim" style="font-size:10px">{escape((r.get("name") or "")[:22])}</span></td>
+  <td>{status}</td>
+  <td>{order}</td>
+  <td class="num">{_ret(r.get("return_pct"))}<br><span class="dim" style="font-size:10px">from {_fmt(r.get("entry_close"), ".2f")}</span></td>
+  <td class="num">{_fmt(r.get("score"), ".0f")}</td>
+  <td class="num">{_fmt(r.get("rs_rating"), ".0f")}</td>
+  <td class="num">{_fmt(r.get("vs_spy_3m"), "+.1f")}% · {_fmt(r.get("vs_spy_6m"), "+.1f")}%</td>
+  <td class="num">{_fmt(r.get("smoothness"), ".2f")}</td>
+  <td class="num">{_fmt(r.get("pct_from_high"), "+.1f")}%</td>
+  <td>{"".join(notes)}</td>
+</tr>""")
+    table = (f"""<table class="ml"><thead><tr><th class="num">#</th><th>Ticker</th><th>Today</th><th>Order (if you want in)</th>
+<th class="num">Since pick</th><th class="num">Score</th><th class="num">RS</th><th class="num">vs SPY 3m · 6m</th>
+<th class="num">Trend R²</th><th class="num">From 52W high</th><th>Notes</th></tr></thead><tbody>{"".join(body)}</tbody></table>"""
+             if rows else _empty("No stock passed every leadership gate at the last selection. That happens in weak markets; "
+                                 "the list stays empty until the next selection."))
+    lr, sr = ml.get("list_return_pct"), ml.get("spy_return_pct")
+    pool = ml.get("pool") or {}
+    funnel = (f'{pool.get("measured", 0)} liquid stocks measured → {pool.get("template", 0)} in a stage-2 uptrend → '
+              f'{pool.get("beats_spy", 0)} beat SPY over 3 and 6 months → {pool.get("rs", 0)} with RS ≥ 70 → '
+              f'{pool.get("base_ok", 0)} base intact → {pool.get("fund_ok", 0)} fundamentals OK → top {ml.get("size")} picked')
+    hist_rows = "".join(
+        f'<tr><td>{escape(h["month"])}</td><td class="num">{_ret(h.get("list_return_pct"))}</td>'
+        f'<td class="num">{_ret(h.get("spy_return_pct"))}</td>'
+        f'<td>{"beat SPY" if (h.get("list_return_pct") or 0) > (h.get("spy_return_pct") or 0) else "lagged SPY"}</td>'
+        f'<td>{escape(", ".join(m["ticker"] + (" ✗" if m.get("removed_on") else "") for m in h.get("members", [])))}</td></tr>'
+        for h in ml.get("history", []))
+    hist_html = (f'<table class="ml"><thead><tr><th>Month</th><th class="num">List (equal weight)</th><th class="num">SPY</th>'
+                 f'<th>Result</th><th>Members (✗ = removed mid-month)</th></tr></thead><tbody>{hist_rows}</tbody></table>'
+                 if hist_rows else '<p class="dim">The first completed month appears here after the next selection.</p>')
+    changes = []
+    if ml.get("dropped"):
+        changes.append(f'Dropped at this selection: {escape(", ".join(ml["dropped"]))}.')
+    if ml.get("reserve"):
+        changes.append(f'Next in line (not added mid-month): {escape(", ".join(ml["reserve"]))}.')
+    rebuilt = " · <b>new list today</b>" if ml.get("rebuilt_today") else ""
+    if ml.get("as_of", ml["month"])[:7] != ml["month"]:
+        rebuilt += f" · picked late in {escape(month_name)}, kept until {escape(ml.get('next_rebalance', ''))} (lists live ≥ 10 sessions)"
+    return f"""
+<section class="cat" id="p-leaders" style="--pc:{PANEL_COLORS['leaders']};margin-top:-6px">
+  <div class="cat-head"><span class="c-title">Monthly leaders · {escape(month_name)}</span>
+    <span class="c-counts">{len(active)} of {ml.get("size")} active · selected {escape(ml["selected_on"])} ({escape(ml.get("regime", ""))} market){rebuilt}</span></div>
+  <div class="ml-sched">
+    <div>List since selection<b>{_ret(lr)}</b></div>
+    <div>SPY since selection<b>{_ret(sr)}</b></div>
+    <div>Sessions held<b>{ml.get("sessions_held", 0)}</b></div>
+    <div>Next selection<b>{escape(ml.get("next_rebalance", ""))}</b></div>
+  </div>
+  <div class="ml-wrap">{table}
+    <p class="dim" style="font-size:11px;margin:8px 0 0">These are the month's strongest stocks, not buy signals by
+    themselves. Buy one only when <b>Today</b> is green (a pullback to a rising 20 EMA, or a breakout on volume). When it is
+    amber, place the order shown and let price come to you. A ticker from this list that also appears in the Action Plan
+    gets +8 conviction there.</p>
+  </div>
+  <details class="detail"><summary>How the list is picked, and when it changes</summary><div class="detail-body" style="font-size:12px;line-height:1.55">
+    <p><b>Gates (all must pass):</b> liquid; stage-2 uptrend (close &gt; 50 SMA &gt; 150 SMA &gt; 200 SMA, 200 SMA rising,
+    ≥ 30% above the 52-week low and within 25% of the high); 3- and 6-month return above SPY; RS rating ≥ 70 (weighted
+    3/6/9/12-month momentum, percentile of the universe); no more than 25% off the 3-month high; not unprofitable and revenue
+    not shrinking (when fundamentals are cached).</p>
+    <p><b>Score (0–100):</b> RS rating 30 · risk-adjusted momentum (6-month return ÷ volatility) 20 · trend smoothness
+    (R² of the 6-month price trend) 15 · accumulation (50-day up/down volume) 10 · revenue/earnings growth, ROE and
+    margin 15 · closeness to the 52-week high 10. Minus 6 if &gt; 25% above the 50 SMA, minus 6 if up &gt; 30% in a month
+    (parabolic moves make poor swing entries). Max 2 per sector once your CSV has sectors.</p>
+    <p><b>When it changes.</b> Once a month, on the first completed session of the month, and only if the current list is
+    at least 10 sessions old (a list first built late in a month is kept through the next one). Size follows the market:
+    8 names when Favorable, 6 Neutral, 4 Adverse. <b>Hysteresis:</b> a member that still ranks in the top 20 keeps its
+    place, so the list only turns over when leadership really changes. <b>Mid-month:</b> names are only removed, never
+    added. Removal happens after two closes below the 50 SMA, a close more than 12% under the high since selection, or a
+    gap down of 8% or more. If a selection day's scan fails, the next healthy run makes the selection.</p>
+    <p><b>Entries.</b> Green = a trigger today: a breakout above the 20-day high on ≥ 1.3× volume, or a pullback that
+    touched the rising 20 EMA in the last 3 sessions and closed up above it today. Green rows and the "below 20 EMA" buy-stop
+    go to the Action Plan and the trade log; amber "wait" orders stay in this panel. Green: market at the close; stop = higher of the 50 SMA − 1% and entry − 2.5 ATR (at least 1 ATR,
+    at most 10%); TP1 2R, TP2 3R. Extended: buy-limit at the 20 EMA (valid 5 sessions). Below the 20 EMA: buy-stop above
+    today's high (valid 3 sessions).</p>
+    <p class="dim">{funnel}. {" ".join(changes)}</p>
+    <h3 class="subsection">Past months</h3>{hist_html}
+    {track_html}
+  </div></details>
+</section>"""
+
+
+def pd_month(ym: str) -> str:
+    import calendar
+    y, m = ym.split("-")
+    return f"{calendar.month_name[int(m)]} {y}"
 
 
 def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str) -> str:
@@ -2706,6 +2854,8 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
             notes.append("★ high-probability retest")
         if others:
             notes.append("also in: " + ", ".join(escape(_STRAT_LABELS.get(x, x)) for x in others))
+        if c.get("monthly_leader") and c["strategy"] != "leader":
+            notes.append("★ monthly leader")
         if c.get("picked"):
             notes.append(f"from this week's quality list (picked {escape(c['picked'][5:])}), still in its buy zone")
         if c.get("earnings") and not any("Earnings" in n for n in c.get("notes", [])):
@@ -2941,6 +3091,7 @@ def render(
     early_reversal: list[dict] | None = None,
     recent_earlyrev: list[dict] | None = None,
     self_check: dict | None = None,
+    monthly_leaders: dict | None = None,
     value: list[dict] | None = None,
     recent_value: list[dict] | None = None,
     trade_logs: dict | None = None,
@@ -2967,7 +3118,8 @@ def render(
     CAT_STRATS = {"breakout": ["breakout"], "watch": ["watchlist", "resistance"], "retest": ["retest", "holding"],
                   "trend": ["supertrend"], "pullback": ["support", "reversal", "mtf_rsi"], "recovery": ["recovery"],
                   "positional": ["positional", "golden_cross"], "ema2050": ["ema2050"],
-                  "earlyrev": ["early_reversal"], "value": ["fair_value", "golden_cross_50"]}
+                  "earlyrev": ["early_reversal"], "value": ["fair_value", "golden_cross_50"],
+                  "leaders": ["leader"]}
 
     def track(cid: str) -> str:
         """Per-strategy scoreboards + full signal log for a block's Full detail."""
@@ -3153,6 +3305,7 @@ def render(
 
   {_render_health(data_health)}
   {_render_action_plan(action_plan, market_data, date_str)}
+  {_render_monthly_leaders(monthly_leaders, track("leaders"))}
 
   <details class="research" id="research" open>
   <summary>All sections in detail <span class="s">· the 8 colour-coded strategy blocks, with today's lists, weekly quality lists,

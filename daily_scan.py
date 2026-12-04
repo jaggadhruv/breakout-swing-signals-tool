@@ -34,6 +34,7 @@ import yfinance as yf
 
 import patterns
 import verify
+import leaders
 import report
 
 
@@ -51,6 +52,7 @@ SETUPS_ARCHIVE_PATH = Path("data/setups_archive.json")          # S/R, retest, r
 FUNDAMENTALS_CACHE_PATH = Path("data/fundamentals_cache.json")
 CROSSOVER_LOG_PATH = Path("data/crossover_log.json")             # legacy (migrated into trade_log.json)
 TRADE_LOG_PATH = Path("data/trade_log.json")                     # every recommendation + tracked outcome
+LEADERS_PATH = Path("data/monthly_leaders.json")                  # this month's leader list + 12 months of past lists
 EARNINGS_CACHE_PATH = Path("data/earnings_cache.json")           # next earnings date for Action Plan candidates
 REPORTS_DIR = Path("reports")
 
@@ -318,6 +320,25 @@ SUPPORT_CONFIRM_EXPIRY = 3  # Near-support buy-stop (confirmation) stays valid 3
 # Partial-bar guard: a bar dated today (New York) is only used once the session is over.
 US_CLOSE_SETTLE = (16, 20)  # 16:20 New York
 
+# ----------------------------------------------------------------------------
+# Monthly leaders: the strongest stocks of the month for swing trading (leaders.py)
+# ----------------------------------------------------------------------------
+# Selection is ONCE A MONTH, on the first completed session of a new month, and never
+# less than LEADERS_MIN_SESSIONS sessions after the previous selection. Mid-month the
+# list only shrinks (trend breaks); it is never topped up.
+LEADERS_SIZE           = {"Favorable": 8, "Neutral": 6, "Adverse": 4}   # list size by market regime at selection
+LEADERS_HOLD_RANK      = 20     # a member stays at the next selection while ranked inside the top 20 (hysteresis)
+LEADERS_MIN_SESSIONS   = 10     # a list lives at least 10 sessions (a list built late in a month is kept through the next)
+LEADERS_MIN_RS         = 70     # RS rating gate (percentile of weighted 3/6/9/12-month momentum)
+LEADERS_MAX_DRAWDOWN   = 25     # % below the 3-month high: deeper = broken base, not a leader
+LEADERS_MAX_DROP_PCT   = 12     # mid-month removal: close > 12% below the high since selection
+LEADERS_GAP_DOWN_PCT   = 8      # mid-month removal: single-day gap down >= 8%
+LEADERS_MAX_PER_SECTOR = 2
+LEADERS_HISTORY_MONTHS = 12
+LEADERS_PREWARM        = 40     # top template passers whose fundamentals are kept cached for the next selection
+LEADERS_EARNINGS_DAYS  = 10     # flag members reporting within 10 calendar days
+LEADER_LIMIT_EXPIRY    = 5      # pullback buy-limit at the 20 EMA stays valid 5 sessions
+
 # Trade log with outcome tracking for every section
 CROSSOVER_LOG_RETENTION_DAYS = 45   # retention (by signal date) for the whole trade log
 PENDING_EXPIRY_SESSIONS      = 10   # unfilled buy-stop / buy-limit orders expire after this
@@ -344,7 +365,7 @@ STRATEGY_MAX_SCORE = {
     "breakout": 180, "watchlist": 112, "resistance": 142, "retest": 132, "holding": 132,
     "supertrend": 122, "support": 122, "reversal": 147, "mtf_rsi": 147, "recovery": 142,
     "positional": 132, "golden_cross": 132, "ema2050": 100, "early_reversal": 120,
-    "fair_value": 100, "golden_cross_50": 130,
+    "fair_value": 100, "golden_cross_50": 130, "leader": 100,
 }
 
 # Prior quality weight per strategy: how much a section's raw strength counts before
@@ -355,7 +376,7 @@ STRATEGY_PRIOR = {
     "breakout": 1.0, "retest": 1.0, "watchlist": 0.9, "supertrend": 0.9, "positional": 0.9,
     "golden_cross": 0.9, "resistance": 0.85, "holding": 0.85, "support": 0.85, "mtf_rsi": 0.85,
     "reversal": 0.8, "recovery": 0.75, "ema2050": 0.7, "early_reversal": 0.8,
-    "fair_value": 0.8, "golden_cross_50": 0.9,
+    "fair_value": 0.8, "golden_cross_50": 0.9, "leader": 0.85,
 }
 
 # Which strategies feed each dashboard block's scoreboard and signal log
@@ -364,6 +385,7 @@ CATEGORY_STRATEGIES = {
     "trend": ["supertrend"], "pullback": ["support", "reversal", "mtf_rsi"], "recovery": ["recovery"],
     "positional": ["positional", "golden_cross"], "ema2050": ["ema2050"], "earlyrev": ["early_reversal"],
     "value": ["fair_value", "golden_cross_50"],
+    "leaders": ["leader"],
 }
 
 # ----------------------------------------------------------------------------
@@ -2011,6 +2033,25 @@ def plan_trade(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
         return mk(close, stop)
     if strategy == "positional":
         return mk(r.get("close"), r.get("stop"), tp2=r.get("target"))
+    if strategy == "leader":
+        # Leaders are bought on pullbacks or breakouts, never chased. Stop = the higher of
+        # the 50 SMA - 1% and entry - 2.5 ATR (the trend's own support, but not miles away).
+        stop_for = lambda e: max(r["sma50"] * 0.99, e - 2.5 * a)
+        mode = r.get("entry_mode")
+        if mode == "market":
+            return mk(close, stop_for(close))
+        if mode == "limit_20ema":
+            plan = mk(r["ema20"], stop_for(r["ema20"]), etype="buy_limit")
+            if plan:
+                plan["expiry_sessions"] = LEADER_LIMIT_EXPIRY
+            return plan
+        if mode == "stop_above_high":
+            e = r["high_today"] * 1.001
+            plan = mk(e, stop_for(e), etype="buy_stop")
+            if plan:
+                plan["expiry_sessions"] = SUPPORT_CONFIRM_EXPIRY
+            return plan
+        return None
     if strategy == "fair_value":       # enter now; stop under the recent swing low; TP2 = fair price
         stop = max(float(prices["Low"].iloc[-20:].min()) * 0.98, close - 3 * a)
         stop = min(stop, close - 1.5 * a)               # at least 1.5 ATR of room
@@ -2276,9 +2317,119 @@ def next_earnings_date(ticker: str, cache: dict, today_str: str, budget: list) -
     return nxt
 
 
+def _first_session_of_next_month(day: str) -> str:
+    d = pd.Timestamp(day)
+    first = (d + pd.offsets.MonthBegin(1)).normalize()
+    return (first if first.dayofweek < 5 else first + pd.offsets.BDay(1)).strftime("%Y-%m-%d")
+
+
+def next_leaders_rebalance(selected_on: str) -> str:
+    """First session of the next month that is at least LEADERS_MIN_SESSIONS after selection."""
+    nxt = _first_session_of_next_month(selected_on)
+    while np.busday_count(selected_on, nxt) < LEADERS_MIN_SESSIONS:
+        nxt = _first_session_of_next_month(nxt)
+    return nxt
+
+
+def run_monthly_leaders(ranked: list[dict], rank_stats: dict, price_cache: dict, eligible_lookup: dict,
+                        liquidity_info: dict, regime: str, spy: pd.DataFrame, today_str: str) -> dict:
+    """Keep the month's leader list: select on schedule, otherwise only check exits.
+
+    Schedule: the list is (re)built when the latest completed session belongs to a new
+    calendar month AND at least LEADERS_MIN_SESSIONS sessions have passed since the
+    last selection (or no list exists yet). Because the check is "is the current list
+    from an earlier month", a failed or skipped run simply moves the selection to the
+    next healthy run. Running twice on one day never rebuilds twice."""
+    try:
+        state = json.loads(LEADERS_PATH.read_text()) if LEADERS_PATH.exists() else {}
+    except Exception:
+        state = {}
+    cur, hist = state.get("current"), state.get("history", [])
+    bar = spy.index[-1].strftime("%Y-%m-%d")
+    spy_close = float(spy["Close"].iloc[-1])
+    sector_of = lambda t: (eligible_lookup.get(t) or {}).get("sector", "Unknown")
+    reason = None
+    if not cur:
+        reason = "initial list"
+    elif bar[:7] != cur["month"] and bar >= cur.get("next_rebalance", bar):
+        reason = "monthly rebalance"
+
+    if reason:
+        previous = [m["ticker"] for m in cur["members"] if not m.get("removed_on")] if cur else []
+        if cur:                       # close the old list at today's prices
+            rets = []
+            for m in cur["members"]:
+                px = price_cache.get(m["ticker"])
+                last = m.get("exit_close") or (float(px["Close"].iloc[-1]) if px is not None else None)
+                if last:
+                    m["return_pct"] = round((last / m["entry_close"] - 1) * 100, 2)
+                    rets.append(m["return_pct"])
+            cur["list_return_pct"] = round(float(np.mean(rets)), 2) if rets else None
+            cur["spy_return_pct"] = round((spy_close / cur["spy_close_at_selection"] - 1) * 100, 2)
+            hist.insert(0, {k: cur[k] for k in ("month", "selected_on", "regime", "list_return_pct",
+                                                 "spy_return_pct", "closed_on") if k in cur}
+                        | {"closed_on": bar, "members": [{k: m.get(k) for k in ("ticker", "return_pct", "removed_on",
+                                                                               "removed_reason")} for m in cur["members"]]})
+            hist = hist[:LEADERS_HISTORY_MONTHS]
+        n = LEADERS_SIZE.get(regime, 6)
+        chosen = leaders.select_members(ranked, previous, n, LEADERS_HOLD_RANK, sector_of, LEADERS_MAX_PER_SECTOR)
+        keys = ("rank", "score", "rs_rating", "r1m", "r3m", "r6m", "vs_spy_3m", "vs_spy_6m", "smoothness",
+                "ud_vol", "pct_from_high", "pct_above_50", "fund_pts", "fund_known", "flags", "kept")
+        cur = {
+            "month": bar[:7], "selected_on": bar, "reason": reason, "regime": regime, "size": n,
+            "spy_close_at_selection": spy_close, "pool": rank_stats, "ranked_count": len(ranked),
+            "next_rebalance": next_leaders_rebalance(bar),
+            "dropped": [t for t in previous if t not in {c["ticker"] for c in chosen}],
+            "reserve": [r["ticker"] for r in ranked if r["ticker"] not in {c["ticker"] for c in chosen}][:5],
+            "members": [{"ticker": c["ticker"], "name": (eligible_lookup.get(c["ticker"]) or {}).get("name", ""),
+                         "sector": sector_of(c["ticker"]), "entry_close": c["close"],
+                         **{k: (round(c[k], 4) if isinstance(c[k], float) else c[k]) for k in keys}}
+                        for c in chosen],
+        }
+        log(f"Monthly leaders: {reason} on {bar} ({regime}, size {n}) → "
+            + ", ".join(f"{m['ticker']}#{m['rank']}{'(kept)' if m['kept'] else ''}" for m in cur["members"])
+            + (f"; dropped {', '.join(cur['dropped'])}" if cur["dropped"] else "")
+            + f". Next selection: {cur['next_rebalance']}.")
+    else:
+        for m in cur["members"]:
+            if m.get("removed_on") or m["ticker"] not in price_cache:
+                continue
+            why = leaders.exit_reason(price_cache[m["ticker"]], cur["selected_on"], m["entry_close"],
+                                      LEADERS_MAX_DROP_PCT, LEADERS_GAP_DOWN_PCT)
+            if why:
+                m.update({"removed_on": bar, "removed_reason": why,
+                          "exit_close": round(float(price_cache[m["ticker"]]["Close"].iloc[-1]), 2)})
+                log(f"Monthly leaders: {m['ticker']} removed ({why}); not replaced until {cur['next_rebalance']}.")
+
+    # Daily view: performance since selection, entry situation and plan inputs
+    earn_cache, budget = load_earnings_cache(), [12]
+    today = datetime.strptime(today_str, "%Y-%m-%d").date()
+    rets, rows = [], []
+    for m in cur["members"]:
+        prices = price_cache.get(m["ticker"])
+        last = m.get("exit_close") or (round(float(prices["Close"].iloc[-1]), 2) if prices is not None else None)
+        if last is not None:
+            m["return_pct"] = round((last / m["entry_close"] - 1) * 100, 2)
+            rets.append(m["return_pct"])
+        row = {**m, "last_close": last, "liquidity": liquidity_info.get(m["ticker"])}
+        if not m.get("removed_on") and prices is not None:
+            row.update(leaders.entry_state(prices))
+            nxt = next_earnings_date(m["ticker"], earn_cache, today_str, budget)
+            if nxt:
+                row["next_earnings"] = nxt
+                row["earnings_soon"] = 0 <= (datetime.strptime(nxt, "%Y-%m-%d").date() - today).days <= LEADERS_EARNINGS_DAYS
+        rows.append(row)
+    EARNINGS_CACHE_PATH.write_text(json.dumps(earn_cache, indent=1, sort_keys=True))
+    cur["list_return_pct"] = round(float(np.mean(rets)), 2) if rets else None
+    cur["spy_return_pct"] = round((spy_close / cur["spy_close_at_selection"] - 1) * 100, 2)
+    cur["sessions_held"] = int(np.busday_count(cur["selected_on"], bar))
+    LEADERS_PATH.write_text(json.dumps({"current": cur, "history": hist}, indent=1, default=float))
+    return {**cur, "rows": rows, "history": hist, "rebuilt_today": bool(reason), "as_of": bar}
+
+
 def build_action_plan(today_lists: dict, price_cache: dict, liquidity_info: dict,
                       strategy_scoreboards: dict, breadth: dict, today_str: str,
-                      history_lists: list | None = None) -> dict:
+                      history_lists: list | None = None, leader_tickers: set | None = None) -> dict:
     """Rank every planned recommendation on one conviction scale, apply your rules,
     and return the top candidates with sizing, validity and warnings."""
     regime = report.verdict_from_score(breadth["weekly_score"])
@@ -2318,6 +2469,7 @@ def build_action_plan(today_lists: dict, price_cache: dict, liquidity_info: dict
         conviction += 10 if r.get("high_probability") else 0
         conviction += {"Very high": 5, "High": 3}.get(liq.get("tier"), 0)
         conviction += track_bonus(strategy)
+        conviction += 8 if (leader_tickers and t in leader_tickers and strategy != "leader") else 0
         conviction += 5 if 2 <= risk <= 8 else (0 if risk <= 12 else -10)
         conviction -= 5 if risk < 1.5 else 0
         conviction -= HISTORY_AGE_PENALTY * max(age, 0)
@@ -2332,6 +2484,7 @@ def build_action_plan(today_lists: dict, price_cache: dict, liquidity_info: dict
             "plan": pl, "close": round(close, 2), "valid_until": valid_until,
             "picked": picked if (picked and age > 0) else None,
             "high_probability": bool(r.get("high_probability")), "liquidity": liq, "trade": r.get("trade"),
+            "monthly_leader": bool(leader_tickers and t in leader_tickers),
             **size_position(pl["entry"], pl["stop"]),
         }
         if t not in best or cand["conviction"] > best[t]["conviction"]:
@@ -3283,11 +3436,23 @@ def main() -> None:
         f"{st_counts['fresh']} fresh flips (≤{SUPERTREND_MAX_FLIP_AGE_DAYS}d), {st_counts['whipsaw']} whipsaw re-flips ignored, "
         f"{st_counts['old']} older trends ignored.")
 
+    # ---- Monthly leaders: measure every liquid stock (ranking happens after fundamentals) ----
+    leader_metrics = {}
+    for t_, px_ in price_cache.items():
+        if t_ in illiquid:
+            continue
+        m_ = leaders.leader_metrics(px_)
+        if m_:
+            leader_metrics[t_] = m_
+    leader_prewarm = [t_ for t_, m_ in sorted(leader_metrics.items(), key=lambda kv: -kv[1]["weighted_mom"])
+                      if m_["template"]][:LEADERS_PREWARM]
+
     # ---- Fundamentals for positional candidates (cached, weekly refresh, capped) ----
     fundamentals = load_fundamentals_cache()
     f_targets = list(dict.fromkeys([c["ticker"] for c in raw_earlyrev] + [c["ticker"] for c in raw_golden]
                                    + [c["ticker"] for c in raw_positional]
-                                   + [c["ticker"] for c in raw_value if c["gc"]] + [c["ticker"] for c in raw_value]))
+                                   + [c["ticker"] for c in raw_value if c["gc"]] + [c["ticker"] for c in raw_value]
+                                   + leader_prewarm))
     f_refreshed, f_failed = refresh_fundamentals(fundamentals, f_targets, today_str)
     save_fundamentals_cache(fundamentals)
     f_available = sum(1 for c in raw_positional
@@ -3857,6 +4022,21 @@ def main() -> None:
     # Persist history (now includes breadth entry)
     save_history(history)
 
+    # ---- Monthly leaders: rank, then select (on schedule) or check exits ----
+    leader_ranked, leader_stats = leaders.rank_leaders(leader_metrics, spy, fundamentals,
+                                                       LEADERS_MIN_RS, LEADERS_MAX_DRAWDOWN)
+    monthly = run_monthly_leaders(leader_ranked, leader_stats, price_cache, eligible_lookup, liquidity_info,
+                                  report.verdict_from_score(breadth["weekly_score"]), spy, today_str)
+    leader_rows = [r for r in monthly["rows"] if not r.get("removed_on") and r.get("entry_mode")]
+    # Only real triggers reach the Action Plan and trade log (breakout / pullback to the 20 EMA /
+    # reclaim buy-stop). "Extended: wait for pullback" limit orders stay in the leaders panel.
+    leader_today = [r for r in leader_rows if r["entry_mode"] in ("market", "stop_above_high")]
+    leader_tickers = {r["ticker"] for r in monthly["rows"] if not r.get("removed_on")}
+    log(f"Monthly leaders: {leader_stats['measured']} measured → {leader_stats['template']} trend template → "
+        f"{leader_stats['beats_spy']} beat SPY → {leader_stats['rs']} RS ≥ {LEADERS_MIN_RS} → {leader_stats['base_ok']} "
+        f"base intact → {leader_stats['fund_ok']} fundamentals OK. List {monthly['month']}: "
+        f"{len(leader_tickers)} active of {monthly['size']}, {len(leader_today)} with an entry trigger today.")
+
     # Market regime adjustment: raise minimum shown score when breadth is Adverse
     adaptive_min_score = SCORING["min_show_score"]
     if breadth["weekly_score"] < BREADTH_ADVERSE_THRESHOLD:
@@ -3938,6 +4118,7 @@ def main() -> None:
         "golden_cross": golden_shown, "ema2050": ema2050_shown, "early_reversal": earlyrev_shown,
         "fair_value": [r for r in value_shown if r["strategy"] == "fair_value"],
         "golden_cross_50": [r for r in value_shown if r["strategy"] == "golden_cross_50"],
+        "leader": leader_today,
     }
     # Plan every gated signal (not only displayed ones) so the weekly quality lists
     # carry real entry / SL / TP levels and can be checked for validity later.
@@ -3947,7 +4128,7 @@ def main() -> None:
         "support": support_list, "reversal": reversal_list, "mtf_rsi": mtf_rsi_list,
         "recovery": recovery_list, "positional": positional_list,
         "golden_cross": golden_list, "ema2050": ema2050_list, "early_reversal": earlyrev_list,
-        "fair_value": fair_value_list, "golden_cross_50": gc50_list,
+        "fair_value": fair_value_list, "golden_cross_50": gc50_list, "leader": leader_rows,
     }
     for strategy, rows in all_lists.items():
         for r in rows:
@@ -3990,6 +4171,10 @@ def main() -> None:
         f"Whipsaw crosses rejected at detection: {self_check['whipsaw_crosses']}.")
     for x in self_check["removed"][:40]:
         log(f"  removed {x['section']}/{x['ticker']}: {x['reason']}")
+    for r in monthly["rows"]:
+        why = next((x["reason"] for x in self_check["removed"] if x["section"] == "leader" and x["ticker"] == r["ticker"]), None)
+        if why:
+            r["plan"], r["no_plan_reason"] = None, why
 
     new_signals = []
     for strategy, rows in today_lists.items():
@@ -4200,7 +4385,7 @@ def main() -> None:
 
     # ---- Action Plan: one ranked, sized, rule-checked list across all sections ----
     action_plan = build_action_plan(today_lists, price_cache, liquidity_info, strategy_scoreboards, breadth, today_str,
-                                    history_lists=history_lists)
+                                    history_lists=history_lists, leader_tickers=leader_tickers)
     market_data = build_market_data(price_cache)
     elig = [c for c in action_plan["candidates"] if c["eligible"]]
     log(f"Action plan: regime {action_plan['regime']} → max {action_plan['regime_cap']} positions; "
@@ -4234,6 +4419,7 @@ def main() -> None:
         early_reversal=earlyrev_shown,
         recent_earlyrev=recent_earlyrev,
         self_check=self_check,
+        monthly_leaders=monthly,
         value=value_shown,
         recent_value=recent_value,
         trade_logs=trade_logs,

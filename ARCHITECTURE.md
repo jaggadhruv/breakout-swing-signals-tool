@@ -34,6 +34,7 @@ breakout-swing-tool/
 ├── patterns.py                        Pure indicator / pattern functions (no I/O)
 ├── report.py                          Pure HTML rendering (no I/O except write helpers)
 ├── verify.py                          Independent self-check of every signal (plain-loop EMA/RSI/Supertrend)
+├── leaders.py                         Monthly leaders: metrics, gates, ranking, hysteresis, exits (pure)
 ├── eligible_universe.json             Generated each run from the CSV (committed)
 ├── data/                              Persistent state (committed by CI)
 │   ├── report_history.json            Per-ticker appearance dates (14 d) + breadth history
@@ -43,6 +44,7 @@ breakout-swing-tool/
 │   ├── recovery_archive.json          Recovery entries, rolling 7 d
 │   ├── setups_archive.json            S/R, retest, holding, reversal, MTF RSI, positional; rolling 7 d
 │   ├── fundamentals_cache.json        Yahoo fundamentals per ticker, refreshed weekly
+│   ├── monthly_leaders.json           This month's leader list (+ exits) and 12 past months
 │   ├── trade_log.json                 Every recommendation's plan + tracked outcome, 45 d
 │   └── earnings_cache.json            Next earnings date for Action Plan candidates (3-day cache)
 ├── reports/YYYY-MM-DD.html            One report per run (committed)
@@ -385,6 +387,40 @@ re-checked daily by `weekly_entry_problem()` (stop cap; cross setups re-verified
 their recorded `cross_date`; pre-audit cross entries without a date are dropped).
 Verified offline: plain-loop EMA equals pandas EMA exactly, RSI agrees to < 0.0001,
 Supertrend direction and flip date agree on 300/300 random paths.
+
+### 5.3d Monthly leaders (leaders.py + run_monthly_leaders)
+
+A shortlist of the strongest stocks for the month, shown right under the Action Plan.
+
+- **Measure** (before fundamentals): `leaders.leader_metrics()` for every liquid ticker:
+  3/6/9/12-month returns, weighted momentum (0.4·3m + 0.2·6m + 0.2·9m + 0.2·12m),
+  6-month return ÷ volatility, R² of the 6-month log-price trend, 50-day up/down volume,
+  distance from the 52-week high and 50 SMA, 3-month drawdown, and the stage-2 trend
+  template. The top `LEADERS_PREWARM` (40) template passers are added to the
+  fundamentals queue every day, so their data is cached before a selection.
+- **Gates** (`rank_leaders`): template; 3m and 6m return above SPY; RS rating ≥ 70;
+  drawdown from the 3-month high ≤ 25%; not unprofitable and revenue not shrinking > 5%
+  (unknown fundamentals are scored neutral, not excluded).
+- **Score** 0–100: RS 30, risk-adjusted momentum 20, smoothness 15, accumulation 10,
+  fundamentals 15, near-high 10; −6 if > 25% above the 50 SMA, −6 if +30% in a month.
+- **Schedule** (`run_monthly_leaders`): select when the latest completed session is in a
+  new month AND on/after `next_rebalance` (first session of the next month that is ≥ 10
+  sessions after the selection), or when no list exists. Skipped or failed runs just
+  move the selection to the next healthy run; reruns on one day never reselect.
+- **Size** by regime at selection: 8 / 6 / 4 (Favorable / Neutral / Adverse).
+  **Hysteresis**: members ranked ≤ `LEADERS_HOLD_RANK` (20) keep their place. Max 2 per
+  known sector.
+- **Mid-month**: removal only, never replacement. In priority order: a gap down of ≥ 8%,
+  a close > 12% below the high since selection, two closes below the 50 SMA.
+- **Daily entry state** (`entry_state`): Breaking out (close above the 20-day high on
+  ≥ 1.3× volume) or Bounce off 20 EMA (touched it in 3 sessions, closed up above it,
+  EMA rising) = market entry; Below 20 EMA = buy-stop above today's high (3 sessions).
+  These go to `today_lists["leader"]` (Action Plan, trade log, self-check). Near/Holding/
+  Extended get a buy-limit at the 20 EMA (5 sessions) shown in the panel only. Stop =
+  max(50 SMA − 1%, entry − 2.5 ATR) via `plan_trade`'s stop hygiene; prior 0.85.
+  Other sections' ideas on a current leader get +8 conviction in the Action Plan.
+- **Scoreboard**: equal-weight list return vs SPY since selection (removed members frozen
+  at their exit close), 12 past months, and the "leader" trade-log scoreboard.
 
 ### 5.4 Confluence gates and scoring (Pass 2, 2b, 2c, 2d, 2e)
 
