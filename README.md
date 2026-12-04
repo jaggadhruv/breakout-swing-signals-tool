@@ -19,6 +19,37 @@ Both are committed by CI so history is visible in the repo.
 
 Zero paid services. Zero secrets. All data from yfinance (free, no key needed).
 
+## Your weekly routine (about 10 minutes, at the weekend)
+
+1. Open the latest report (GitHub Pages). The **Action Plan** is the weekend plan:
+   every TAKE row is an order built to sit with your broker all next week.
+2. Manage open positions first: the Action column says exit, take TP1 (the stop then
+   moves to your entry), raise the stop, or close a trade that has not reached TP1
+   within 15 sessions.
+3. Place the TAKE orders exactly as shown: **buy-stop-limit ↑** for breakouts (fills
+   only if price trades through the trigger without gapping more than 1.5% above it),
+   **buy-limit ↓** for pullbacks and retests. Attach the SL and TP1 as a bracket (OCO)
+   if your broker supports it; otherwise enter the stop good-till-cancelled right after
+   the fill. Click "I took this" (your positions stay in your browser only).
+4. Leave it alone until next weekend.
+
+## What the report contains
+
+- **Action Plan** (top): ranked, sized swing ideas from the swing sections only.
+- **Monthly leaders**: the month's strongest stocks, re-picked once a month.
+- **Swing sections**: Breakout setups (coiling, VCP, triggered), Break & retest, Bases at
+  support (consolidation, double bottom), Early reversals.
+- **Positional trading** (bottom, separate): Positional and Fair value & golden cross
+  50/200. Weeks-to-months holds; never part of the swing Action Plan.
+- **Diagnostics**: random-entry baseline, signal self-check, sector mix, funnel.
+
+Removed in the Dec 2026 review: EMA 20/50, Supertrend flips, Recovery, Pullback & reversal
+(see the report's Methodology for why; re-enable via `SWING_DISABLED` in daily_scan.py).
+
+Judge a section by its **average R over closed trades** compared with the random baseline,
+and only after about 30 closed trades. Early scoreboards look worse than they are, because
+stops (1R away) are reached sooner than targets (2R away).
+
 ---
 
 ## Quarterly workflow — build your eligible universe

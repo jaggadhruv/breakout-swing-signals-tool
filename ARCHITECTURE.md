@@ -457,6 +457,51 @@ and `stage`) for the weekly lists. Tested on hand-built charts (each stage detec
 downtrend and 300 random walks give no consolidations or VCPs and 5% double bottoms before
 the trend/RS gates) and in a full simulated run.
 
+### 5.3f Swing structure and weekly execution (Dec 2026 review)
+
+Section switches (top of daily_scan.py):
+- `SWING_DISABLED` = ema2050, supertrend, recovery, support, reversal, mtf_rsi. Detection
+  still runs (cheap) but the lists are dropped from `today_lists` / `all_lists` before
+  planning, so they get no plans, trade-log rows, self-check, weekly lists in the Action
+  Plan, or report blocks (`hidden_blocks` passed to `report.render`). Remove a key to
+  re-enable a section.
+- `POSITIONAL_AREA` = positional, golden_cross, fair_value, golden_cross_50: planned,
+  logged and shown (bottom area `#positional-area`, `positional_blocks`), but skipped by
+  `build_action_plan` together with the disabled sections and the baseline.
+- The "breakout" category is rendered inside "watch" (Breakout setups); CATEGORY_STRATEGIES
+  "watch" includes "breakout" so the block's scoreboard covers it.
+- The MTF RSI idea lives on as `leaders.rsi_reset()` (weekly and monthly RSI > 60, daily
+  RSI back above 50 within 3 sessions), a green trigger in `leaders.entry_state()`.
+
+Orders (`plan_trade` wraps `_plan_trade_raw`):
+- "market" becomes "buy_limit" at the signal close, `expiry_sessions` =
+  `WEEKLY_ORDER_SESSIONS` (5); other orders get at least 5 sessions.
+- buy-stops of `STOP_LIMIT_STRATEGIES` (watchlist, resistance, vcp) get `limit` =
+  entry × (1 + `STOP_LIMIT_PCT` 1.5%).
+- `mk()` enforces stop ≥ `MIN_RISK_PCT` (4%) below entry (TP1 2R ≥ 8%) besides ≥ 1 ATR;
+  the self-check still drops stops > 10% (12% positional).
+
+Outcome replay (`patterns.evaluate_trade_outcome(..., limit, time_stop)`): a buy-stop with
+a limit does not fill on a bar that opens above the limit; after TP1 the stop on the rest
+moves to entry (a later touch closes it as "TP1 hit", result = half TP1); TP2 = half TP1 +
+half TP2; no TP1 within `TIME_STOP_SESSIONS` (15) → "Time exit" at that close. Rows carry
+`closed`; closed rows no longer block a new signal for the same strategy and ticker. The
+browser position panel gives the same time-exit advice.
+
+Action Plan: earnings inside `EARNINGS_LOOKAHEAD_DAYS` (21; a duplicate constant that set it
+to 10 was renamed `LAYER5_EARNINGS_DAYS`) benches an idea; at most `MAX_COUNTER_TREND` (1)
+early-reversal idea is TAKE-eligible; the track-record bonus uses closed-trade average R
+versus the baseline, after `TRACK_MIN_CLOSED` (30) closed trades.
+
+Measurement: `TRADE_LOG_VERSION` 2; a log without it is copied to
+`data/trade_log_pre_audit.json` once and scoring restarts. `trade_scoreboard` adds Time
+exit counts, `closed` and `avg_r`. Baseline: `BASELINE_PER_DAY` (5) liquid tickers chosen
+with `random.Random(today_str)`, planned with a 2-ATR stop under the same order and exit
+rules, logged as strategy "baseline" (Diagnostics only, never in the Action Plan).
+
+Near-resistance rows now need tightness: 10-day range ≤ 8% or ATR(14) ≤ 85% of its value
+20 sessions ago (`resistance_not_tight` in the funnel).
+
 ### 5.4 Confluence gates and scoring (Pass 2, 2b, 2c, 2d, 2e)
 
 RS percentiles are computed once, across the full universe (see Pass 1c).

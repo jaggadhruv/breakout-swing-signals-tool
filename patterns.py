@@ -757,22 +757,30 @@ def plan_golden_cross_trade(prices: pd.DataFrame, cross_idx: int, slow_at_cross:
 
 def evaluate_trade_outcome(prices: pd.DataFrame, signal_date: str, entry: float, stop: float,
                            tp1: float, tp2: float, entry_type: str = "market",
-                           expiry_sessions: int = 10) -> dict:
-    """Replay daily bars AFTER the signal day.
+                           expiry_sessions: int = 10, limit: float | None = None,
+                           time_stop: int | None = None) -> dict:
+    """Replay daily bars AFTER the signal day, exactly as the orders would have worked.
 
     entry_type:
       "market"    filled at `entry` on the signal day (the signal close)
-      "buy_stop"  pending until a bar's high reaches `entry` (breakout trigger)
+      "buy_stop"  pending until a bar's high reaches `entry` (breakout trigger). With
+                  `limit` it is a buy-stop-LIMIT: a bar that OPENS above `limit` (a gap
+                  past the trigger) does not fill, so you never buy far above plan.
       "buy_limit" pending until a bar's low reaches `entry` (pullback / retest)
     Unfilled pending orders expire after `expiry_sessions` sessions.
 
-    After the fill, the stop is checked before targets on the same bar
-    (conservative). Status: Pending, Expired, Open, TP1 hit, TP2 hit, Stopped.
+    Management after the fill (stop checked before targets on the same bar, conservative):
+      - TP1 hit: half is sold, the stop on the other half moves to the entry (breakeven);
+      - TP2 hit: the rest is sold;
+      - time stop: if TP1 has not been reached `time_stop` sessions after the fill, the
+        trade is closed at that session's close (frees the slot for a better idea).
+    Status: Pending, Expired, Open, TP1 hit, TP2 hit, Stopped, Time exit. `closed` is True
+    once nothing is left open.
 
-    result_pct = what the plan would have produced:
-      Stopped → stop vs entry;  TP2 hit → TP2 vs entry;
-      TP1 hit → half banked at TP1, half marked at the latest close;
-      Open    → latest close vs entry (unrealised);  Pending/Expired → None.
+    result_pct (vs entry):
+      Stopped -> stop; TP2 hit -> half TP1 + half TP2; TP1 hit + breakeven exit -> half TP1;
+      TP1 hit still open -> half TP1 + half latest close; Time exit -> exit close;
+      Open -> latest close (unrealised); Pending/Expired -> None.
     """
     cutoff = pd.Timestamp(signal_date)
     if prices.index.tz is not None:
@@ -790,34 +798,51 @@ def evaluate_trade_outcome(prices: pd.DataFrame, signal_date: str, entry: float,
         for k, (dt, row) in enumerate(after.iterrows()):
             if k >= expiry_sessions:
                 break
-            hit = row["High"] >= entry if entry_type == "buy_stop" else row["Low"] <= entry
+            if entry_type == "buy_stop":
+                hit = row["High"] >= entry and (limit is None or row["Open"] <= limit)
+            else:
+                hit = row["Low"] <= entry
             if hit:
                 fill_pos = k
                 base["fill_date"] = dt.strftime("%Y-%m-%d")
                 break
         if fill_pos is None:
             status = "Expired" if len(after) >= expiry_sessions else "Pending"
-            return {**base, "status": status, "result_pct": None, "return_pct": None, "max_gain_pct": None}
+            return {**base, "status": status, "result_pct": None, "return_pct": None, "max_gain_pct": None,
+                    "closed": status == "Expired"}
         live = after.iloc[fill_pos:]   # the fill bar itself can also hit the stop/targets
 
     # 2) Manage the open trade
-    status, tp1_hit = "Open", False
-    for dt, row in live.iterrows():
-        if row["Low"] <= stop and not tp1_hit:
-            status, base["exit_date"] = "Stopped", dt.strftime("%Y-%m-%d")
+    status, tp1_hit, stop_now, closed, exit_px = "Open", False, stop, False, None
+    for k, (dt, row) in enumerate(live.iterrows()):
+        if row["Low"] <= stop_now:
+            closed, base["exit_date"] = True, dt.strftime("%Y-%m-%d")
+            status = "TP1 hit" if tp1_hit else "Stopped"     # after TP1 this is the breakeven exit
             break
         if row["High"] >= tp2:
-            status, base["exit_date"] = "TP2 hit", dt.strftime("%Y-%m-%d")
+            closed, base["exit_date"], status = True, dt.strftime("%Y-%m-%d"), "TP2 hit"
             break
         if row["High"] >= tp1 and not tp1_hit:
-            tp1_hit, status = True, "TP1 hit"
+            tp1_hit, status, stop_now = True, "TP1 hit", max(stop_now, entry)
+            continue
+        if time_stop and not tp1_hit and k + 1 >= time_stop:
+            closed, base["exit_date"], status, exit_px = True, dt.strftime("%Y-%m-%d"), "Time exit", float(row["Close"])
+            break
 
     pct = lambda x: round((x / entry - 1) * 100, 2)
-    result = {"Stopped": pct(stop), "TP2 hit": pct(tp2),
-              "TP1 hit": round((pct(tp1) + pct(last)) / 2, 2), "Open": pct(last)}[status]
+    if status == "Stopped":
+        result = pct(stop)
+    elif status == "TP2 hit":
+        result = round((pct(tp1) + pct(tp2)) / 2, 2) if tp1_hit else pct(tp2)
+    elif status == "TP1 hit":
+        result = round((pct(tp1) + (0.0 if closed else pct(last))) / 2, 2)
+    elif status == "Time exit":
+        result = pct(exit_px)
+    else:
+        result = pct(last)
     max_high = float(live["High"].max()) if len(live) else entry
     return {**base, "status": status, "result_pct": result, "return_pct": pct(last),
-            "max_gain_pct": round((max_high / entry - 1) * 100, 2)}
+            "max_gain_pct": round((max_high / entry - 1) * 100, 2), "closed": closed}
 
 
 # ============================================================================

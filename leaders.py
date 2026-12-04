@@ -214,6 +214,32 @@ def exit_reason(prices: pd.DataFrame, selected_on: str, entry_close: float,
     return None
 
 
+def _rsi(c: pd.Series, n: int = 14) -> pd.Series:
+    """Wilder RSI (same as TradingView's ta.rsi)."""
+    d = c.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+    return 100 - 100 / (1 + up / dn)
+
+
+def rsi_reset(prices: pd.DataFrame, lookback: int = 3) -> bool:
+    """Dip in a strong trend: weekly AND monthly RSI(14) above 60, and the daily RSI(14)
+    crossed back above 50 within the last `lookback` sessions."""
+    c = prices["Close"]
+    try:
+        wk = _rsi(c.resample("W-FRI").last().dropna())
+        try:
+            mo = _rsi(c.resample("ME").last().dropna())      # pandas >= 2.2
+        except ValueError:
+            mo = _rsi(c.resample("M").last().dropna())       # older pandas
+    except (ValueError, TypeError):
+        return False
+    if len(mo.dropna()) < 2 or not (wk.iloc[-1] > 60 and mo.iloc[-1] > 60):
+        return False
+    d = _rsi(c)
+    return bool(d.iloc[-1] > 50 and any(d.iloc[-1 - k] > 50 >= d.iloc[-2 - k] for k in range(lookback)))
+
+
 def entry_state(prices: pd.DataFrame) -> dict:
     """Today's swing-entry situation for an active member."""
     c, v = prices["Close"], prices["Volume"]
@@ -230,6 +256,8 @@ def entry_state(prices: pd.DataFrame) -> dict:
         state, mode = "Breaking out", "market"
     elif touched and bounced and e20 > e20_prev and last > sma50 and above20 <= 4:
         state, mode = "Buy zone: bounce off 20 EMA", "market"
+    elif last > sma50 and above20 <= 6 and rsi_reset(prices):
+        state, mode = "RSI reset: daily back above 50", "market"
     elif 0 <= above20 <= 3:
         state, mode = "Near 20 EMA: wait for bounce", "limit_20ema"
     elif above20 > 8:

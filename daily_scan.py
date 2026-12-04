@@ -22,6 +22,7 @@ Outputs:
 from __future__ import annotations
 
 import json
+import random
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -316,7 +317,7 @@ MIN_STOP_ATR      = 1.0     # stop at least 1 x ATR(14) below entry (tighter sto
 MAX_RISK_PCT      = 10.0    # swing sections: skip a signal whose stop is > 10% below entry
 MAX_RISK_PCT_POS  = 12.0    # positional-type sections (weeks-months holds)
 POSITIONAL_TYPES  = {"positional", "golden_cross", "golden_cross_50", "fair_value"}
-SUPPORT_CONFIRM_EXPIRY = 3  # Near-support buy-stop (confirmation) stays valid 3 sessions
+SUPPORT_CONFIRM_EXPIRY = 5  # confirmation buy-stops stay valid a full week (you review weekly)
 # Partial-bar guard: a bar dated today (New York) is only used once the session is over.
 US_CLOSE_SETTLE = (16, 20)  # 16:20 New York
 
@@ -354,6 +355,28 @@ VCP_MIN_SHOW_SCORE     = 55
 MAX_VCP_SHOWN          = 8
 VCP_ORDER_EXPIRY       = 10     # pivot buy-stop valid 10 sessions
 
+# ----------------------------------------------------------------------------
+# Swing tool structure and weekly execution (Dec 2026 review)
+# ----------------------------------------------------------------------------
+# Sections switched off (no plans, no trade log, no Action Plan, not shown). Their
+# detection code is kept, so any of them can be re-enabled by removing it here.
+SWING_DISABLED   = {"ema2050", "supertrend", "recovery", "support", "reversal", "mtf_rsi"}
+# Positional trading: shown in a separate area at the end, with their own scoreboards,
+# but they never feed the swing Action Plan.
+POSITIONAL_AREA  = {"positional", "golden_cross", "fair_value", "golden_cross_50"}
+COUNTER_TREND    = {"early_reversal"}
+MAX_COUNTER_TREND = 1            # at most one counter-trend idea among the TAKE picks
+WEEKLY_ORDER_SESSIONS = 5        # every order is valid at least a full week
+MIN_RISK_PCT     = 4.0           # stop >= 4% below entry -> TP1 (2R) >= 8%: moves worth the costs
+STOP_LIMIT_PCT   = 1.5           # breakout buy-stops become stop-limits 1.5% above the trigger
+STOP_LIMIT_STRATEGIES = {"watchlist", "resistance", "vcp"}
+TIME_STOP_SESSIONS = 15          # close a trade that has not reached TP1 within 15 sessions
+TRACK_MIN_CLOSED = 30            # a section's record counts in the Action Plan only after 30 closed trades
+BASELINE_PER_DAY = 5             # random liquid stocks "bought" daily with the same rules, as a yardstick
+TRADE_LOG_VERSION = 2            # v2 = log restarted on the audited logic; v1 kept in trade_log_pre_audit.json
+RESISTANCE_MAX_RANGE_10D = 8.0   # near-resistance needs tightness: 10-day range <= 8% ...
+RESISTANCE_ATR_CONTRACTION = 0.85  # ... or ATR(14) <= 85% of its value 20 sessions ago
+
 # Trade log with outcome tracking for every section
 CROSSOVER_LOG_RETENTION_DAYS = 45   # retention (by signal date) for the whole trade log
 PENDING_EXPIRY_SESSIONS      = 10   # unfilled buy-stop / buy-limit orders expire after this
@@ -371,7 +394,7 @@ ACTION_PLAN_CANDIDATES   = 10     # ranked list shown (picks + bench); your brow
 MAX_PER_SECTOR           = 2      # diversification (ignored for unknown sectors)
 MARKET_ENTRY_VALID_SESSIONS = 2   # "enter at market" ideas go stale after 2 sessions
 MAX_CHASE_PCT            = 3.0    # skip if price already > 3% beyond the planned entry
-EARNINGS_LOOKAHEAD_DAYS  = 14     # flag picks reporting earnings within ~2 weeks
+EARNINGS_LOOKAHEAD_DAYS  = 21     # no new swing entry with earnings inside ~3 weeks (a full holding period)
 EARNINGS_MAX_LOOKUPS     = 20     # Yahoo calendar calls per run (top candidates only)
 EARNINGS_CACHE_DAYS      = 3
 
@@ -396,12 +419,13 @@ STRATEGY_PRIOR = {
 
 # Which strategies feed each dashboard block's scoreboard and signal log
 CATEGORY_STRATEGIES = {
-    "breakout": ["breakout"], "watch": ["watchlist", "resistance", "vcp"], "retest": ["retest", "holding"],
+    "breakout": ["breakout"], "watch": ["breakout", "watchlist", "resistance", "vcp"],   # breakouts shown inside "watch" "retest": ["retest", "holding"],
     "trend": ["supertrend"], "pullback": ["support", "reversal", "mtf_rsi"], "recovery": ["recovery"],
     "positional": ["positional", "golden_cross"], "ema2050": ["ema2050"], "earlyrev": ["early_reversal"],
     "value": ["fair_value", "golden_cross_50"],
     "leaders": ["leader"],
     "bases": ["base_support"],
+    "baseline": ["baseline"],
 }
 
 # ----------------------------------------------------------------------------
@@ -428,7 +452,7 @@ BEHAVIORAL_MAX_GAP_DOWN_PCT = -10.0            # exclude if any -10% gap in last
 # is unreliable and adds ~1 extra network call per ticker (doubles scan time).
 # Enable if you want the extra check; add your own delay if you hit rate limits.
 ENABLE_EARNINGS_CHECK = False
-EARNINGS_LOOKAHEAD_DAYS = 10
+LAYER5_EARNINGS_DAYS = 10        # (was a second EARNINGS_LOOKAHEAD_DAYS that silently overrode the one above)
 
 # Setup scoring
 SCORING = {
@@ -729,7 +753,7 @@ def _has_earnings_soon(ticker: str) -> bool:
         if edates is None or edates.empty:
             return False
         now = pd.Timestamp.now(tz=edates.index.tz) if edates.index.tz else pd.Timestamp.now()
-        horizon = now + pd.Timedelta(days=EARNINGS_LOOKAHEAD_DAYS)
+        horizon = now + pd.Timedelta(days=LAYER5_EARNINGS_DAYS)
         upcoming = edates[(edates.index >= now) & (edates.index <= horizon)]
         return not upcoming.empty
     except Exception:
@@ -1993,6 +2017,24 @@ def evaluate_positional(f: dict, tech: dict | None) -> dict | None:
 # ---------------- Trade plans + trade log with outcome tracking (all sections) ----------------
 
 def plan_trade(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
+    """Section rule (_plan_trade_raw) turned into an order you can leave with a broker
+    for a week: "buy at the close" becomes a buy-limit at that close (fills only if price
+    comes back to it, never chased), every order is valid >= WEEKLY_ORDER_SESSIONS, and
+    breakout buy-stops become stop-limits so a gap far above the trigger does not fill."""
+    plan = _plan_trade_raw(strategy, r, prices)
+    if not plan:
+        return None
+    if plan["entry_type"] == "market":
+        plan["entry_type"] = "buy_limit"
+        plan["expiry_sessions"] = WEEKLY_ORDER_SESSIONS
+    else:
+        plan["expiry_sessions"] = max(plan.get("expiry_sessions") or PENDING_EXPIRY_SESSIONS, WEEKLY_ORDER_SESSIONS)
+    if plan["entry_type"] == "buy_stop" and strategy in STOP_LIMIT_STRATEGIES:
+        plan["limit"] = round(plan["entry"] * (1 + STOP_LIMIT_PCT / 100), 2)
+    return plan
+
+
+def _plan_trade_raw(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
     """Entry / stop / TP1 / TP2 and order type for one recommendation.
     Uses a section's own levels where it has them; otherwise the rules below.
     Returns None if the plan is invalid (stop not below entry)."""
@@ -2002,11 +2044,13 @@ def plan_trade(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
     def mk(entry, stop, tp2=None, etype="market", tp1=None):
         if entry is None or stop is None or not (0 < stop < entry):
             return None
-        # A stop inside one day's normal range gets hit by noise: keep >= MIN_STOP_ATR x ATR.
+        # A stop inside one day's normal range gets hit by noise: keep >= MIN_STOP_ATR x ATR,
+        # and >= MIN_RISK_PCT so that TP1 (2R) is a move worth trading (>= 8%).
         if a == a and a > 0 and entry - stop < MIN_STOP_ATR * a:
             stop = entry - MIN_STOP_ATR * a
-            if stop <= 0:
-                return None
+        stop = min(stop, entry * (1 - MIN_RISK_PCT / 100))
+        if stop <= 0:
+            return None
         risk = entry - stop
         # targets never below 2R / 3R of the (possibly widened) risk
         t1 = max(tp1, entry + 2 * risk) if (tp1 and tp1 > entry) else entry + 2 * risk
@@ -2049,6 +2093,8 @@ def plan_trade(strategy: str, r: dict, prices: pd.DataFrame) -> dict | None:
         return mk(close, stop)
     if strategy == "positional":
         return mk(r.get("close"), r.get("stop"), tp2=r.get("target"))
+    if strategy == "baseline":            # random entry, plain 2-ATR stop: the yardstick
+        return mk(close, close - 2 * a)
     if strategy == "base_support":
         stage, tgt = r["stage"], r.get("target")
         if stage == "Confirmed":                         # double bottom: closed above the neckline
@@ -2115,22 +2161,30 @@ ACTIVE_STATUSES = ("Pending", "Open", "TP1 hit")
 
 
 def load_trade_log() -> list[dict]:
-    """Trade log; on first run, migrates the older crossover-only log."""
-    for path, key in ((TRADE_LOG_PATH, "trades"), (CROSSOVER_LOG_PATH, "signals")):
-        if path.exists():
-            try:
-                rows = json.loads(path.read_text()).get(key, [])
-                for r in rows:
-                    r.setdefault("entry_type", "market")
-                return rows
-            except Exception:
-                return []
-    return []
+    """Trade log. A log from before TRADE_LOG_VERSION (written by the pre-audit logic:
+    whipsaw crosses, midday bars, wide stops) is moved to trade_log_pre_audit.json once,
+    and scoring restarts from zero, so every scoreboard measures the current rules."""
+    if not TRADE_LOG_PATH.exists():
+        return []
+    try:
+        data = json.loads(TRADE_LOG_PATH.read_text())
+    except Exception:
+        return []
+    if data.get("version") != TRADE_LOG_VERSION:
+        old = TRADE_LOG_PATH.parent / "trade_log_pre_audit.json"
+        if not old.exists():
+            old.write_text(json.dumps(data, indent=1))
+        log(f"Trade log restarted (v{TRADE_LOG_VERSION}); the previous log was kept in {old}.")
+        return []
+    rows = data.get("trades", [])
+    for r in rows:
+        r.setdefault("entry_type", "market")
+    return rows
 
 
 def save_trade_log(rows: list[dict]) -> None:
     TRADE_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    TRADE_LOG_PATH.write_text(json.dumps({"trades": rows}, indent=1))
+    TRADE_LOG_PATH.write_text(json.dumps({"version": TRADE_LOG_VERSION, "trades": rows}, indent=1))
 
 
 def update_trade_log(log_rows: list[dict], new_signals: list[tuple], price_cache: dict,
@@ -2151,7 +2205,8 @@ def update_trade_log(log_rows: list[dict], new_signals: list[tuple], price_cache
             return  # keep last known outcome
         r.update(patterns.evaluate_trade_outcome(
             prices, r["signal_date"], r["entry"], r["stop"], r["tp1"], r["tp2"],
-            r.get("entry_type", "market"), r.get("expiry_sessions", PENDING_EXPIRY_SESSIONS)))
+            r.get("entry_type", "market"), r.get("expiry_sessions", PENDING_EXPIRY_SESSIONS),
+            limit=r.get("limit"), time_stop=TIME_STOP_SESSIONS))
 
     cutoff = (datetime.utcnow() - timedelta(days=CROSSOVER_LOG_RETENTION_DAYS)).strftime("%Y-%m-%d")
     log_rows = [r for r in log_rows if r.get("signal_date", "") >= cutoff]
@@ -2163,7 +2218,7 @@ def update_trade_log(log_rows: list[dict], new_signals: list[tuple], price_cache
         if (strategy, t, sig_date) in keys:
             continue
         active = [r for r in log_rows if r["strategy"] == strategy and r["ticker"] == t
-                  and r.get("status", "Open") in ACTIVE_STATUSES]
+                  and r.get("status", "Open") in ACTIVE_STATUSES and not r.get("closed")]
         if any(r.get("status") != "Pending" for r in active):
             continue                                  # already in this trade
         same = lambda r: (r.get("entry_type") == plan["entry_type"] and abs(r["entry"] - plan["entry"]) < 1e-6
@@ -2180,15 +2235,21 @@ def update_trade_log(log_rows: list[dict], new_signals: list[tuple], price_cache
 
 
 def trade_scoreboard(log_rows: list[dict], strategies: list[str]) -> dict:
+    """Counts by status, hit rate, average % result, and the measure that matters:
+    average R (result ÷ initial risk) over CLOSED trades, i.e. what one unit of risk
+    earned. A section needs a positive closed avg R, ideally above the random baseline."""
     rows = [r for r in log_rows if r["strategy"] in strategies and "status" in r]
     count = {k: sum(1 for r in rows if r["status"] == k)
-             for k in ("Pending", "Expired", "Open", "TP1 hit", "TP2 hit", "Stopped")}
+             for k in ("Pending", "Expired", "Open", "TP1 hit", "TP2 hit", "Stopped", "Time exit")}
     winners = count["TP1 hit"] + count["TP2 hit"]
     resolved = winners + count["Stopped"]
     results = [r["result_pct"] for r in rows if r.get("result_pct") is not None]
+    closed = [r for r in rows if r.get("closed") and r.get("result_pct") is not None and r.get("risk_pct")]
+    rs = [r["result_pct"] / r["risk_pct"] for r in closed]
     return {"signals": len(rows), **{k.lower().replace(" ", "_"): v for k, v in count.items()},
             "hit_rate": round(winners / resolved * 100) if resolved else None,
             "avg_result": round(sum(results) / len(results), 2) if results else None,
+            "closed": len(closed), "avg_r": round(sum(rs) / len(rs), 2) if rs else None,
             "days": CROSSOVER_LOG_RETENTION_DAYS}
 
 
@@ -2278,8 +2339,9 @@ def finalize_quality_list(rows: list[dict], entries: list[dict], strategy_of, pr
             out.append(r)
             continue
         o = patterns.evaluate_trade_outcome(prices, r["best_score_date"], plan["entry"], plan["stop"], plan["tp1"],
-                                            plan["tp2"], plan.get("entry_type", "market"), plan.get("expiry_sessions", PENDING_EXPIRY_SESSIONS))
-        if o["status"] in ("Stopped", "Expired"):
+                                            plan["tp2"], plan.get("entry_type", "market"), plan.get("expiry_sessions", PENDING_EXPIRY_SESSIONS),
+                                            limit=plan.get("limit"), time_stop=TIME_STOP_SESSIONS)
+        if o["status"] in ("Stopped", "Expired", "Time exit") or o.get("closed"):
             dropped += 1
             continue
         close = float(prices["Close"].iloc[-1])
@@ -2476,15 +2538,19 @@ def build_action_plan(today_lists: dict, price_cache: dict, liquidity_info: dict
 
     sections_by_ticker: dict[str, set] = {}
     for strategy, rows in today_lists.items():
+        if strategy == "baseline" or strategy in SWING_DISABLED:
+            continue                      # the random baseline is a yardstick, not a signal
         for r in rows:
             sections_by_ticker.setdefault(r["ticker"], set()).add(strategy)
 
     def track_bonus(strategy: str) -> float:
+        """± up to 10 from the section's closed-trade avg R, relative to the random
+        baseline, once it has TRACK_MIN_CLOSED closed trades (fewer is noise)."""
         sb = strategy_scoreboards.get(strategy) or {}
-        resolved = sb.get("tp1_hit", 0) + sb.get("tp2_hit", 0) + sb.get("stopped", 0)
-        if resolved < 15 or sb.get("hit_rate") is None:
-            return 0.0                       # not enough evidence yet
-        return max(-10.0, min(10.0, (sb["hit_rate"] - 40) / 4))
+        if sb.get("closed", 0) < TRACK_MIN_CLOSED or sb.get("avg_r") is None:
+            return 0.0
+        base = (strategy_scoreboards.get("baseline") or {}).get("avg_r") or 0.0
+        return max(-10.0, min(10.0, (sb["avg_r"] - base) * 20))
 
     best: dict[str, dict] = {}
 
@@ -2529,19 +2595,22 @@ def build_action_plan(today_lists: dict, price_cache: dict, liquidity_info: dict
         if t not in best or cand["conviction"] > best[t]["conviction"]:
             best[t] = cand
 
+    not_swing = POSITIONAL_AREA | SWING_DISABLED | {"baseline"}
     for strategy, rows in today_lists.items():
+        if strategy in not_swing:
+            continue
         for r in rows:
             consider(strategy, r, _row_score(r), None)
     # Names from this week's quality lists that are still validly tradeable today
     for rows in history_lists or []:
         for r in rows:
-            if (r.get("live") or {}).get("actionable"):
+            if (r.get("live") or {}).get("actionable") and r.get("strategy") not in not_swing:
                 consider(r["strategy"], r, float(r["best_score"]), r.get("best_score_date"))
 
     ranked = sorted(best.values(), key=lambda c: c["conviction"], reverse=True)
     earnings_cache, budget = load_earnings_cache(), [EARNINGS_MAX_LOOKUPS]
     today = datetime.strptime(today_str, "%Y-%m-%d").date()
-    out, per_sector = [], {}
+    out, per_sector, counter = [], {}, 0
     for c in ranked:
         if len(out) >= ACTION_PLAN_CANDIDATES:
             break
@@ -2556,6 +2625,11 @@ def build_action_plan(today_lists: dict, price_cache: dict, liquidity_info: dict
             notes.append(f"Earnings {nxt}: gap risk inside the holding period")
         if c["shares"] <= 0:
             notes.append(f"Price ${c['plan']['entry']:.0f} > ${TRADE_SIZE_USD} per trade (fractional shares off)")
+        if c["strategy"] in COUNTER_TREND:
+            if counter >= MAX_COUNTER_TREND and not notes:
+                notes.append(f"Counter-trend: max {MAX_COUNTER_TREND} at a time")
+            elif not notes:
+                counter += 1
         c["notes"] = notes
         c["eligible"] = not notes
         if sector_etf_for(sec):
@@ -3767,6 +3841,7 @@ def main() -> None:
 
     support_list: list[dict] = []
     resistance_list: list[dict] = []
+    resistance_not_tight = 0
     for c in raw_sr:
         rs_pct = rs_percentiles.get(c["ticker"])
         rank = _rank_for(c["entry"])
@@ -3785,7 +3860,15 @@ def main() -> None:
                 "target": res["level"] if res else None,
                 "sma50_confluence": abs(sup["level"] - c["sma50"]) / c["sma50"] * 100 <= 2.0,
             })
-        if res and res["distance_pct"] <= SR_NEAR_PCT and rs_pct >= SR_RESISTANCE_RS_MIN:
+        px_r = price_cache.get(c["ticker"])
+        tight = False
+        if px_r is not None and len(px_r) > 40:
+            rng10 = (float(px_r["High"].iloc[-10:].max()) / float(px_r["Low"].iloc[-10:].min()) - 1) * 100
+            atr_r = patterns.atr(px_r, 14)
+            tight = rng10 <= RESISTANCE_MAX_RANGE_10D or float(atr_r.iloc[-1]) <= RESISTANCE_ATR_CONTRACTION * float(atr_r.iloc[-21])
+        if res and res["distance_pct"] <= SR_NEAR_PCT and rs_pct >= SR_RESISTANCE_RS_MIN and not tight:
+            resistance_not_tight += 1
+        if res and res["distance_pct"] <= SR_NEAR_PCT and rs_pct >= SR_RESISTANCE_RS_MIN and tight:
             resistance_list.append({
                 **_common(c, rs_pct, rank),
                 "score": compute_resistance_score(sr=sr, rs_percentile=rs_pct, sector_rank=rank,
@@ -4255,6 +4338,17 @@ def main() -> None:
         "golden_cross_50": [r for r in value_shown if r["strategy"] == "golden_cross_50"],
         "leader": leader_today, "base_support": bases_shown, "vcp": vcp_shown,
     }
+    # Random-entry baseline: BASELINE_PER_DAY liquid stocks picked at random (seeded by the
+    # date, so a rerun picks the same ones), "bought" with a plain 2-ATR stop and the same
+    # order and exit rules. Any section worth trading must beat it over time.
+    rnd = random.Random(today_str)
+    pool = sorted(t for t in price_cache if t not in illiquid)
+    today_lists["baseline"] = [{"ticker": t, "sector": (eligible_lookup.get(t) or {}).get("sector", "Unknown"),
+                                "close": round(float(price_cache[t]["Close"].iloc[-1]), 2), "score": 0}
+                               for t in rnd.sample(pool, min(BASELINE_PER_DAY, len(pool)))]
+    for k in SWING_DISABLED:
+        today_lists.pop(k, None)
+
     # Plan every gated signal (not only displayed ones) so the weekly quality lists
     # carry real entry / SL / TP levels and can be checked for validity later.
     all_lists = {
@@ -4266,6 +4360,9 @@ def main() -> None:
         "fair_value": fair_value_list, "golden_cross_50": gc50_list, "leader": leader_rows,
         "base_support": bases_list, "vcp": vcp_list,
     }
+    for k in SWING_DISABLED:
+        all_lists.pop(k, None)
+    all_lists["baseline"] = today_lists.get("baseline", [])
     for strategy, rows in all_lists.items():
         for r in rows:
             prices = price_cache.get(r["ticker"])
@@ -4332,7 +4429,7 @@ def main() -> None:
     ema2050_shown = [r for r in ema2050_shown if ("ema2050", r["ticker"], r["cross_date"]) not in stopped]
     value_shown = [r for r in value_shown
                    if r["strategy"] != "golden_cross_50" or ("golden_cross_50", r["ticker"], r["cross_date"]) not in stopped]
-    today_lists["golden_cross"], today_lists["ema2050"] = golden_shown, ema2050_shown
+    today_lists["golden_cross"] = golden_shown
     today_lists["golden_cross_50"] = [r for r in value_shown if r["strategy"] == "golden_cross_50"]
 
     # Latest trade per (strategy, ticker): active one if any, else most recent
@@ -4422,6 +4519,7 @@ def main() -> None:
         "value_not_strong": val_stats["not_strong"], "value_not_fair": val_stats["not_fair"],
         "value_signals": len(value_list), "value_qualified": value_qualified, "value_shown": len(value_shown),
         "max_value_cap": MAX_VALUE_SHOWN, "val_gc_max_age": VAL_GC_MAX_AGE,
+        "resistance_not_tight": resistance_not_tight,
         "bases_raw": base_stats["raw"], "bases_db": base_stats["db"], "bases_gated": base_stats["gated"],
         "bases_signals": len(bases_list), "bases_shown": len(bases_shown), "max_bases_cap": MAX_BASES_SHOWN,
         "vcp_raw": len(raw_vcp), "vcp_gated": vcp_gated, "vcp_signals": len(vcp_list), "vcp_shown": len(vcp_shown),
@@ -4511,9 +4609,9 @@ def main() -> None:
     quality_meta = {"breakout": _qsum(qm_bo), "watch": _qsum(qm_wl, qm_res, qm_vcp), "bases": _qsum(qm_bases), "retest": _qsum(qm_ret), "trend": _qsum(qm_st),
                     "pullback": _qsum(qm_pb), "recovery": _qsum(qm_rec), "positional": _qsum(qm_pos),
                     "earlyrev": _qsum(qm_rev), "value": _qsum(qm_val)}
-    history_lists = [recent_quality, recent_quality_watchlist, recent_quality_supertrend, recent_quality_recovery,
-                     recent_resistance, recent_retest, recent_pullback, recent_positional, recent_earlyrev, recent_value,
-                     recent_bases, recent_vcp]
+    # Swing weekly lists only: disabled sections and the positional area never feed the Action Plan
+    history_lists = [recent_quality, recent_quality_watchlist, recent_resistance, recent_retest,
+                     recent_earlyrev, recent_bases, recent_vcp]
     qtot = _qsum(*quality_meta.values())
     log(f"Quality lists: {qtot['listed']} names listed, {qtot['actionable']} actionable now, "
         f"{qtot['dropped']} removed (stopped/expired), {qtot['no_plan']} without a plan (older entries).")
@@ -4545,24 +4643,24 @@ def main() -> None:
         breadth=breadth,
         candidates=shown,
         watchlist=watchlist_shown,
-        supertrend=supertrend_shown,
-        recovery=recovery_shown,
-        support=support_shown,
+        supertrend=[] if "supertrend" in SWING_DISABLED else supertrend_shown,
+        recovery=[] if "recovery" in SWING_DISABLED else recovery_shown,
+        support=[] if "support" in SWING_DISABLED else support_shown,
         resistance=resistance_shown,
         retest=retest_shown,
         holding=holding_shown,
-        reversal=reversal_shown,
+        reversal=[] if "reversal" in SWING_DISABLED else reversal_shown,
         fake=fake_shown,
         high_prob=high_prob_shown,
-        mtf_rsi=mtf_rsi_shown,
+        mtf_rsi=[] if "mtf_rsi" in SWING_DISABLED else mtf_rsi_shown,
         positional=positional_shown,
         recent_resistance=recent_resistance,
         recent_retest=recent_retest,
-        recent_pullback=recent_pullback,
+        recent_pullback=[] if {"support", "reversal", "mtf_rsi"} <= SWING_DISABLED else recent_pullback,
         recent_positional=recent_positional,
         data_health=health,
         golden_cross=golden_shown,
-        ema2050=ema2050_shown,
+        ema2050=[] if "ema2050" in SWING_DISABLED else ema2050_shown,
         early_reversal=earlyrev_shown,
         recent_earlyrev=recent_earlyrev,
         self_check=self_check,
@@ -4581,8 +4679,13 @@ def main() -> None:
         strategy_scoreboards=strategy_scoreboards,
         recent_quality=recent_quality,
         recent_quality_watchlist=recent_quality_watchlist,
-        recent_quality_supertrend=recent_quality_supertrend,
-        recent_quality_recovery=recent_quality_recovery,
+        recent_quality_supertrend=[] if "supertrend" in SWING_DISABLED else recent_quality_supertrend,
+        recent_quality_recovery=[] if "recovery" in SWING_DISABLED else recent_quality_recovery,
+        hidden_blocks=[cid for cid, sts in CATEGORY_STRATEGIES.items() if sts and set(sts) <= SWING_DISABLED],
+        positional_blocks=["positional", "value"],
+        trade_rules={"weekly_sessions": WEEKLY_ORDER_SESSIONS, "min_risk": MIN_RISK_PCT, "stop_limit": STOP_LIMIT_PCT,
+                     "time_stop": TIME_STOP_SESSIONS, "earnings_days": EARNINGS_LOOKAHEAD_DAYS,
+                     "max_counter": MAX_COUNTER_TREND, "track_min": TRACK_MIN_CLOSED},
         sector_counts=sector_counts,
         funnel=funnel,
         eligible_refreshed_at=universe["refreshed_at"][:10],

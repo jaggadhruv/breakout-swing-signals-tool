@@ -44,8 +44,11 @@ locked design decisions in the tool.
 | 9 | Debt / Equity              | Under 1                       | Not over-levered                                               |
 | 10| Return on Equity           | Positive                      | Actually generating returns on capital                         |
 
-Expected result: **300–600 stocks.** If you get far outside that range,
-tighten (>600) or loosen (<300) filter #3 (market cap) or #9 (D/E).
+Expected result: **400–600 stocks** (aim for the upper half: the pattern sections,
+Bases at support and VCP, need a wide universe to find enough clean setups; ~250 is too
+few). If you get far outside that range, tighten (>600) or loosen (<400) filter #3
+(market cap) or #9 (D/E). Scan time grows roughly in proportion and stays well inside the
+30-minute workflow limit at 600.
 
 ---
 

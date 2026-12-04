@@ -1998,6 +1998,23 @@ def _render_methodology() -> str:
   </details>
 
   <details class="method-block" open>
+    <summary>Swing tool structure and weekly execution (Dec 2026 review)</summary>
+    <div class="method-body">
+      <table class="method-table">
+        <thead><tr><th>Decision</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Swing sections kept</td><td>Monthly leaders (backbone: relative strength and trend), Breakout setups (breakouts, pre-breakout watch and VCP merged), Break &amp; retest, Bases at support and Early reversals (both on probation).</td></tr>
+          <tr><td>Removed</td><td>EMA 20/50 (0 of 18 closed trades reached TP1, the only section the data clearly rejected), Supertrend flips (your dedicated Supertrend scanners cover them), Recovery (same 20/200 cross as the positional golden cross, on weaker stocks), Pullback &amp; reversal (near support replaced by Bases at support, single reversal candles too weak; the RSI-reset idea now triggers Monthly leaders entries). The detection code is kept and can be re-enabled in SWING_DISABLED.</td></tr>
+          <tr><td>Positional area</td><td>Positional and Fair value &amp; golden cross 50/200 play out over quarters, so they are shown at the end with their own scoreboards and never feed the swing Action Plan.</td></tr>
+          <tr><td>Weekly orders</td><td>"Buy at the close" became a buy-limit at that close, valid 5 sessions (filled only on a return to it, never chased). Breakout buy-stops are stop-limits 1.5% above the trigger. Confirmation buy-stops last 5 sessions.</td></tr>
+          <tr><td>Trade rules</td><td>Stops ≥ 4% (TP1 2R ≥ 8%, worth the costs of a $500 trade) and ≤ 10%. After TP1, the stop on the rest moves to entry. A trade that has not reached TP1 after 15 sessions is closed. No entry with earnings inside ~3 weeks. At most one counter-trend idea.</td></tr>
+          <tr><td>Measurement</td><td>The trade log restarted on the audited logic (the old one is kept in data/trade_log_pre_audit.json). Scoreboards show average R over closed trades, compared with a random-entry baseline in Diagnostics. A section's record only moves the Action Plan after 30 closed trades.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="method-block">
     <summary>Signal quality rules applied to every section (Dec 2026 audit)</summary>
     <div class="method-body">
       <table class="method-table">
@@ -2192,7 +2209,7 @@ CATEGORY_GUIDE = {
         "years. Forward P/E carries 55 of the 100 valuation points. Each row is typed: Fair value (forward P/E at or below its "
         "history, price near or above the 200 SMA), Golden cross 50/200 (50 EMA crossed above the 200 EMA in the last 10 "
         "sessions, price above both) or Both.",
-        "Weeks-to-months holds. Fair value: enter at the close, SL under the 20-day low (1.5–3 ATR, max 15%), TP1 2R, TP2 = "
+        "POSITIONAL, not part of the swing Action Plan. Weeks-to-months holds. Fair value: enter at the close, SL under the 20-day low (1.5–3 ATR, max 15%), TP1 2R, TP2 = "
         "fair price (forward EPS × its historical P/E). Golden cross: enter at the cross-day close (skip if > 3% above it), "
         "SL = higher of 200 EMA − 3% and 20-day low − 1%, exit on a weekly close below the 200 EMA. 'Both' rows are the "
         "strongest. Check the latest filings and the earnings date before buying."),
@@ -2201,9 +2218,9 @@ CATEGORY_GUIDE = {
         "⚠ Warning = a new 10-day low that pierces the lower band (20 EMA − 2 ATR) with ≥ 3 of 5 clues: RSI ≤ 30, rejection "
         "wick, close back inside the band, bullish RSI divergence, volume spike. BUY = a close above the warning candle's "
         "high within 5 bars. Weekly or monthly trend must still point up (a dip inside a bigger uptrend, not a falling knife).",
-        "BUY rows: enter at the close shown (valid 2 sessions). ⚠ rows: a buy-stop (↑) at the warning high that expires when "
-        "its 5-bar window closes; stricter traders wait for a daily close above it. SL sits just under the lowest low since "
-        "the warning; TP1 2R / TP2 3R. A close below the warning low cancels the setup. Counter-trend: size smaller."),
+        "BUY rows: a buy-limit (↓) at the BUY close, valid all week. ⚠ rows: a buy-stop (↑) at the warning high. SL just "
+        "under the lowest low since the warning (≥ 4%); TP1 2R / TP2 3R. A close below the warning low cancels the setup. "
+        "Counter-trend and still on probation: the Action Plan takes at most ONE of these at a time."),
     "ema2050": (
         "Liquid stocks in an uptrend whose 20 EMA made a genuine cross above its 50 EMA in the last 5 sessions (it "
         "had been under the 50 EMA for ≥ 5 sessions and ≥ 0.5% below it; 1–3 day dips are whipsaws and ignored). "
@@ -2219,26 +2236,28 @@ CATEGORY_GUIDE = {
         "Enter near the close or next session if price holds above the breakout level. Skip High fakeout risk rows or "
         "anything > 5% above the level. Use the shown stop; take partial profits at TP1 (2R)."),
     "watch": (
-        "Quality names coiling just under a trigger (20/55-day high), under a horizontal resistance tested ≥ 2 times, or "
-        "forming a VCP: 2–4 pullbacks that each get shallower (e.g. 20% → 11% → 5%) on drying-up volume, with price within "
-        "6% of the pivot. Not actionable until price breaks out.",
-        "Each row has a pending buy-stop (↑): at the trigger for watchlist names, 0.5% above the level for near-resistance "
-        "names, 0.2% above the pivot for VCPs (SL just under the last contraction low). Enter only if price reaches it, "
-        "ideally on ≥ 1.5× volume; unfilled orders expire after 10 sessions. TP1/TP2 (2R/3R) apply from the fill."),
+        "Everything breakout-related in one list. Coiling: quality names just under a trigger (20/55-day high), under a "
+        "horizontal resistance tested ≥ 2 times AND tight (10-day range ≤ 8% or volatility contracting), or forming a VCP "
+        "(2–4 pullbacks that each get shallower, e.g. 20% → 11% → 5%, on drying-up volume). Triggered: names that broke out "
+        "today on ≥ 1.5× volume with top-15% relative strength.",
+        "Coiling rows: place the buy-stop-LIMIT (↑) at the weekend; it fills only if price trades through the trigger without "
+        "gapping more than 1.5% above it, so you never chase. Triggered rows: a buy-limit at the breakout close (↓), filled "
+        "only on a pullback to it. Valid ≥ 5 sessions, stops ≥ 4% (TP1 ≥ 8%), TP1 2R / TP2 3R from the fill."),
     "bases": (
         "Stocks in an uptrend (rising 200 SMA) sitting on a strong support and building a base: a tight consolidation "
         "(sideways ≤ 12% for 3–8 weeks, floor tested ≥ 2×, volume drying up, price back in the lower 40% of the range) or a "
         "double bottom (two lows within 3%, 3–10 weeks apart, ≥ 8% rally between them). Support is marked stronger when "
         "a 3+ touch level or the 50/200 SMA sits within 2%. Dates are shown so you can check each pattern on a chart.",
-        "At support / at 2nd low: buy only once the bounce confirms (buy-stop above today's high, valid 3 sessions, or the "
-        "close if it already closed above yesterday's high); SL 1.5% under the support. Double-bottom 'neckline ↑': "
-        "buy-stop 0.5% above the neckline (valid 10 sessions), SL under the 2nd low. Confirmed: entry at the close, SL 3% "
-        "under the neckline. TP1 2R; TP2 = the measured move (pattern height added to the top) or 3R."),
+        "At support / at 2nd low: buy only once the bounce confirms (buy-stop above today's high, valid 5 sessions, or a "
+        "buy-limit at the close if it already closed above yesterday's high); SL 1.5% under the support. Double-bottom "
+        "'neckline ↑': buy-stop 0.5% above the neckline (valid 10 sessions), SL under the 2nd low. Confirmed: buy-limit at the "
+        "close, SL 3% under the neckline. Stops ≥ 4%; TP1 2R; TP2 = the measured move or 3R. On probation (new section)."),
     "retest": (
         "Recent breakouts (last 20 sessions): pullbacks to the old breakout level (the lowest-risk entry), names still "
         "holding above, and failed breakouts. ★ = old resistance tested ≥ 2× now holding as support, bounced today.",
-        "Retests: enter now, SL just under the retest low, TP1 2R / TP2 3R; prefer ★ and 'Bounce today'. Holders: a pending "
-        "buy-limit (↓) 1% above the breakout level waits for the retest, SL 3% under the level. Never buy from the Avoid list."),
+        "Retests: a buy-limit (↓) at the retest close, valid all week, SL just under the retest low (≥ 4%), TP1 2R / TP2 3R; "
+        "prefer ★ and 'Bounce today'. Holders: a buy-limit 1% above the breakout level waits for the retest, SL 3% under "
+        "the level. Never buy from the Avoid list."),
     "trend": (
         "Daily Supertrend (ATR 10 × 2.5) long flips from the last 5 sessions, in liquid stocks above a rising 200 SMA. A flip "
         "only counts if the short phase before it lasted ≥ 3 bars (1–2 day dips are ignored as whipsaws). The flip date is "
@@ -2262,7 +2281,7 @@ CATEGORY_GUIDE = {
         "Profitable, cash-generative, moderately levered companies at PEG ≤ 2, in a long-term uptrend but not stretched "
         "(≤ 15% above the 200 SMA, RSI ≤ 65). Plus golden crosses: the 20 EMA crossed above the 200 EMA in the last "
         "10 sessions in a fundamentally sound, fairly valued company. Fundamentals from Yahoo, refreshed weekly.",
-        "Weeks-to-months holds. Build in tranches near the 50 SMA add zone; stop 3% under the 200 SMA. Golden cross: "
+        "POSITIONAL, not part of the swing Action Plan. Weeks-to-months holds. Build in tranches near the 50 SMA add zone; stop 3% under the 200 SMA. Golden cross: "
         "enter at the cross-day close or on a pullback to the 20 EMA; stop = higher of 200 EMA − 3% and 20-day low − 1%; "
         "TP1 2R, TP2 = 52-week high or 3R; exit on a weekly close below the 200 EMA. Verify filings first."),
 }
@@ -2277,7 +2296,7 @@ def _sc(r: dict) -> float:
 
 # (setup label, entry key, stop key, target key) per today-table kind
 _TODAY_FIELDS = {
-    "breakout":   ("Breakout",        "entry",   "stop",             "tp1"),
+    "breakout":   ("Triggered today", "entry",   "stop",             "tp1"),
     "watchlist":  ("Trigger",         "trigger", "stop_pending",     "tp1_pending"),
     "resistance": ("Resistance",      "level",   "support_below",    None),
     "high_prob":  ("★ Retest",        "close",   "stop",             "tp1"),
@@ -2307,8 +2326,9 @@ _WEEK_FIELDS = {
 
 
 _STATUS_CLS = {"Open": "st-open", "TP1 hit": "st-tp1", "TP2 hit": "st-tp2", "Stopped": "st-stop",
-               "Pending": "st-pend", "Expired": "st-exp"}
-_STATUS_SHORT = {"TP1 hit": "✓ TP1", "TP2 hit": "✓ TP2", "Stopped": "✗ SL", "Pending": "Pending", "Expired": "Expired"}
+               "Pending": "st-pend", "Expired": "st-exp", "Time exit": "st-exp"}
+_STATUS_SHORT = {"TP1 hit": "✓ TP1", "TP2 hit": "✓ TP2", "Stopped": "✗ SL", "Pending": "Pending", "Expired": "Expired",
+                 "Time exit": "⏱ Time"}
 
 
 def _trade_chip(c: dict) -> str:
@@ -2376,11 +2396,14 @@ def _scoreboard(sb: dict | None, label: str) -> str:
     return (f'<div class="scoreboard"><b>{label}</b> · last {sb["days"]} days: {sb["signals"]} trades · '
             f'{_status_chip("TP2 hit")} {sb["tp2_hit"]} {_status_chip("TP1 hit")} {sb["tp1_hit"]} '
             f'{_status_chip("Stopped")} {sb["stopped"]} {_status_chip("Open")} {sb["open"]} '
-            f'{_status_chip("Pending")} {sb["pending"]} {_status_chip("Expired")} {sb["expired"]} · '
-            f'hit rate (TP1+ of resolved) <b>{hr}</b> · avg result <b>{_ret(sb.get("avg_result"))}</b></div>')
+            f'{_status_chip("Pending")} {sb["pending"]} {_status_chip("Expired")} {sb["expired"]} '
+            f'{_status_chip("Time exit")} {sb.get("time_exit", 0)} · '
+            f'hit rate (TP1+ of resolved) <b>{hr}</b> · avg result <b>{_ret(sb.get("avg_result"))}</b> · '
+            f'avg R of {sb.get("closed", 0)} closed <b>{_fmt(sb.get("avg_r"), "+.2f")}</b>'
+            + (' <span class="dim">(judge after 30 closed)</span>' if sb.get("closed", 0) < 30 else "") + '</div>')
 
 
-_STRAT_LABELS = {"breakout": "Breakout", "watchlist": "Watchlist", "resistance": "Near resistance",
+_STRAT_LABELS = {"baseline": "Random baseline", "breakout": "Breakout", "watchlist": "Watchlist", "resistance": "Near resistance",
                  "retest": "Break & retest", "holding": "Holding above", "supertrend": "Supertrend",
                  "support": "Near support", "reversal": "Reversal", "mtf_rsi": "MTF RSI", "recovery": "Recovery",
                  "positional": "Positional", "golden_cross": "Golden cross", "ema2050": "20/50 cross", "leader": "Monthly leader",
@@ -2830,14 +2853,14 @@ def _render_health(h: dict | None) -> str:
 
 _ORDER_LABEL = {"market": "Market", "buy_stop": "Buy-stop ↑", "buy_limit": "Buy-limit ↓"}
 # Which strategy block each Action Plan idea comes from (for the deep-dive link)
-_STRATEGY_BLOCK = {"breakout": "breakout", "watchlist": "watch", "resistance": "watch", "retest": "retest",
+_STRATEGY_BLOCK = {"breakout": "watch", "watchlist": "watch", "resistance": "watch", "retest": "retest",
                    "holding": "retest", "supertrend": "trend", "support": "pullback", "reversal": "pullback",
                    "mtf_rsi": "pullback", "recovery": "recovery", "positional": "positional",
                    "golden_cross": "positional", "ema2050": "ema2050", "early_reversal": "earlyrev", "leader": "leaders", "base_support": "bases", "vcp": "watch",
                    "fair_value": "value", "golden_cross_50": "value"}
 
 
-_ML_CLS = {"Breaking out": "go", "Buy zone: bounce off 20 EMA": "go", "Near 20 EMA: wait for bounce": "wait",
+_ML_CLS = {"Breaking out": "go", "Buy zone: bounce off 20 EMA": "go", "RSI reset: daily back above 50": "go", "Near 20 EMA: wait for bounce": "wait",
            "Extended: wait for pullback": "wait",
            "Below 20 EMA: wait to reclaim": "wait", "Holding trend": "wait", "At 50 SMA: watch only": "watch"}
 
@@ -2861,7 +2884,7 @@ def _render_monthly_leaders(ml: dict | None, track_html: str = "") -> str:
             status = f'<span class="mls {_ML_CLS.get(st, "watch")}">{escape(st)}</span>'
             if pl:
                 mark = {"buy_stop": "Buy-stop ↑ ", "buy_limit": "Buy-limit ↓ "}.get(pl.get("entry_type"), "Entry ")
-                exp = f' · valid {pl["expiry_sessions"]} sessions' if pl.get("expiry_sessions") else " · at the close"
+                exp = " · valid {} sessions".format(pl["expiry_sessions"]) if pl.get("expiry_sessions") else ""
                 order = (f'{mark}<b>{pl["entry"]:.2f}</b> · SL {pl["stop"]:.2f} · TP1 {pl["tp1"]:.2f} · TP2 {pl["tp2"]:.2f}'
                          f'<br><span class="dim" style="font-size:10px">risk {pl["risk_pct"]:.1f}%{exp}</span>')
             elif r.get("no_plan_reason"):
@@ -2949,8 +2972,9 @@ def _render_monthly_leaders(ml: dict | None, track_html: str = "") -> str:
     place, so the list only turns over when leadership really changes. <b>Mid-month:</b> names are only removed, never
     added. Removal happens after two closes below the 50 SMA, a close more than 12% under the high since selection, or a
     gap down of 8% or more. If a selection day's scan fails, the next healthy run makes the selection.</p>
-    <p><b>Entries.</b> Green = a trigger today: a breakout above the 20-day high on ≥ 1.3× volume, or a pullback that
-    touched the rising 20 EMA in the last 3 sessions and closed up above it today. Green rows and the "below 20 EMA" buy-stop
+    <p><b>Entries.</b> Green = a trigger today: a breakout above the 20-day high on ≥ 1.3× volume, a pullback that
+    touched the rising 20 EMA in the last 3 sessions and closed up above it today, or an RSI reset (weekly and monthly
+    RSI above 60, daily RSI back above 50 within 3 sessions). Green orders are buy-limits at the trigger close, valid a week. Green rows and the "below 20 EMA" buy-stop
     go to the Action Plan and the trade log; amber "wait" orders stay in this panel. Green: market at the close; stop = higher of the 50 SMA − 1% and entry − 2.5 ATR (at least 1 ATR,
     at most 10%); TP1 2R, TP2 3R. Extended: buy-limit at the 20 EMA (valid 5 sessions). Below the 20 EMA: buy-stop above
     today's high (valid 3 sessions).</p>
@@ -3003,7 +3027,7 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
   <td class="tk"><b>{_tk(row, compact=True)}</b></td>
   <td><a class="setup ap-link" href="#p-{_STRATEGY_BLOCK.get(c['strategy'], 'breakout')}" title="Open this section's details">{strat} ↓</a></td>
   <td class="num mono"><b>{c['conviction']:.0f}</b></td>
-  <td>{_ORDER_LABEL[pl['entry_type']]}</td>
+  <td>{"Buy-stop-limit ↑" if pl.get("limit") else _ORDER_LABEL[pl['entry_type']]}{f'<br><span class="dim" style="font-size:10px">limit {pl["limit"]:.2f}</span>' if pl.get("limit") else ""}</td>
   <td class="num mono">{pl['entry']:.2f}</td><td class="num mono">{pl['stop']:.2f}</td>
   <td class="num mono">{pl['tp1']:.2f}</td><td class="num mono">{pl['tp2']:.2f}</td>
   <td class="num mono">{c['shares']:g}</td><td class="num mono">${c['position_usd']:.0f}</td>
@@ -3033,8 +3057,8 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
     ${sz['trade_size']} per trade, max ${sz['risk']} risk · {'fractional shares on' if sz['fractional'] else 'whole shares only'}</span></div>
   <div class="ap-body">
     <div class="ap-steps">
-      <div><b>1 · Manage open positions.</b> Do what the Action column says: exit, take TP1, or raise the stop (trailing starts only once a trade is 1R in profit or TP1 is taken). Positions live only in this browser.</div>
-      <div><b>2 · Place the TAKE orders exactly as shown.</b> Buy-stop ↑ / buy-limit ↓ orders can sit with your broker until "valid until"; market ideas expire after 2 sessions.</div>
+      <div><b>1 · Manage open positions.</b> Do what the Action column says: exit, take TP1 (then the stop moves to your entry), raise the stop, or close a trade that has not reached TP1 within 15 sessions. Positions live only in this browser.</div>
+      <div><b>2 · Weekend plan: place the TAKE orders exactly as shown.</b> Every order is built to sit with your broker until "valid until" (at least a week): buy-stop-limits ↑ for breakouts, buy-limits ↓ for pullbacks and retests. Nothing needs to be bought "now". If your broker supports bracket (OCO) orders, attach the SL and TP1 to the entry; if not, enter the stop as a good-till-cancelled order right after the fill.</div>
       <div><b>3 · Click "I took this"</b> after placing an order, and Close it here when you exit. Free slots and picks update automatically.</div>
     </div>
     <h3>My open positions</h3>
@@ -3059,13 +3083,13 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
     <h3>Today's ranked ideas</h3>
     {table}
     {sector_warn}
-    <div class="ap-notes" style="margin-top:6px;max-width:none;">Conviction ranks every section on one scale: the signal's strength within
-    its section × a quality weight for that section (1.0 for confirmed, gated setups such as breakouts and retests, down to 0.7 for the
-    simple 20/50 cross), + up to 20 for appearing in several sections, + 10 for ★ retests, + liquidity, + the section's tracked hit rate once it has
-    ≥ 15 resolved trades, and a bonus for a sensible stop distance (2–8%). Rules: one idea per ticker, max 2 per sector, skip anything
-    already &gt; 3% past its entry, demote earnings inside ~2 weeks and prices above ${sz['trade_size']} per share.
-    Shares = smaller of ${sz['trade_size']} ÷ entry and ${sz['risk']} ÷ (entry − SL). Click a setup name to jump to that section's full
-    details below; every section and signal from before is still there.</div>
+    <div class="ap-notes" style="margin-top:6px;max-width:none;">Swing sections only (Monthly leaders, Breakout setups, Break &amp; retest,
+    Bases at support, Early reversals); the positional area at the bottom never feeds this plan. Conviction = the signal's strength within
+    its section × a quality weight for that section, + up to 20 for appearing in several sections, + 8 for a monthly leader, + 10 for ★ retests,
+    + liquidity, + a stop-distance bonus, + the section's closed-trade average R versus the random baseline once it has ≥ 30 closed trades.
+    Rules: one idea per ticker, max 2 per sector, at most one counter-trend (early reversal) idea, no entry with earnings inside ~3 weeks,
+    stops ≥ 4% so TP1 (2R) is ≥ 8%, prices above ${sz['trade_size']} per share are benched. Shares = smaller of ${sz['trade_size']} ÷ entry
+    and ${sz['risk']} ÷ (entry − SL). Click a setup name to jump to its section.</div>
   </div>
   <script id="ap-data" type="application/json">{payload}</script>
 </section>"""
@@ -3082,11 +3106,19 @@ _AP_SCRIPT = r"""
   function f2(x) { return (x == null || isNaN(x)) ? "—" : Number(x).toFixed(2); }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
 
+  function bdays(a, b) {          // weekdays from date a (exclusive) to date b (inclusive)
+    if (!a || !b) return 0;
+    var d = new Date(a + "T12:00:00Z"), e = new Date(b + "T12:00:00Z"), n = 0;
+    while (d < e) { d.setUTCDate(d.getUTCDate() + 1); var w = d.getUTCDay(); if (w && w < 6) n++; }
+    return n;
+  }
   function action(p, m) {
     if (!m) return {cls: "nodata", text: "Not in today's scan data: check the chart yourself"};
     if (m.l <= p.stop) return {cls: "exit", text: "EXIT: stop touched (low " + f2(m.l) + " ≤ SL " + f2(p.stop) + "). If your stop order was live, you are already out."};
     if (m.h >= p.tp2) return {cls: "tp", text: "TP2 reached (high " + f2(m.h) + "): close the rest"};
     if (!p.tp1Taken && m.h >= p.tp1) return {cls: "tp", text: "TP1 reached: sell half, then tick 'TP1 taken' (stop moves to entry)"};
+    var held = bdays(p.opened, m.d);
+    if (!p.tp1Taken && held >= 15) return {cls: "exit", text: "Time exit: " + held + " sessions without reaching TP1. Close it to free the slot for a better idea"};
     var risk0 = p.entry - (p.initStop || p.stop), rNow = risk0 > 0 ? (m.c - p.entry) / risk0 : 0;
     if (!p.tp1Taken && rNow < 1) return {cls: "hold", text: "Hold: keep the planned stop until the trade is 1R in profit (now " + rNow.toFixed(1) + "R)"};
     var c = [p.stop];
@@ -3230,6 +3262,9 @@ def render(
     recent_bases: list[dict] | None = None,
     vcp: list[dict] | None = None,
     recent_vcp: list[dict] | None = None,
+    hidden_blocks: list[str] | None = None,
+    positional_blocks: list[str] | None = None,
+    trade_rules: dict | None = None,
     trade_logs: dict | None = None,
     trade_scoreboards: dict | None = None,
     strategy_scoreboards: dict | None = None,
@@ -3252,7 +3287,7 @@ def render(
     value, rq_val = L(value), L(recent_value)
     bases, rq_bases, vcp, rq_vcp = L(bases), L(recent_bases), L(vcp), L(recent_vcp)
     trade_logs, trade_scoreboards, strategy_scoreboards = trade_logs or {}, trade_scoreboards or {}, strategy_scoreboards or {}
-    CAT_STRATS = {"breakout": ["breakout"], "watch": ["watchlist", "resistance", "vcp"], "bases": ["base_support"], "retest": ["retest", "holding"],
+    CAT_STRATS = {"breakout": ["breakout"], "watch": ["breakout", "watchlist", "resistance", "vcp"], "bases": ["base_support"], "retest": ["retest", "holding"],
                   "trend": ["supertrend"], "pullback": ["support", "reversal", "mtf_rsi"], "recovery": ["recovery"],
                   "positional": ["positional", "golden_cross"], "ema2050": ["ema2050"],
                   "earlyrev": ["early_reversal"], "value": ["fair_value", "golden_cross_50"],
@@ -3292,10 +3327,14 @@ def render(
          [("breakout", r) for r in rq],
          _sub("Today's breakouts", f"top {f.get('max_breakouts_cap', 5)}") + _render_candidates_table(candidates)
          + _history("This week's quality breakouts", len(rq), _render_recent_quality_table(rq, date_str)) + track("breakout"), None),
-        ("watch", "Pre-breakout watch",
-         [("watchlist", r) for r in watchlist] + [("resistance", r) for r in resistance] + [("vcp", r) for r in vcp],
-         [("watchlist", r) for r in rq_wl] + [("setup", r) for r in rq_res] + [("setup", r) for r in rq_vcp],
-         _sub("Swing-ready watchlist", f"top {f.get('max_watchlist_cap', 8)}") + _render_watchlist_table(watchlist)
+        ("watch", "Breakout setups: coiling, VCP &amp; triggered",
+         [("watchlist", r) for r in watchlist] + [("resistance", r) for r in resistance] + [("vcp", r) for r in vcp]
+         + [("breakout", r) for r in candidates],
+         [("watchlist", r) for r in rq_wl] + [("setup", r) for r in rq_res] + [("setup", r) for r in rq_vcp]
+         + [("breakout", r) for r in rq],
+         _sub("Triggered today", f"broke out today · top {f.get('max_breakouts_cap', 5)}") + _render_candidates_table(candidates)
+         + _history("This week's quality breakouts", len(rq), _render_recent_quality_table(rq, date_str))
+         + _sub("Swing-ready watchlist", f"top {f.get('max_watchlist_cap', 8)}") + _render_watchlist_table(watchlist)
          + _sub("Near resistance", f"top {f.get('max_resistance_cap', 10)}") + _render_resistance_table(resistance)
          + _sub("VCP forming", f"volatility contraction, buy-stop at the pivot · top {f.get('max_vcp_cap', 8)}") + _render_vcp_table(vcp)
          + _history("This week's quality VCPs", len(rq_vcp), _render_setup_history_table(rq_vcp, date_str))
@@ -3367,6 +3406,14 @@ def render(
          + track("value"),
          None),
     ]
+    # Swing blocks (in this order) and the separate positional area; removed sections are not shown.
+    hidden = set(hidden_blocks or []) | {"breakout"}           # breakouts now live inside "watch"
+    pos_ids = list(positional_blocks or [])
+    swing_order = ["watch", "retest", "bases", "earlyrev"]
+    swing_cats = sorted((c for c in cats if c[0] not in hidden and c[0] not in pos_ids),
+                        key=lambda c: swing_order.index(c[0]) if c[0] in swing_order else 99)
+    pos_cats = [c for c in cats if c[0] in pos_ids]
+    cats = swing_cats + pos_cats
     week_override = {}
     for cid, _t, _today, week, _d, _a in cats:
         sb = _scoreboard(trade_scoreboards.get(cid), "Scoreboard")
@@ -3392,17 +3439,25 @@ def render(
         f'<div class="g-count{" zero" if not today else ""}">{len(today)}</div>'
         f'<div class="g-sub">today · {len(week)} this week</div>'
         f'<div class="g-top" title="{escape(top_names(today))}">{escape(top_names(today))}</div></a>'
-        for cid, title, today, week, _d, _a in cats
+        for cid, title, today, week, _d, _a in swing_cats
     )
     multi_html = (
         "".join(f'<span class="cf {"cf3" if len(sec) >= 3 else "cf2"}" title="{escape(", ".join(sec))}">'
                 f'{escape(t)} ×{len(sec)}</span> ' for t, sec in multi)
         if multi else '<span class="dim">none today</span>'
     )
-    cats_html = "".join(
-        _category(cid, title, today, week, detail, date_str, avoid,
-                  *(week_override[cid] if cid in week_override else (None, "This week's quality list", None)))
-        for cid, title, today, week, detail, avoid in cats)
+    def _blocks(cs):
+        return "".join(
+            _category(cid, title, today, week, detail, date_str, avoid,
+                      *(week_override[cid] if cid in week_override else (None, "This week's quality list", None)))
+            for cid, title, today, week, detail, avoid in cs)
+    cats_html = _blocks(swing_cats)
+    pos_html = _blocks(pos_cats)
+    base_sb = strategy_scoreboards.get("baseline")
+    baseline_html = (f'<h3 class="subsection">Random-entry baseline</h3><p class="dim" style="font-size:12px;margin:4px 0 8px;">'
+                     f'Every day {5} liquid stocks are picked at random and "bought" with a plain 2-ATR stop and the same order '
+                     f'and exit rules. A section only has an edge if its closed-trade average R beats this over time.</p>'
+                     + _scoreboard(base_sb, "Baseline"))
     sc = self_check or {}
     sc_rows = "".join(
         f'<tr><td class="ticker">{escape(x["ticker"])}</td><td>{escape(_STRAT_LABELS.get(x["section"], x["section"]))}</td>'
@@ -3419,6 +3474,7 @@ def render(
   {('<table class="candidates"><thead><tr><th>Ticker</th><th>Section</th><th>Status</th><th>Why it was removed</th></tr></thead><tbody>'
     + sc_rows + '</tbody></table>') if sc_rows else '<p class="dim">Nothing removed today.</p>'}"""
     diag_body = f"""
+  {baseline_html}
   {self_check_html}
   <div class="secondary">
     <div><h3 class="subsection">Sector distribution</h3>{_render_sector_breakdown(sector_counts)}</div>
@@ -3454,8 +3510,8 @@ def render(
   {_render_monthly_leaders(monthly_leaders, track("leaders"))}
 
   <details class="research" id="research" open>
-  <summary>All sections in detail <span class="s">· the 8 colour-coded strategy blocks, with today's lists, weekly quality lists,
-  scoreboards, trade logs and full tables. Click here to collapse if you only want the Action Plan.</span></summary>
+  <summary>Swing sections in detail <span class="s">· breakout setups, break &amp; retest, bases at support and early reversals,
+  with today's lists, weekly quality lists, scoreboards, trade logs and full tables. Click to collapse.</span></summary>
   <h2 class="section">At a glance</h2>
   <div class="glance">{glance}</div>
   <div class="legend">
@@ -3472,6 +3528,13 @@ def render(
   </div>
 
   {cats_html}
+  </details>
+
+  <details class="research" id="positional-area">
+  <summary>Positional trading (separate from the swing plan) <span class="s">· quality companies at fair valuations and
+  long-term golden crosses, held for weeks to months. These never feed the swing Action Plan; they keep their own
+  scoreboards here.</span></summary>
+  {pos_html}
   </details>
 
   <details class="panel" id="p-diag" style="--pc:{PANEL_COLORS['diag']}">
