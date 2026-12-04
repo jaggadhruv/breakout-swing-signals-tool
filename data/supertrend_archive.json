@@ -562,15 +562,8 @@
       "days_since_flip": 4,
       "flip_date": "2026-11-27",
       "piotroski": null,
-      "plan": {
-        "entry": 666.83,
-        "stop": 636.16,
-        "tp1": 728.17,
-        "tp2": 758.84,
-        "entry_type": "market",
-        "risk_pct": 4.6
-      },
-      "shown": true
+      "plan": null,
+      "shown": false
     },
     {
       "date": "2026-12-04",
@@ -588,15 +581,27 @@
       "days_since_flip": 4,
       "flip_date": "2026-11-27",
       "piotroski": null,
-      "plan": {
-        "entry": 430.33,
-        "stop": 408.32,
-        "tp1": 474.35,
-        "tp2": 496.36,
-        "entry_type": "market",
-        "risk_pct": 5.11
-      },
-      "shown": true
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "CRWD",
+      "name": "CRWD",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 93.5,
+      "rs_percentile": 97.0,
+      "momentum_passes": 2,
+      "accumulation_days": 5,
+      "close": 271.62,
+      "supertrend_level": 225.31,
+      "stop_distance_pct": 20.55,
+      "days_since_flip": 0,
+      "flip_date": "2026-12-03",
+      "piotroski": null,
+      "plan": null,
+      "shown": false
     },
     {
       "date": "2026-12-04",
@@ -614,14 +619,45 @@
       "days_since_flip": 2,
       "flip_date": "2026-12-01",
       "piotroski": null,
-      "plan": {
-        "entry": 169.5,
-        "stop": 155.67,
-        "tp1": 197.16,
-        "tp2": 210.99,
-        "entry_type": "market",
-        "risk_pct": 8.16
-      },
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "GNRC",
+      "name": "GNRC",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 80.4,
+      "rs_percentile": 94.8,
+      "momentum_passes": 3,
+      "accumulation_days": 3,
+      "close": 234.77,
+      "supertrend_level": 204.15,
+      "stop_distance_pct": 15.0,
+      "days_since_flip": 4,
+      "flip_date": "2026-11-27",
+      "piotroski": null,
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "MPWR",
+      "name": "MPWR",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 94.6,
+      "rs_percentile": 89.3,
+      "momentum_passes": 3,
+      "accumulation_days": 5,
+      "close": 1458.09,
+      "supertrend_level": 1162.58,
+      "stop_distance_pct": 25.42,
+      "days_since_flip": 0,
+      "flip_date": "2026-12-03",
+      "piotroski": null,
+      "plan": null,
       "shown": false
     },
     {
@@ -640,15 +676,46 @@
       "days_since_flip": 1,
       "flip_date": "2026-12-02",
       "piotroski": null,
-      "plan": {
-        "entry": 485.5,
-        "stop": 460.14,
-        "tp1": 536.22,
-        "tp2": 561.58,
-        "entry_type": "market",
-        "risk_pct": 5.22
-      },
-      "shown": true
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "ENTG",
+      "name": "ENTG",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 88.5,
+      "rs_percentile": 87.1,
+      "momentum_passes": 2,
+      "accumulation_days": 5,
+      "close": 170.78,
+      "supertrend_level": 131.71,
+      "stop_distance_pct": 29.67,
+      "days_since_flip": 0,
+      "flip_date": "2026-12-03",
+      "piotroski": null,
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "NXPI",
+      "name": "NXPI",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "supertrend_score": 98.9,
+      "rs_percentile": 95.7,
+      "momentum_passes": 3,
+      "accumulation_days": 6,
+      "close": 286.82,
+      "supertrend_level": 235.21,
+      "stop_distance_pct": 21.94,
+      "days_since_flip": 0,
+      "flip_date": "2026-12-03",
+      "piotroski": null,
+      "plan": null,
+      "shown": false
     }
   ]
 }

@@ -233,8 +233,9 @@
         "stop": 212.9,
         "tp1": 270.71,
         "tp2": 289.97,
-        "entry_type": "market",
-        "risk_pct": 8.3
+        "entry_type": "buy_limit",
+        "risk_pct": 8.3,
+        "expiry_sessions": 5
       },
       "shown": false
     }

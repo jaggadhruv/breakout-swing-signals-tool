@@ -2183,14 +2183,7 @@
       "days_since_cross": 9,
       "cross_date": "2026-11-19",
       "piotroski": null,
-      "plan": {
-        "entry": 334.87,
-        "stop": 323.3,
-        "tp1": 358.0,
-        "tp2": 369.57,
-        "entry_type": "market",
-        "risk_pct": 3.45
-      },
+      "plan": null,
       "shown": false
     },
     {
@@ -2210,14 +2203,47 @@
       "days_since_cross": 15,
       "cross_date": "2026-11-11",
       "piotroski": null,
-      "plan": {
-        "entry": 75.61,
-        "stop": 69.3,
-        "tp1": 88.23,
-        "tp2": 94.54,
-        "entry_type": "market",
-        "risk_pct": 8.35
-      },
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "CLX",
+      "name": "CLX",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "recovery_score": 96.2,
+      "rs_percentile": 94.4,
+      "momentum_passes": 4,
+      "accumulation_days": 4,
+      "close": 111.99,
+      "short_ema": 105.88,
+      "long_ema": 100.04,
+      "distance_pct": 5.83,
+      "days_since_cross": 11,
+      "cross_date": "2026-11-17",
+      "piotroski": null,
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "GNRC",
+      "name": "GNRC",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "recovery_score": 115.4,
+      "rs_percentile": 94.8,
+      "momentum_passes": 3,
+      "accumulation_days": 3,
+      "close": 234.77,
+      "short_ema": 208.67,
+      "long_ema": 206.63,
+      "distance_pct": 0.99,
+      "days_since_cross": 0,
+      "cross_date": "2026-12-03",
+      "piotroski": null,
+      "plan": null,
       "shown": false
     },
     {
@@ -2237,14 +2263,7 @@
       "days_since_cross": 14,
       "cross_date": "2026-11-12",
       "piotroski": null,
-      "plan": {
-        "entry": 354.87,
-        "stop": 327.01,
-        "tp1": 410.6,
-        "tp2": 438.46,
-        "entry_type": "market",
-        "risk_pct": 7.85
-      },
+      "plan": null,
       "shown": false
     },
     {
@@ -2264,15 +2283,28 @@
       "days_since_cross": 2,
       "cross_date": "2026-12-01",
       "piotroski": null,
-      "plan": {
-        "entry": 237.32,
-        "stop": 216.61,
-        "tp1": 278.74,
-        "tp2": 299.45,
-        "entry_type": "market",
-        "risk_pct": 8.73
-      },
-      "shown": true
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "LOW",
+      "name": "LOW",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "recovery_score": 104.0,
+      "rs_percentile": 88.0,
+      "momentum_passes": 3,
+      "accumulation_days": 5,
+      "close": 238.08,
+      "short_ema": 227.68,
+      "long_ema": 219.48,
+      "distance_pct": 3.74,
+      "days_since_cross": 8,
+      "cross_date": "2026-11-20",
+      "piotroski": null,
+      "plan": null,
+      "shown": false
     },
     {
       "date": "2026-12-04",
@@ -2291,15 +2323,8 @@
       "days_since_cross": 0,
       "cross_date": "2026-12-03",
       "piotroski": null,
-      "plan": {
-        "entry": 281.0,
-        "stop": 265.91,
-        "tp1": 311.19,
-        "tp2": 326.28,
-        "entry_type": "market",
-        "risk_pct": 5.37
-      },
-      "shown": true
+      "plan": null,
+      "shown": false
     },
     {
       "date": "2026-12-04",
@@ -2318,15 +2343,28 @@
       "days_since_cross": 10,
       "cross_date": "2026-11-18",
       "piotroski": null,
-      "plan": {
-        "entry": 219.29,
-        "stop": 201.67,
-        "tp1": 254.52,
-        "tp2": 272.14,
-        "entry_type": "market",
-        "risk_pct": 8.03
-      },
-      "shown": true
+      "plan": null,
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "PWR",
+      "name": "PWR",
+      "sector": "Unknown",
+      "sector_rank": null,
+      "recovery_score": 96.4,
+      "rs_percentile": 62.7,
+      "momentum_passes": 2,
+      "accumulation_days": 5,
+      "close": 680.28,
+      "short_ema": 612.71,
+      "long_ema": 606.01,
+      "distance_pct": 1.1,
+      "days_since_cross": 1,
+      "cross_date": "2026-12-02",
+      "piotroski": null,
+      "plan": null,
+      "shown": false
     },
     {
       "date": "2026-12-04",
@@ -2345,14 +2383,7 @@
       "days_since_cross": 2,
       "cross_date": "2026-12-01",
       "piotroski": null,
-      "plan": {
-        "entry": 37.75,
-        "stop": 36.44,
-        "tp1": 40.38,
-        "tp2": 41.69,
-        "entry_type": "market",
-        "risk_pct": 3.48
-      },
+      "plan": null,
       "shown": false
     },
     {
@@ -2372,14 +2403,7 @@
       "days_since_cross": 1,
       "cross_date": "2026-12-02",
       "piotroski": null,
-      "plan": {
-        "entry": 229.2,
-        "stop": 214.42,
-        "tp1": 258.76,
-        "tp2": 273.54,
-        "entry_type": "market",
-        "risk_pct": 6.45
-      },
+      "plan": null,
       "shown": false
     }
   ]
