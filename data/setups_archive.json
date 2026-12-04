@@ -15824,6 +15824,81 @@
    },
    "shown": true,
    "value_type": "Fair value"
+  },
+  {
+   "date": "2026-12-04",
+   "setup": "base_support",
+   "ticker": "ALL",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 65.5,
+   "close": 262.86,
+   "level": 251.04,
+   "stop": null,
+   "target": 311.18,
+   "high_probability": false,
+   "plan": {
+    "entry": 263.47,
+    "stop": 247.27,
+    "tp1": 295.87,
+    "tp2": 311.18,
+    "entry_type": "buy_stop",
+    "risk_pct": 6.15,
+    "expiry_sessions": 3
+   },
+   "shown": true,
+   "pattern": "Consolidation",
+   "stage": "At support"
+  },
+  {
+   "date": "2026-12-04",
+   "setup": "base_support",
+   "ticker": "MCO",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 43.7,
+   "close": 484.27,
+   "level": 455.65,
+   "stop": null,
+   "target": 610.35,
+   "high_probability": false,
+   "plan": {
+    "entry": 485.86,
+    "stop": 448.82,
+    "tp1": 559.94,
+    "tp2": 610.35,
+    "entry_type": "buy_stop",
+    "risk_pct": 7.62,
+    "expiry_sessions": 3
+   },
+   "shown": false,
+   "pattern": "Double bottom",
+   "stage": "At 2nd low"
+  },
+  {
+   "date": "2026-12-04",
+   "setup": "base_support",
+   "ticker": "VEEV",
+   "sector": "Unknown",
+   "sector_rank": null,
+   "score": 54.1,
+   "close": 267.48,
+   "level": 257.87,
+   "stop": null,
+   "target": 394.11,
+   "high_probability": false,
+   "plan": {
+    "entry": 270.23,
+    "stop": 254.0,
+    "tp1": 302.69,
+    "tp2": 394.11,
+    "entry_type": "buy_stop",
+    "risk_pct": 6.01,
+    "expiry_sessions": 3
+   },
+   "shown": true,
+   "pattern": "Double bottom",
+   "stage": "At 2nd low"
   }
  ]
 }
