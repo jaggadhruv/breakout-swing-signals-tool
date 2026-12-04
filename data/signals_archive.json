@@ -1,33 +1,6 @@
 {
   "signals": [
     {
-      "date": "2026-11-26",
-      "ticker": "DIS",
-      "name": "DIS",
-      "sector": "Unknown",
-      "score": 125.9,
-      "pattern_labels": [
-        "52W High",
-        "Resistance Break"
-      ],
-      "entry": 125.6,
-      "stop": 114.73,
-      "tp1": 147.33,
-      "tp2": 158.2,
-      "piotroski": null,
-      "days_on_report": 7,
-      "volume_multiple": 1.59,
-      "plan": {
-        "entry": 125.6,
-        "stop": 114.73,
-        "tp1": 147.33,
-        "tp2": 158.2,
-        "entry_type": "market",
-        "risk_pct": 8.65
-      },
-      "shown": true
-    },
-    {
       "date": "2026-11-27",
       "ticker": "DIS",
       "name": "DIS",
@@ -227,6 +200,33 @@
       "tp2": 289.97,
       "piotroski": null,
       "days_on_report": 7,
+      "volume_multiple": 1.54,
+      "plan": {
+        "entry": 232.17,
+        "stop": 212.9,
+        "tp1": 270.71,
+        "tp2": 289.97,
+        "entry_type": "market",
+        "risk_pct": 8.3
+      },
+      "shown": false
+    },
+    {
+      "date": "2026-12-04",
+      "ticker": "OKTA",
+      "name": "OKTA",
+      "sector": "Unknown",
+      "score": 77.8,
+      "pattern_labels": [
+        "20D High",
+        "Resistance Break"
+      ],
+      "entry": 232.17,
+      "stop": 212.9,
+      "tp1": 270.7,
+      "tp2": 289.97,
+      "piotroski": null,
+      "days_on_report": 8,
       "volume_multiple": 1.54,
       "plan": {
         "entry": 232.17,
