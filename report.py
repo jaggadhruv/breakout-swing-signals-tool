@@ -2565,24 +2565,29 @@ def _render_bases_table(rows: list[dict]) -> str:
         pl = r.get("plan") or {}
         e_mark = {"buy_stop": "↑", "buy_limit": "↓"}.get(pl.get("entry_type"), "")
         if r.get("pattern") == "Double bottom":
-            what = (f'Double bottom{sm(f"lows {r["low1_date"][5:]} {r["low1"]:.2f} · {r["low2_date"][5:]} {r["low2"]:.2f} ({r["lows_diff_pct"]:+.1f}%)")}'
-                    f'{sm(f"neckline {r["neckline"]:.2f} ({r["neckline_date"][5:]}) · +{r["peak_pct"]:.0f}% between")}')
-            qual = (("undercut shakeout · " if r.get("undercut") else "")
-                    + (f'vol at 2nd low {r["vol_ratio_lows"]:.2f}× the 1st' if r.get("vol_ratio_lows") else ""))
+            line1 = "lows {} {:.2f} · {} {:.2f} ({:+.1f}%)".format(
+                r["low1_date"][5:], r["low1"], r["low2_date"][5:], r["low2"], r["lows_diff_pct"])
+            line2 = "neckline {:.2f} ({}) · +{:.0f}% between".format(r["neckline"], r["neckline_date"][5:], r["peak_pct"])
+            what = "Double bottom" + sm(line1) + sm(line2)
+            qual = ("undercut shakeout · " if r.get("undercut") else "") + (
+                "vol at 2nd low {:.2f}× the 1st".format(r["vol_ratio_lows"]) if r.get("vol_ratio_lows") else "")
         else:
-            what = (f'Consolidation{sm(f"since {r["base_start"][5:]} ({r["base_len"]} sessions) · range {r["range_pct"]:.1f}%")}'
-                    f'{sm(f"{r["support"]:.2f}–{r["base_high"]:.2f} · floor tested {r["floor_touches"]}×")}')
-            qual = f'volume {r["dry_up_ratio"]:.2f}× pre-base' + (" · bounced today" if r.get("bounce_today") else "")
+            line1 = "since {} ({} sessions) · range {:.1f}%".format(r["base_start"][5:], r["base_len"], r["range_pct"])
+            line2 = "{:.2f}–{:.2f} · floor tested {}×".format(r["support"], r["base_high"], r["floor_touches"])
+            what = "Consolidation" + sm(line1) + sm(line2)
+            qual = "volume {:.2f}× pre-base".format(r["dry_up_ratio"]) + (" · bounced today" if r.get("bounce_today") else "")
         stage = escape(r.get("stage", ""))
+        valid = "valid {} sessions".format(pl["expiry_sessions"]) if pl.get("expiry_sessions") else "at the close"
+        notes = escape(", ".join(r.get("support_notes") or [])) or "pattern low only"
         body.append(f"""
 <tr>
   <td class="ticker">{_tk(r)}</td>
   <td class="nw">{what}</td>
   <td class="nw"><span class="tag">{stage}</span>{sm(escape(qual)) if qual else ""}</td>
   <td class="{_score_class(r["score"])} num mono">{_fmt(r["score"], ".0f")}</td>
-  <td class="num mono nw">{_fmt(r.get("support"), ".2f")}{sm(escape(", ".join(r.get("support_notes") or [])) or "pattern low only")}</td>
+  <td class="num mono nw">{_fmt(r.get("support"), ".2f")}{sm(notes)}</td>
   <td class="num mono">{_fmt(r.get("close"), ".2f")}</td>
-  <td class="num mono nw">{e_mark}{_fmt(pl.get("entry"), ".2f")}{sm(f'valid {pl["expiry_sessions"]} sessions' if pl.get("expiry_sessions") else "at the close")}</td>
+  <td class="num mono nw">{e_mark}{_fmt(pl.get("entry"), ".2f")}{sm(valid)}</td>
   <td class="num mono nw">{_fmt(pl.get("stop"), ".2f")}{sm(_fmt(pl.get("risk_pct"), ".1f") + "%")}</td>
   <td class="num mono nw">{_fmt(pl.get("tp1"), ".2f")}{sm(_fmt(pl.get("tp2"), ".2f"))}</td>
   <td class="num mono">{_fmt(r.get("rs_percentile"), ".0f")}</td>
@@ -2604,17 +2609,20 @@ def _render_vcp_table(rows: list[dict]) -> str:
     body = []
     for r in rows:
         pl = r.get("plan") or {}
-        cs = " → ".join(f"{d:.0f}%" for d in r.get("contractions") or [])
+        cs = " → ".join("{:.0f}%".format(d) for d in r.get("contractions") or [])
+        base_txt = "base since {} ({} sessions)".format(r["base_start"][5:], r["base_len"])
+        piv_txt = "{} · {:.1f}% away".format(r["pivot_date"][5:], r["dist_to_pivot_pct"])
+        valid = "valid {} sessions".format(pl.get("expiry_sessions", 10))
         body.append(f"""
 <tr>
   <td class="ticker">{_tk(r)}</td>
-  <td class="nw">{cs}{sm(f'base since {r["base_start"][5:]} ({r["base_len"]} sessions)')}</td>
+  <td class="nw">{cs}{sm(base_txt)}</td>
   <td class="{_score_class(r["score"])} num mono">{_fmt(r["score"], ".0f")}</td>
-  <td class="num mono nw">{r["pivot"]:.2f}{sm(f'{r["pivot_date"][5:]} · {r["dist_to_pivot_pct"]:.1f}% away')}</td>
+  <td class="num mono nw">{r["pivot"]:.2f}{sm(piv_txt)}</td>
   <td class="num mono nw">{r["last_low"]:.2f}{sm(r["last_low_date"][5:])}</td>
   <td class="num mono">{r["dry_up_ratio"]:.2f}×</td>
   <td class="num mono">{r["pivot_from_high"]:.1f}%</td>
-  <td class="num mono nw">↑{_fmt(pl.get("entry"), ".2f")}{sm(f'valid {pl.get("expiry_sessions", 10)} sessions')}</td>
+  <td class="num mono nw">↑{_fmt(pl.get("entry"), ".2f")}{sm(valid)}</td>
   <td class="num mono nw">{_fmt(pl.get("stop"), ".2f")}{sm(_fmt(pl.get("risk_pct"), ".1f") + "%")}</td>
   <td class="num mono nw">{_fmt(pl.get("tp1"), ".2f")}{sm(_fmt(pl.get("tp2"), ".2f"))}</td>
   <td class="num mono">{_fmt(r.get("rs_percentile"), ".0f")}</td>
