@@ -1,33 +1,6 @@
 {
   "signals": [
     {
-      "date": "2026-11-27",
-      "ticker": "DIS",
-      "name": "DIS",
-      "sector": "Unknown",
-      "score": 126.0,
-      "pattern_labels": [
-        "52W High",
-        "Resistance Break"
-      ],
-      "entry": 125.6,
-      "stop": 114.73,
-      "tp1": 147.33,
-      "tp2": 158.2,
-      "piotroski": null,
-      "days_on_report": 8,
-      "volume_multiple": 1.6,
-      "plan": {
-        "entry": 125.6,
-        "stop": 114.73,
-        "tp1": 147.33,
-        "tp2": 158.2,
-        "entry_type": "market",
-        "risk_pct": 8.65
-      },
-      "shown": true
-    },
-    {
       "date": "2026-12-01",
       "ticker": "WMT",
       "name": "WMT",
@@ -235,6 +208,34 @@
         "tp2": 289.97,
         "entry_type": "buy_limit",
         "risk_pct": 8.3,
+        "expiry_sessions": 5
+      },
+      "shown": false
+    },
+    {
+      "date": "2026-12-05",
+      "ticker": "DOCU",
+      "name": "DOCU",
+      "sector": "Unknown",
+      "score": 140.6,
+      "pattern_labels": [
+        "52W High",
+        "Resistance Break"
+      ],
+      "entry": 88.28,
+      "stop": 79.89,
+      "tp1": 105.07,
+      "tp2": 113.46,
+      "piotroski": null,
+      "days_on_report": 8,
+      "volume_multiple": 3.94,
+      "plan": {
+        "entry": 88.28,
+        "stop": 79.89,
+        "tp1": 105.07,
+        "tp2": 113.46,
+        "entry_type": "buy_limit",
+        "risk_pct": 9.5,
         "expiry_sessions": 5
       },
       "shown": false
