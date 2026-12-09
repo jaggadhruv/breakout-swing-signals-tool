@@ -46,7 +46,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 3.38
+    "return_pct": 5.9
    },
    {
     "ticker": "MA",
@@ -69,7 +69,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 1.16
+    "return_pct": 1.59
    },
    {
     "ticker": "PCTY",
@@ -92,7 +92,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 1.9
+    "return_pct": 2.92
    },
    {
     "ticker": "VLTO",
@@ -115,7 +115,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": -0.41
+    "return_pct": -1.1
    },
    {
     "ticker": "V",
@@ -138,7 +138,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 0.75
+    "return_pct": 1.66
    },
    {
     "ticker": "EXPD",
@@ -161,12 +161,12 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": -0.18
+    "return_pct": -1.07
    }
   ],
-  "list_return_pct": 1.1,
-  "spy_return_pct": -2.44,
-  "sessions_held": 2
+  "list_return_pct": 1.65,
+  "spy_return_pct": -2.0,
+  "sessions_held": 3
  },
  "history": []
 }
