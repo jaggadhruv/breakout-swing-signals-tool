@@ -109,6 +109,33 @@
         "expiry_sessions": 5
       },
       "shown": false
+    },
+    {
+      "date": "2026-12-10",
+      "ticker": "BR",
+      "name": "BR",
+      "sector": "Unknown",
+      "score": 30.7,
+      "pattern_labels": [
+        "Resistance Break"
+      ],
+      "entry": 196.15,
+      "stop": 180.88,
+      "tp1": 226.68,
+      "tp2": 241.94,
+      "piotroski": null,
+      "days_on_report": 2,
+      "volume_multiple": 1.57,
+      "plan": {
+        "entry": 196.15,
+        "stop": 180.88,
+        "tp1": 226.69,
+        "tp2": 241.94,
+        "entry_type": "buy_limit",
+        "risk_pct": 7.78,
+        "expiry_sessions": 5
+      },
+      "shown": false
     }
   ]
 }
