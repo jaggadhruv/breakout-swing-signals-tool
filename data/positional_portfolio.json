@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "started": "2026-12-10",
+ "capital": 3333.3,
+ "cash": 3333.3,
+ "holdings": [],
+ "closed": [],
+ "nav": [
+  [
+   "2026-12-10",
+   3333.3,
+   724.75
+  ]
+ ],
+ "last_check": "2026-12",
+ "last_rebalance": "2026-12-10",
+ "events": []
+}

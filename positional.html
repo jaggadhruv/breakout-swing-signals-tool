@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Positional Strategy — 2026-12-10</title>
+<style>
+:root {
+  --bg:       #FAFAF8;
+  --surface:  #FFFFFF;
+  --ink:      #1A1A1F;
+  --muted:    #6B6B75;
+  --rule:     #E4E2DE;
+  --rule-strong: #C8C5BF;
+  --accent:   #2A4A6B;
+  --sig-pos:  #2E7D5B;
+  --sig-neg:  #B8402E;
+  --sig-warn: #A8862B;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 1400px; margin: 0 auto; padding: 32px 24px 48px; }
+.mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.num { text-align: right; }
+.dim { color: var(--muted); }
+.upper { letter-spacing: 0.04em; }
+
+/* Header */
+header.masthead {
+  border-bottom: 2px solid var(--rule-strong);
+  padding-bottom: 20px; margin-bottom: 28px;
+}
+.masthead-top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 20px;
+}
+h1.title { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.title-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.date-block { text-align: right; }
+.date-primary { font-size: 15px; font-weight: 500; }
+.date-secondary { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* Breadth panel */
+.breadth {
+  display: grid; grid-template-columns: 1fr 1fr 2fr;
+  gap: 32px; align-items: end;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.breadth-metric .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.breadth-metric .value { font-size: 30px; font-weight: 500; margin-top: 4px; }
+.breadth-metric .value .max { font-size: 15px; color: var(--muted); font-weight: 400; }
+.breadth-verdict {
+  text-align: right;
+}
+.verdict-tag {
+  display: inline-block; padding: 4px 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--surface);
+}
+.subindicators {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
+  font-size: 12px;
+}
+/* Liquidity sub-line under each ticker */
+.liq { display: block; font-size: 10px; font-weight: 400; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+.liq b { font-weight: 600; }
+.liq.t-vh b { color: var(--sig-pos); }
+.liq.t-h b  { color: #3E7CB1; }
+.liq.t-a b  { color: var(--sig-warn); }
+
+/* Multi-section (confluence) highlighting — background on every row of that ticker */
+.cf { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; font-size: 10px;
+      font-weight: 700; color: #fff; vertical-align: 1px; }
+.cf.cf2 { background: #7A3DB8; }
+.cf.cf3 { background: #C2185B; }
+tr.hp td { background: rgba(200, 150, 30, 0.13); }
+tr:has(.cf2) > td { background: #EFE3FF; }
+tr:has(.cf3) > td { background: #FFDCEB; }
+.ldot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--rule-strong); }
+.ldot.t-vh { background: var(--sig-pos); } .ldot.t-h { background: #3E7CB1; } .ldot.t-a { background: var(--sig-warn); }
+
+/* Category blocks: guide | today | this week */
+.cat { border-radius: 10px; margin: 0 0 22px; border: 1px solid color-mix(in srgb, var(--pc) 35%, transparent);
+       background: color-mix(in srgb, var(--pc) 6%, var(--surface)); overflow: hidden; }
+.cat-head { background: var(--pc); color: #fff; padding: 10px 16px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.cat-head .c-title { font-size: 16px; font-weight: 700; }
+.cat-head .c-counts { font-size: 12px; opacity: 0.92; font-family: "SF Mono", Menlo, Consolas, monospace; }
+.cat-grid { display: grid; grid-template-columns: 260px 1fr 1fr; gap: 14px; padding: 14px 16px; }
+@media (max-width: 1100px) { .cat-grid { grid-template-columns: 1fr; } }
+.cat-guide { font-size: 12px; line-height: 1.5; background: color-mix(in srgb, var(--pc) 12%, var(--surface));
+             border-radius: 8px; padding: 10px 12px; }
+.cat-guide h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pc); }
+.cat-guide p { margin: 0 0 10px; }
+.cat-col { border-radius: 8px; padding: 8px 10px; min-width: 0; overflow-x: auto; }
+table.mini td.tp { line-height: 1.15; font-size: 11px; }
+.cat-col.today { background: var(--surface); border: 2px solid var(--pc); }
+.cat-col.week { background: color-mix(in srgb, var(--pc) 10%, var(--surface)); border: 1px dashed var(--pc); }
+.cat-col h4 { margin: 0 0 6px; font-size: 12px; color: var(--pc); display: flex; justify-content: space-between; }
+.cat-col h4 .n { font-weight: 400; color: var(--muted); }
+table.mini { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.mini th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+                border-bottom: 1px solid var(--rule); padding: 3px 4px; font-weight: 600; }
+table.mini td { padding: 4px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.mini th.num, table.mini td.num { text-align: right; }
+table.mini td.tk { font-weight: 700; }
+.setup { display: inline-block; font-size: 10px; padding: 0 5px; border-radius: 3px;
+         background: color-mix(in srgb, var(--pc) 16%, transparent); color: var(--ink); }
+.more { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.avoid { font-size: 11px; margin-top: 8px; color: var(--sig-neg); }
+details.detail { border-top: 1px solid color-mix(in srgb, var(--pc) 30%, transparent); padding: 8px 16px 12px; }
+details.detail > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--pc); }
+details.detail .detail-body { overflow-x: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 11px; color: var(--muted); margin: -10px 0 22px; align-items: center; }
+.legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -3px; margin-right: 5px; border: 1px solid var(--rule); }
+
+/* Monthly leaders */
+.ml-sched { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; padding: 12px 16px 0; }
+.ml-sched div { background: var(--surface); border: 1px solid color-mix(in srgb, var(--pc) 30%, transparent); border-radius: 8px;
+                padding: 6px 10px; font-size: 11px; color: var(--muted); }
+.ml-sched b { display: block; font-size: 15px; color: var(--ink); font-family: "SF Mono", Menlo, Consolas, monospace; }
+.ml-wrap { padding: 12px 16px; overflow-x: auto; }
+table.ml { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); border-radius: 8px; }
+table.ml th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+              border-bottom: 1px solid var(--rule); padding: 6px 6px; font-weight: 600; white-space: nowrap; }
+table.ml td { padding: 6px; border-bottom: 1px solid var(--rule); white-space: nowrap; vertical-align: top; }
+table.ml th.num, table.ml td.num { text-align: right; font-family: "SF Mono", Menlo, Consolas, monospace; }
+table.ml tr.out td { color: var(--muted); background: color-mix(in srgb, var(--sig-neg) 5%, transparent); }
+table.ml tr.out td.tk { text-decoration: line-through; }
+.mls { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.mls.go { background: #DDF2E4; color: #1D6B3A; } .mls.wait { background: #FFF1D6; color: #7A5200; }
+.mls.watch { background: #EEE; color: #555; } .mls.out { background: #FBE2E0; color: #9B2C22; }
+.mlk { font-size: 10px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--rule); color: var(--muted); margin-left: 4px; }
+
+/* Action Plan */
+.ap { border: 2px solid #1F3A5F; border-radius: 12px; background: var(--surface); margin: 0 0 26px; overflow: hidden; }
+.ap-head { background: #1F3A5F; color: #fff; padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; }
+.ap-head .t { font-size: 18px; font-weight: 700; }
+.ap-head .s { font-size: 12px; opacity: 0.92; }
+.ap-body { padding: 14px 18px 16px; overflow-x: auto; }
+.ap-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
+@media (max-width: 900px) { .ap-steps { grid-template-columns: 1fr; } }
+.ap-steps div { font-size: 12px; line-height: 1.45; background: #EEF3F9; border-radius: 8px; padding: 8px 10px; }
+.ap-steps b { color: #1F3A5F; }
+.ap-slots { font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #E8F4EC; color: #17663A; margin: 0 0 10px; }
+.ap-slots.full { background: #FDECEA; color: #A93226; }
+.ap h3 { font-size: 13px; margin: 16px 0 6px; color: #1F3A5F; }
+table.ap-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.ap-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+                    border-bottom: 2px solid var(--rule); padding: 5px 6px; }
+table.ap-table td { padding: 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.ap-table th.num, table.ap-table td.num { text-align: right; white-space: nowrap; }
+.ap-row.ap-take > td { background: #E8F6EE; }
+.ap-row.ap-take > td:first-child { box-shadow: inset 4px 0 0 #2E9E5B; }
+.ap-row.ap-bench > td { color: var(--muted); }
+.ap-row.ap-held > td { background: #F1F1F4; color: var(--muted); }
+.ap-row.ap-held button[data-take] { display: none; }
+a.ap-link { text-decoration: none; color: var(--ink); }
+a.ap-link:hover { text-decoration: underline; }
+.lbl { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; color: #fff; }
+.lbl.take { background: #2E9E5B; } .lbl.bench { background: #9AA0AA; } .lbl.held { background: #5C7A99; }
+.ap-notes { font-size: 11px; color: var(--muted); max-width: 300px; }
+.ap-notes .warn { color: #A93226; font-weight: 600; }
+button.ap-btn { font: inherit; font-size: 11px; padding: 3px 8px; border-radius: 5px; border: 1px solid #1F3A5F;
+                background: #fff; color: #1F3A5F; cursor: pointer; white-space: nowrap; }
+button.ap-btn:hover { background: #1F3A5F; color: #fff; }
+button.ap-btn.danger { border-color: #A93226; color: #A93226; }
+.act { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 4px; display: inline-block; }
+.act.exit { background: #FDECEA; color: #A93226; } .act.tp { background: #E8F6EE; color: #17663A; }
+.act.trail { background: #FFF4D6; color: #8A6100; } .act.hold { background: #EEF1F5; color: #4A5A6A; }
+.act.nodata { background: #F1F1F4; color: var(--muted); }
+.pos-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; margin-top: 8px; font-size: 11px; }
+.pos-form label { display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.pos-form input { width: 86px; font: inherit; font-size: 12px; padding: 3px 5px; border: 1px solid var(--rule); border-radius: 4px; }
+.pos-form input[name=t] { width: 70px; text-transform: uppercase; }
+textarea.pos-io { width: 100%; height: 70px; font-family: monospace; font-size: 11px; margin-top: 6px; }
+details.research { margin: 0 0 18px; border: 2px dashed var(--rule-strong); border-radius: 12px; padding: 0 14px; }
+details.research > summary { cursor: pointer; padding: 12px 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+details.research > summary .s { font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* Data-health line and warning banner */
+.health { font-size: 11px; margin: 0 0 14px; color: var(--muted); }
+.health .ok { color: var(--sig-pos); font-weight: 700; }
+.health-banner { background: #FFF4D6; border: 1px solid #E0A800; border-left: 6px solid #E0A800; border-radius: 8px;
+                 padding: 10px 14px; margin: 0 0 18px; font-size: 13px; color: #5C4400; }
+.health-banner b { color: #8A6100; }
+.health-banner ul { margin: 6px 0 0 18px; padding: 0; }
+
+/* Signal-log status chips and scoreboard */
+.st { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 10px; font-weight: 700; color: #fff; }
+.st-open { background: #5C7A99; } .st-tp1 { background: #2E9E5B; } .st-tp2 { background: #17663A; } .st-stop { background: #C0392B; }
+.st-pend { background: #9A8C5A; } .st-exp { background: #A0A0A8; }
+.st-buy { background: #1E8E5A; } .st-ext { background: #C98A1B; }
+.qmeta { font-size: 11px; margin: 0 0 6px; color: var(--muted); }
+.qmeta b { color: var(--pc); }
+.st { margin-left: 6px; vertical-align: 1px; }
+.plan { display: block; font-size: 10px; font-weight: 400; color: var(--ink); margin-top: 2px; white-space: nowrap; }
+.plan .k { color: var(--muted); }
+.scoreboard { font-size: 11px; margin: 0 0 8px; padding: 6px 8px; border-radius: 6px;
+              background: color-mix(in srgb, var(--pc) 14%, var(--surface)); line-height: 1.6; }
+.scoreboard b { color: var(--pc); }
+.pos-ret { color: var(--sig-pos); } .neg-ret { color: var(--sig-neg); }
+
+/* At-a-glance dashboard */
+.glance { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 6px 0 22px; }
+.glance a { display: block; text-decoration: none; color: inherit; background: var(--surface);
+            border: 1px solid var(--rule); border-top: 4px solid var(--pc); border-radius: 6px; padding: 10px 12px; }
+.glance a:hover { border-color: var(--pc); }
+.glance .g-title { font-size: 12px; font-weight: 600; }
+.glance .g-count { font-size: 24px; font-weight: 700; color: var(--pc); line-height: 1.1; margin-top: 4px; }
+.glance .g-count.zero { color: var(--rule-strong); }
+.glance .g-sub { font-size: 11px; color: var(--muted); }
+.glance .g-top { font-size: 11px; margin-top: 6px; font-weight: 600; color: var(--ink); white-space: nowrap;
+                 overflow: hidden; text-overflow: ellipsis; }
+.glance a { background: color-mix(in srgb, var(--pc) 8%, var(--surface)); }
+
+/* Strategy panels */
+details.panel { background: var(--surface); border: 1px solid var(--rule); border-left: 5px solid var(--pc);
+                border-radius: 6px; margin: 0 0 16px; }
+details.panel > summary { cursor: pointer; list-style: none; padding: 12px 16px; display: flex; align-items: baseline;
+                          gap: 12px; flex-wrap: wrap; background: color-mix(in srgb, var(--pc) 7%, transparent); }
+details.panel > summary::-webkit-details-marker { display: none; }
+details.panel > summary::before { content: "▸"; color: var(--pc); font-size: 12px; }
+details.panel[open] > summary::before { content: "▾"; }
+details.panel .p-title { font-size: 15px; font-weight: 700; color: var(--pc); }
+details.panel .p-desc { font-size: 12px; color: var(--muted); flex: 1; min-width: 240px; }
+details.panel .p-counts { font-size: 12px; font-family: "SF Mono", Menlo, Consolas, monospace; }
+details.panel .p-counts b { color: var(--pc); }
+details.panel .panel-body { padding: 4px 16px 16px; overflow-x: auto; }
+details.panel h3.subsection:first-child { margin-top: 10px; }
+details.history { margin-top: 14px; border-top: 1px dashed var(--rule); padding-top: 8px; }
+details.history > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--pc); }
+details.history[open] > summary { margin-bottom: 6px; }
+
+h3.subsection {
+  font-size: 12px; font-weight: 600; margin: 18px 0 8px;
+  color: var(--ink); letter-spacing: 0.02em;
+}
+h3.subsection .count { font-weight: 400; color: var(--muted); }
+.tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px;
+       border: 1px solid var(--rule); color: var(--muted); }
+.tag.pos { color: var(--sig-pos); border-color: var(--sig-pos); }
+.tag.neg { color: var(--sig-neg); border-color: var(--sig-neg); }
+.tag.warn { color: var(--sig-warn); border-color: var(--sig-warn); }
+.tag.hp { background: #C8961E; color: #fff; border-color: #C8961E; font-weight: 600; }
+.nw { white-space: nowrap; }
+.vt { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.vt-fair { background: #F6E3EA; color: #7A2843; border: 1px solid #C98AA0; }
+.vt-gc { background: #E6EEF9; color: #1F4E8C; border: 1px solid #8FB0DA; }
+.vt-both { background: #A33A5A; color: #fff; border: 1px solid #A33A5A; }
+tr.hp td:first-child { box-shadow: inset 3px 0 0 #C8961E; }
+.flags { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.subindicator {
+  padding: 10px 12px;
+  background: var(--panel);
+  border-radius: 4px;
+  border-left: 3px solid var(--rule);
+}
+.subindicator.sub-strong { border-left-color: var(--sig-pos); }
+.subindicator.sub-mid    { border-left-color: var(--sig-warn); }
+.subindicator.sub-weak   { border-left-color: var(--sig-neg); }
+.subindicator .name { color: var(--muted); font-size: 11px; }
+.subindicator .val { margin-top: 4px; font-weight: 600; font-size: 15px; }
+.subindicator .val.sub-strong { color: var(--sig-pos); }
+.subindicator .val.sub-mid    { color: var(--sig-warn); }
+.subindicator .val.sub-weak   { color: var(--sig-neg); }
+.subindicator .interp {
+  margin-top: 4px; font-size: 11px; color: var(--muted);
+  font-style: italic; line-height: 1.35;
+}
+@media (max-width: 900px) {
+  .subindicators { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Section headings */
+h2.section {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted);
+  margin: 32px 0 10px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Table */
+table.candidates {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+table.candidates thead th {
+  text-align: left; font-weight: 600; padding: 8px 10px;
+  border-bottom: 1.5px solid var(--rule-strong);
+  color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+table.candidates thead th.num { text-align: right; }
+table.candidates tbody td { padding: 10px; border-bottom: 1px solid var(--rule); }
+table.candidates tbody tr:hover { background: rgba(42, 74, 107, 0.04); }
+.ticker { font-weight: 600; }
+.score { font-weight: 600; }
+.score-hi { color: var(--sig-pos); }
+.score-mid { color: var(--ink); }
+.score-lo { color: var(--muted); }
+.patterns { color: var(--muted); font-size: 12px; }
+.pattern-tag {
+  display: inline-block; margin-right: 4px; padding: 1px 6px;
+  border: 1px solid var(--rule-strong); border-radius: 2px;
+  font-size: 11px; color: var(--ink); background: var(--surface);
+}
+.piotroski-hi { color: var(--sig-pos); font-weight: 600; }
+.piotroski-mid { color: var(--ink); }
+.piotroski-lo { color: var(--sig-neg); }
+.streak { color: var(--accent); font-weight: 600; }
+
+/* Two-column secondary */
+.secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 24px; }
+.sector-list, .funnel-list { list-style: none; padding: 0; margin: 0; }
+.sector-list li, .funnel-list li {
+  display: flex; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+.sector-list li:last-child, .funnel-list li:last-child { border-bottom: none; }
+.funnel-list .step-name { color: var(--muted); }
+.funnel-list .step-count { font-weight: 500; }
+
+/* Empty state */
+.empty {
+  padding: 32px 20px; text-align: center; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--rule);
+}
+
+/* Methodology */
+.methodology { margin-top: 32px; }
+details.method-block {
+  margin: 6px 0;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+details.method-block > summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  list-style: none;
+  position: relative;
+}
+details.method-block > summary::-webkit-details-marker { display: none; }
+details.method-block > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 14px;
+  color: var(--muted);
+  font-size: 10px;
+  transition: transform 0.15s;
+}
+details.method-block[open] > summary::before { transform: rotate(90deg); }
+details.method-block > summary:hover { color: var(--accent); }
+.method-body {
+  padding: 4px 14px 14px 28px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+}
+.method-body p { margin: 8px 0; }
+.method-body strong { color: var(--ink); font-weight: 600; }
+.method-body ul { margin: 6px 0; padding-left: 18px; }
+.method-body li { margin: 4px 0; }
+.method-table {
+  width: 100%; border-collapse: collapse;
+  margin: 8px 0 12px 0; font-size: 12px;
+}
+.method-table th, .method-table td {
+  padding: 5px 8px; text-align: left;
+  border-bottom: 1px solid var(--rule);
+}
+.method-table th {
+  font-weight: 600; color: var(--ink);
+  border-bottom: 1.5px solid var(--rule-strong);
+  text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em;
+}
+.method-table td.num { color: var(--ink); }
+
+/* Footer */
+footer {
+  margin-top: 48px; padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 11px; color: var(--muted);
+  display: flex; justify-content: space-between;
+}
+
+.sw { border-radius: 12px; padding: 12px 18px; margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: center; border: 2px solid; }
+.sw.on { background: #E8F6EE; border-color: #2E9E5B; } .sw.caution { background: #FFF6E0; border-color: #C8961E; }
+.sw.off { background: #FDECEA; border-color: #C0392B; }
+.sw .state { font-size: 20px; font-weight: 800; letter-spacing: 0.02em; }
+.sw.on .state { color: #17663A; } .sw.caution .state { color: #8A6200; } .sw.off .state { color: #A93226; }
+.sw .what { font-size: 13px; font-weight: 600; }
+.sw .checks { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.sw .ok { color: #17663A; } .sw .no { color: #A93226; }
+.navlink { display: inline-block; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; background: #1F3A5F; color: #fff !important; text-decoration: none; }
+.navlink:hover { opacity: 0.9; }
+.vd { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px; color: #fff; }
+.vd.pass { background: #2E9E5B; } .vd.fail { background: #A93226; } .vd.na { background: #9AA0AA; }
+.checklist { list-style: none; padding: 0; margin: 6px 0 10px; font-size: 12px; }
+.checklist li { margin: 2px 0; }
+.ev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .ev-grid { grid-template-columns: 1fr; } }
+.ev-card { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+.ev-card h4 { margin: 0 0 6px; font-size: 14px; }
+table.ev { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.ev th { text-align: right; font-size: 10px; text-transform: uppercase; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+table.ev th:first-child, table.ev td:first-child { text-align: left; }
+table.ev td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.ev tr.hl td { font-weight: 700; background: #F4F7FB; }
+.caveat { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.blocked { font-size: 12px; background: #FFF6E0; border-left: 4px solid #C8961E; padding: 6px 10px; margin: 6px 0 10px; border-radius: 4px; }
+.pos { color: #17663A; } .neg { color: #A93226; }
+
+.pos-box { border: 2px solid #1F3A5F; border-radius: 12px; margin: 0 0 20px; overflow: hidden; background: var(--surface); }
+.pos-box .hd { background: #1F3A5F; color: #fff; padding: 10px 16px; font-weight: 700; font-size: 16px; }
+.pos-box .bd { padding: 12px 16px; overflow-x: auto; }
+.todo li { margin: 4px 0; font-size: 13px; }
+.todo .sell { color: #A93226; font-weight: 700; } .todo .buy { color: #17663A; font-weight: 700; } .todo .wait { color: #8A6200; font-weight: 700; }
+table.rk td.prob { font-size: 11px; color: var(--muted); max-width: 260px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 4px 0 10px; }
+.kpis div { font-size: 12px; color: var(--muted); } .kpis b { display: block; font-size: 18px; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="masthead">
+    <div class="masthead-top">
+      <div>
+        <h1 class="title">Positional Strategy</h1>
+        <div class="title-sub">Financially solid companies at a reasonable price, in an uptrend, held 3-12 months.
+        <a href="index.html">← Swing page</a></div>
+      </div>
+      <div class="date-block">
+        <div class="date-primary">2026-12-10</div>
+        <div class="date-secondary">Generated 2026-12-10 16:42 UTC</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="sw off"><div><div class="state">NO NEW BUYS</div>
+  <div class="what">No new buys: SPY is below its 200-day average. Holdings keep their stops and trend exits.</div></div><div class="checks">SPY 724.75 · 200-day 735.21</div></section>
+
+  <div class="pos-box"><div class="hd">What to do</div><div class="bd"><ul class="todo"><li>Today was the <b>quarterly re-rank</b>. Place these orders for the next session:</li><li>Nothing to buy today; the model stays in cash.</li><li><b>SPY is below its 200-day average: no new buys</b>; existing holdings keep their stops and trend exits.</li><li>Next scheduled check: first scan of 2027-01 (quarterly re-rank). Quarterly re-ranks are in Jan, Apr, Jul, Oct; the monthly check only sells trend breaks and refills empty slots.</li></ul></div></div>
+
+  <div class="pos-box"><div class="hd">Model portfolio (forward-tracked from its first day)</div><div class="bd"><div class="kpis"><div><b>$3,333</b>model value (started $3,333 on 2026-12-10)</div><div><b><span class="">+0.0%</span></b>model return</div><div><b><span class="">+0.0%</span></b>SPY over the same days</div><div><b>—</b>max drawdown</div><div><b>0 / 10</b>positions · cash $3,333</div></div><div class="empty">No holdings (all cash).</div><div class="caveat">The model trades at the scan close and holds fractional shares so its record is exact; you trade at the next session in whole shares, so your numbers will differ slightly. Your own positions are never stored here.</div></div></div>
+
+  <details class="panel" open style="--pc:#1F3A5F"><summary><span class="p-title">Ranking</span><span class="p-desc">Top 30 of
+  230 stocks with price history and fundamentals (230 of 230 liquid names have fundamentals).
+  Scores are percentiles in your universe (value within the sector where it has ≥ 5 names).</span></summary>
+  <div class="panel-body"><table class="ap-table rk"><thead><tr><th class="num">#</th><th>Ticker</th><th>Sector</th><th class="num">Score</th><th class="num">Quality</th><th class="num">Value</th><th class="num">Momentum</th><th class="num">ROE</th><th class="num">Op. margin</th><th class="num">FCF yield</th><th class="num">Fwd P/E</th><th class="num">Debt/Eq %</th><th class="num">12-1m</th><th>Buy zone</th><th></th><th>Why not</th></tr></thead><tbody><tr><td class="num mono">1</td><td class="tk"><b>MRK</b></td><td class="dim" style="font-size:11px">Healthcare</td><td class="num mono"><b>74</b></td><td class="num mono">52</td><td class="num mono">83</td><td class="num mono">86</td><td class="num mono">5%</td><td class="num mono">35%</td><td class="num mono">4.1%</td><td class="num mono">15.6</td><td class="num mono">120</td><td class="num mono">50%</td><td>✓</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">2</td><td class="tk"><b>ALL</b></td><td class="dim" style="font-size:11px">Financial Services</td><td class="num mono"><b>71</b></td><td class="num mono">55</td><td class="num mono">90</td><td class="num mono">68</td><td class="num mono">39%</td><td class="num mono">22%</td><td class="num mono">13.6%</td><td class="num mono">9.2</td><td class="num mono">—</td><td class="num mono">26%</td><td>✓</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">3</td><td class="tk"><b>ABBV</b></td><td class="dim" style="font-size:11px">Healthcare</td><td class="num mono"><b>66</b></td><td class="num mono">74</td><td class="num mono">44</td><td class="num mono">81</td><td class="num mono">—</td><td class="num mono">37%</td><td class="num mono">3.4%</td><td class="num mono">17.9</td><td class="num mono">—</td><td class="num mono">31%</td><td>✓</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">4</td><td class="tk"><b>ABNB</b></td><td class="dim" style="font-size:11px">Consumer Cyclical</td><td class="num mono"><b>63</b></td><td class="num mono">70</td><td class="num mono">25</td><td class="num mono">94</td><td class="num mono">36%</td><td class="num mono">22%</td><td class="num mono">2.9%</td><td class="num mono">29.3</td><td class="num mono">27</td><td class="num mono">56%</td><td>extended</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">5</td><td class="tk"><b>ADP</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>62</b></td><td class="num mono">59</td><td class="num mono">57</td><td class="num mono">72</td><td class="num mono">79%</td><td class="num mono">27%</td><td class="num mono">5.2%</td><td class="num mono">23.5</td><td class="num mono">110</td><td class="num mono">17%</td><td>extended</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">6</td><td class="tk"><b>MSFT</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>59</b></td><td class="num mono">65</td><td class="num mono">43</td><td class="num mono">69</td><td class="num mono">34%</td><td class="num mono">47%</td><td class="num mono">0.1%</td><td class="num mono">18.6</td><td class="num mono">28</td><td class="num mono">11%</td><td>✓</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">7</td><td class="tk"><b>TXN</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>59</b></td><td class="num mono">68</td><td class="num mono">37</td><td class="num mono">71</td><td class="num mono">40%</td><td class="num mono">41%</td><td class="num mono">1.9%</td><td class="num mono">23.1</td><td class="num mono">71</td><td class="num mono">63%</td><td>✓</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">8</td><td class="tk"><b>AAPL</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>56</b></td><td class="num mono">62</td><td class="num mono">33</td><td class="num mono">72</td><td class="num mono">—</td><td class="num mono">33%</td><td class="num mono">2.1%</td><td class="num mono">32.6</td><td class="num mono">84</td><td class="num mono">26%</td><td>✓</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">9</td><td class="tk"><b>FTNT</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>54</b></td><td class="num mono">80</td><td class="num mono">26</td><td class="num mono">55</td><td class="num mono">—</td><td class="num mono">33%</td><td class="num mono">1.9%</td><td class="num mono">45.1</td><td class="num mono">25</td><td class="num mono">47%</td><td>extended</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">10</td><td class="tk"><b>BLK</b></td><td class="dim" style="font-size:11px">Financial Services</td><td class="num mono"><b>53</b></td><td class="num mono">54</td><td class="num mono">42</td><td class="num mono">64</td><td class="num mono">12%</td><td class="num mono">37%</td><td class="num mono">4.9%</td><td class="num mono">17.2</td><td class="num mono">—</td><td class="num mono">14%</td><td>✓</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">11</td><td class="tk"><b>MNST</b></td><td class="dim" style="font-size:11px">Consumer Defensive</td><td class="num mono"><b>49</b></td><td class="num mono">66</td><td class="num mono">28</td><td class="num mono">53</td><td class="num mono">25%</td><td class="num mono">30%</td><td class="num mono">1.7%</td><td class="num mono">33.1</td><td class="num mono">1</td><td class="num mono">23%</td><td>✓</td><td><span class="lbl take">Eligible</span></td><td class="prob"></td></tr><tr><td class="num mono">12</td><td class="tk"><b>SNDK</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>81</b></td><td class="num mono">95</td><td class="num mono">98</td><td class="num mono">50</td><td class="num mono">—</td><td class="num mono">73%</td><td class="num mono">11.2%</td><td class="num mono">2.5</td><td class="num mono">1</td><td class="num mono">293%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">below its 200-day average</td></tr><tr><td class="num mono">13</td><td class="tk"><b>MU</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>77</b></td><td class="num mono">91</td><td class="num mono">85</td><td class="num mono">56</td><td class="num mono">88%</td><td class="num mono">75%</td><td class="num mono">3.5%</td><td class="num mono">3.6</td><td class="num mono">4</td><td class="num mono">197%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">below its 200-day average</td></tr><tr><td class="num mono">14</td><td class="tk"><b>TSM</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>73</b></td><td class="num mono">79</td><td class="num mono">87</td><td class="num mono">52</td><td class="num mono">42%</td><td class="num mono">58%</td><td class="num mono">61.5%</td><td class="num mono">14.0</td><td class="num mono">15</td><td class="num mono">29%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">below its 200-day average</td></tr><tr><td class="num mono">15</td><td class="tk"><b>BDX</b></td><td class="dim" style="font-size:11px">Healthcare</td><td class="num mono"><b>72</b></td><td class="num mono">36</td><td class="num mono">89</td><td class="num mono">92</td><td class="num mono">6%</td><td class="num mono">17%</td><td class="num mono">8.0%</td><td class="num mono">14.4</td><td class="num mono">68</td><td class="num mono">44%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">quality 36 &lt; 50</td></tr><tr><td class="num mono">16</td><td class="tk"><b>WSM</b></td><td class="dim" style="font-size:11px">Consumer Cyclical</td><td class="num mono"><b>70</b></td><td class="num mono">53</td><td class="num mono">72</td><td class="num mono">86</td><td class="num mono">57%</td><td class="num mono">18%</td><td class="num mono">4.7%</td><td class="num mono">17.5</td><td class="num mono">70</td><td class="num mono">46%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">below its 200-day average</td></tr><tr><td class="num mono">17</td><td class="tk"><b>OXY</b></td><td class="dim" style="font-size:11px">Energy</td><td class="num mono"><b>68</b></td><td class="num mono">56</td><td class="num mono">91</td><td class="num mono">57</td><td class="num mono">13%</td><td class="num mono">29%</td><td class="num mono">9.2%</td><td class="num mono">10.1</td><td class="num mono">29</td><td class="num mono">35%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">below its 200-day average</td></tr><tr><td class="num mono">18</td><td class="tk"><b>BKNG</b></td><td class="dim" style="font-size:11px">Consumer Cyclical</td><td class="num mono"><b>65</b></td><td class="num mono">83</td><td class="num mono">83</td><td class="num mono">30</td><td class="num mono">—</td><td class="num mono">33%</td><td class="num mono">6.7%</td><td class="num mono">12.5</td><td class="num mono">—</td><td class="num mono">-21%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">momentum 30 &lt; 50; below its 200-day average</td></tr><tr><td class="num mono">19</td><td class="tk"><b>TGT</b></td><td class="dim" style="font-size:11px">Consumer Defensive</td><td class="num mono"><b>65</b></td><td class="num mono">28</td><td class="num mono">78</td><td class="num mono">90</td><td class="num mono">29%</td><td class="num mono">5%</td><td class="num mono">3.3%</td><td class="num mono">16.9</td><td class="num mono">104</td><td class="num mono">78%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">quality 28 &lt; 50</td></tr><tr><td class="num mono">20</td><td class="tk"><b>NVDA</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>65</b></td><td class="num mono">87</td><td class="num mono">81</td><td class="num mono">27</td><td class="num mono">—</td><td class="num mono">66%</td><td class="num mono">3.2%</td><td class="num mono">7.6</td><td class="num mono">14</td><td class="num mono">-4%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">momentum 27 &lt; 50; below its 200-day average</td></tr><tr><td class="num mono">21</td><td class="tk"><b>CRM</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>65</b></td><td class="num mono">57</td><td class="num mono">87</td><td class="num mono">50</td><td class="num mono">19%</td><td class="num mono">21%</td><td class="num mono">12.7%</td><td class="num mono">10.6</td><td class="num mono">103</td><td class="num mono">-17%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">momentum 50 &lt; 50; below its 200-day average</td></tr><tr><td class="num mono">22</td><td class="tk"><b>WDC</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>65</b></td><td class="num mono">74</td><td class="num mono">71</td><td class="num mono">49</td><td class="num mono">—</td><td class="num mono">41%</td><td class="num mono">2.4%</td><td class="num mono">7.7</td><td class="num mono">10</td><td class="num mono">71%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">momentum 49 &lt; 50; below its 200-day average</td></tr><tr><td class="num mono">23</td><td class="tk"><b>DAL</b></td><td class="dim" style="font-size:11px">Industrials</td><td class="num mono"><b>65</b></td><td class="num mono">22</td><td class="num mono">95</td><td class="num mono">77</td><td class="num mono">16%</td><td class="num mono">7%</td><td class="num mono">4.6%</td><td class="num mono">11.0</td><td class="num mono">89</td><td class="num mono">37%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">quality 22 &lt; 50</td></tr><tr><td class="num mono">24</td><td class="tk"><b>HPE</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>64</b></td><td class="num mono">30</td><td class="num mono">89</td><td class="num mono">73</td><td class="num mono">17%</td><td class="num mono">11%</td><td class="num mono">7.2%</td><td class="num mono">7.7</td><td class="num mono">68</td><td class="num mono">99%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">quality 30 &lt; 50</td></tr><tr><td class="num mono">25</td><td class="tk"><b>MA</b></td><td class="dim" style="font-size:11px">Financial Services</td><td class="num mono"><b>64</b></td><td class="num mono">96</td><td class="num mono">19</td><td class="num mono">76</td><td class="num mono">—</td><td class="num mono">60%</td><td class="num mono">2.9%</td><td class="num mono">28.7</td><td class="num mono">—</td><td class="num mono">21%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">value 19 &lt; 25 (expensive for its sector)</td></tr><tr><td class="num mono">26</td><td class="tk"><b>AMGN</b></td><td class="dim" style="font-size:11px">Healthcare</td><td class="num mono"><b>63</b></td><td class="num mono">61</td><td class="num mono">39</td><td class="num mono">90</td><td class="num mono">78%</td><td class="num mono">34%</td><td class="num mono">2.9%</td><td class="num mono">18.8</td><td class="num mono">376</td><td class="num mono">45%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">debt/equity 376% &gt; 200%</td></tr><tr><td class="num mono">27</td><td class="tk"><b>PYPL</b></td><td class="dim" style="font-size:11px">Financial Services</td><td class="num mono"><b>63</b></td><td class="num mono">40</td><td class="num mono">83</td><td class="num mono">67</td><td class="num mono">24%</td><td class="num mono">18%</td><td class="num mono">9.9%</td><td class="num mono">9.2</td><td class="num mono">—</td><td class="num mono">-2%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">quality 40 &lt; 50</td></tr><tr><td class="num mono">28</td><td class="tk"><b>V</b></td><td class="dim" style="font-size:11px">Financial Services</td><td class="num mono"><b>62</b></td><td class="num mono">94</td><td class="num mono">13</td><td class="num mono">80</td><td class="num mono">64%</td><td class="num mono">66%</td><td class="num mono">2.6%</td><td class="num mono">25.2</td><td class="num mono">—</td><td class="num mono">29%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">value 13 &lt; 25 (expensive for its sector)</td></tr><tr><td class="num mono">29</td><td class="tk"><b>ADSK</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>61</b></td><td class="num mono">72</td><td class="num mono">65</td><td class="num mono">47</td><td class="num mono">55%</td><td class="num mono">28%</td><td class="num mono">6.6%</td><td class="num mono">16.4</td><td class="num mono">123</td><td class="num mono">-13%</td><td>✓</td><td><span class="lbl bench">No</span></td><td class="prob">momentum 47 &lt; 50</td></tr><tr><td class="num mono">30</td><td class="tk"><b>ADI</b></td><td class="dim" style="font-size:11px">Technology</td><td class="num mono"><b>61</b></td><td class="num mono">65</td><td class="num mono">56</td><td class="num mono">63</td><td class="num mono">15%</td><td class="num mono">39%</td><td class="num mono">2.8%</td><td class="num mono">16.8</td><td class="num mono">35</td><td class="num mono">41%</td><td>extended</td><td><span class="lbl bench">No</span></td><td class="prob">below its 200-day average</td></tr></tbody></table></div></details>
+
+  <details class="panel" id="pos-evidence" open style="--pc:#1F3A5F"><summary><span class="p-title">Evidence</span>
+  <span class="p-desc">Backtest of the price part of the rules on your universe, against SPY and the equal-weight universe.</span></summary>
+  <div class="panel-body"><div class="caveat" style="margin-bottom:6px">2022-12-12 → 2026-12-09, 230 of your stocks, monthly checks executed at the next open, 0.1% cost per side.</div><table class="ev"><thead><tr><th>Version</th><th>Return</th><th>CAGR</th><th>Max DD</th><th>Sharpe</th><th>Last 12m</th><th>Trades/yr</th><th>Win</th><th>Avg position</th></tr></thead><tbody><tr class="hl"><td>Strategy rules (price part)</td><td><span class="pos">+29%</span></td><td><span class="pos">+6.5%</span></td><td>-11%</td><td>0.57</td><td><span class="pos">+10%</span></td><td>46</td><td>43%</td><td><span class="pos">+1.8%</span></td></tr><tr class=""><td>Same ranking, no trend / market / stop rules</td><td><span class="pos">+37%</span></td><td><span class="pos">+8.1%</span></td><td>-12%</td><td>0.66</td><td><span class="pos">+10%</span></td><td>46</td><td>56%</td><td><span class="pos">+3.1%</span></td></tr><tr class=""><td>SPY buy &amp; hold</td><td><span class="pos">+82%</span></td><td><span class="pos">+16.1%</span></td><td>-19%</td><td>1.05</td><td><span class="pos">+6%</span></td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td>Your universe, equal weight</td><td><span class="pos">+131%</span></td><td><span class="pos">+23.4%</span></td><td>-21%</td><td>1.34</td><td><span class="pos">+16%</span></td><td>—</td><td>—</td><td>—</td></tr></tbody></table><ul class="checklist"><li>Beats SPY: <span class="neg">no</span></li><li>Beats your equal-weight universe (the fairer yardstick): <span class="neg">no</span></li><li>Shallower worst drawdown than SPY: <span class="pos">yes</span></li></ul><p class="caveat">What this can and cannot show. The backtest replays the <b>price part</b> of the rules (12-1 and 6-1 month momentum, low volatility standing in for quality, the 200-day trend rules, the −15% stop, quarterly re-ranks with the top-25 hysteresis, the buy zone). Point-in-time fundamentals are not available for free, so the quality and value filters are not in the test; their support comes from decades of published research (below), and the live model portfolio above is their real test from today. The universe is today's list (survivorship bias flatters everything, the equal-weight universe included), and prices are not dividend-adjusted.</p></div></details>
+
+  <details class="panel" style="--pc:#1F3A5F"><summary><span class="p-title">The rules</span><span class="p-desc">What the strategy does and
+  why.</span></summary><div class="panel-body" style="font-size:13px;line-height:1.55">
+  <p><b>1 · Financially solid (hard gate).</b> Market cap ≥ $2B, positive free cash flow, positive operating margin, positive trailing EPS,
+  debt/equity ≤ 200% (not applied to banks, insurers and REITs). Missing data fails the gate.</p>
+  <p><b>2 · Quality score</b> (percentile): ROE, ROA, gross margin, operating margin, free-cash-flow margin and low leverage. Must be ≥ 50.
+  Profitable companies earn more per unit of risk (Novy-Marx 2013, gross profitability; Asness, Frazzini &amp; Pedersen, quality minus junk).</p>
+  <p><b>3 · Value score</b>: free-cash-flow yield, forward earnings yield, EBITDA / enterprise value and today's P/E against the stock's own
+  history, ranked within its sector. Must be ≥ 25 (not in the most expensive quarter). Value and momentum are negatively
+  correlated, so the mix is steadier than either (Asness, Moskowitz &amp; Pedersen 2013).</p>
+  <p><b>4 · Momentum score</b>: 12-1 and 6-1 month returns (skipping the last month). Must be ≥ 50. Stops you buying cheap stocks
+  that keep falling (Jegadeesh &amp; Titman 1993).</p>
+  <p><b>5 · Trend and market filters.</b> Buy only above the 200-day average and only while SPY is above its own; sell a holding that closes
+  below its 200-day at a monthly check (Faber 2007). Every position has a resting −15% stop (Han, Zhou &amp; Zhu 2016: stops
+  cut momentum crashes).</p>
+  <p><b>6 · Buying at the right price.</b> New buys only inside the buy zone: no more than 8% above the 50-day average.
+  Extended names go "on deck" until they pull back.</p>
+  <p><b>7 · Schedule.</b> 10 equal positions of $333 (the −15% stop then costs ≤ $50). Full re-rank in Jan, Apr, Jul,
+  Oct: sell what no longer passes or fell out of the top 25 (hysteresis keeps turnover and taxes low), buy the best
+  eligible names in the buy zone. Monthly check in between: trend exits and refills only. Nothing else; no daily watching.</p>
+  </div></details>
+
+  <details class="research" id="reference"><summary>Reference screens (older, not used by the strategy) <span class="s">· moved here from the
+  swing page</span></summary><h3 class="subsection">Quality at a fair price (older screen)</h3>
+<table class="candidates">
+  <thead><tr>
+    <th>Ticker</th><th class="num">Score</th><th>Valuation</th><th class="num">Fwd P/E</th><th class="num">PEG</th>
+    <th class="num">FCF yield</th><th class="num">ROE</th><th class="num">Net margin</th><th class="num">Rev growth</th>
+    <th class="num">Debt/Eq</th><th class="num">Mkt cap</th><th class="num">vs 200 SMA</th><th class="num">RSI</th>
+    <th class="num">Current</th><th class="num">Add zone (50 SMA)</th><th class="num">Stop</th>
+    <th class="num">Target</th><th>Sector</th>
+  </tr></thead>
+  <tbody>
+<tr>
+  <td class="ticker">NXPI<span class="st st-open" title="Logged 2026-12-07: buy-limit entry 258.26, SL 242.12, TP1 290.54, TP2 339.95 → Open, result +1.5%">Open +1.5%</span><span class="plan"><span class="k">Buy-limit</span> 262.06 · <span class="k">SL</span> 242.36 · <span class="k">TP</span> 301.46 / 339.95 · <span class="k">risk</span> 7.5%</span><span class="liq t-vh" title="Liquidity Very high: avg 4.8M shares/day, $1.2B/day. Keeping a position under 1% of ADV ($12.3M) avoids moving the price."><b>Very high</b> · 4.8M sh · $1.2B/d · 1% ADV $12.3M</span></td>
+  <td class="score score-hi num mono">108</td>
+  <td><span class="tag ">Fair</span></td>
+  <td class="num mono">14.1</td>
+  <td class="num mono">1.29</td>
+  <td class="num mono">6.3%</td>
+  <td class="num mono">29%</td>
+  <td class="num mono">23%</td>
+  <td class="num mono">19%</td>
+  <td class="num mono">0.88×</td>
+  <td class="num mono">$65.1B</td>
+  <td class="num mono">+4.9%</td>
+  <td class="num mono">52</td>
+  <td class="num mono">262.06</td>
+  <td class="num mono">249.01</td>
+  <td class="num mono">242.36</td>
+  <td class="num mono">339.95</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">PGR<span class="st st-open" title="Logged 2026-12-03: buy-limit entry 228.37, SL 206.0, TP1 273.11, TP2 295.48 → Open, result +1.1%">Open +1.1%</span><span class="plan"><span class="k">Buy-limit</span> 230.86 · <span class="k">SL</span> 206.51 · <span class="k">TP</span> 279.56 / 303.91 · <span class="k">risk</span> 10.6%</span><span class="liq t-vh" title="Liquidity Very high: avg 2.3M shares/day, $541.3M/day. Keeping a position under 1% of ADV ($5.4M) avoids moving the price."><b>Very high</b> · 2.3M sh · $541.3M/d · 1% ADV $5.4M</span></td>
+  <td class="score score-hi num mono">90</td>
+  <td><span class="tag pos">Undervalued</span></td>
+  <td class="num mono">14.4</td>
+  <td class="num mono">0.49</td>
+  <td class="num mono">9.8%</td>
+  <td class="num mono">33%</td>
+  <td class="num mono">13%</td>
+  <td class="num mono">3%</td>
+  <td class="num mono">0.24×</td>
+  <td class="num mono">$132.4B</td>
+  <td class="num mono">+8.4%</td>
+  <td class="num mono">51</td>
+  <td class="num mono">230.86</td>
+  <td class="num mono">226.40</td>
+  <td class="num mono">206.51</td>
+  <td class="num mono">277.03</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">DAL<span class="st st-pend" title="Logged 2026-12-09: buy-limit entry 82.14, SL 76.41, TP1 93.6, TP2 95.68 → Pending">Pending</span><span class="plan"><span class="k">Buy-limit</span> 82.14 · <span class="k">SL</span> 76.41 · <span class="k">TP</span> 93.60 / 95.68 · <span class="k">risk</span> 7.0%</span><span class="liq t-vh" title="Liquidity Very high: avg 5.0M shares/day, $418.8M/day. Keeping a position under 1% of ADV ($4.2M) avoids moving the price."><b>Very high</b> · 5.0M sh · $418.8M/d · 1% ADV $4.2M</span></td>
+  <td class="score score-hi num mono">82</td>
+  <td><span class="tag ">Fair</span></td>
+  <td class="num mono">11.0</td>
+  <td class="num mono">1.86</td>
+  <td class="num mono">4.6%</td>
+  <td class="num mono">16%</td>
+  <td class="num mono">5%</td>
+  <td class="num mono">21%</td>
+  <td class="num mono">0.89×</td>
+  <td class="num mono">$53.7B</td>
+  <td class="num mono">+4.3%</td>
+  <td class="num mono">48</td>
+  <td class="num mono">82.14</td>
+  <td class="num mono">82.70</td>
+  <td class="num mono">76.41</td>
+  <td class="num mono">95.68</td>
+  <td><span class="dim">Industrials</span></td>
+</tr>
+<tr>
+  <td class="ticker">CB<span class="st st-open" title="Logged 2026-12-03: buy-limit entry 373.87, SL 330.43, TP1 460.75, TP2 504.19 → Open, result -0.5%">Open -0.5%</span><span class="plan"><span class="k">Buy-limit</span> 372.12 · <span class="k">SL</span> 331.29 · <span class="k">TP</span> 453.78 / 494.61 · <span class="k">risk</span> 11.0%</span><span class="liq t-vh" title="Liquidity Very high: avg 1.7M shares/day, $634.5M/day. Keeping a position under 1% of ADV ($6.3M) avoids moving the price."><b>Very high</b> · 1.7M sh · $634.5M/d · 1% ADV $6.3M</span></td>
+  <td class="score score-hi num mono">79</td>
+  <td><span class="tag ">Fair</span></td>
+  <td class="num mono">12.5</td>
+  <td class="num mono">1.72</td>
+  <td class="num mono">8.0%</td>
+  <td class="num mono">14%</td>
+  <td class="num mono">18%</td>
+  <td class="num mono">0%</td>
+  <td class="num mono">0.33×</td>
+  <td class="num mono">$140.5B</td>
+  <td class="num mono">+9.0%</td>
+  <td class="num mono">51</td>
+  <td class="num mono">372.12</td>
+  <td class="num mono">361.78</td>
+  <td class="num mono">331.29</td>
+  <td class="num mono">446.54</td>
+  <td><span class="dim">Financial Services</span></td>
+</tr></tbody>
+</table>
+<p class="dim" style="font-size:11px;margin-top:6px;">
+  Positional ideas (weeks to months): profitable, cash-generative, moderately levered companies at PEG ≤ 2 (or forward P/E ≤ 30
+  when PEG is unavailable), in a long-term uptrend but not stretched: ≤ 15% above the 200 SMA, ≤ 8% above the 50 SMA, RSI ≤ 65.
+  Add zone = the 50 SMA, where pullbacks often find buyers. Stop = 3% under the 200 SMA. Target = 52-week high (or +20%).
+  Fundamentals come from Yahoo Finance (refreshed weekly) and can be stale or wrong: verify in the company's filings before
+  committing capital.
+</p>
+<h3 class="subsection">Golden cross 20/200 with quality</h3><div class="empty">No fresh golden crosses in fundamentally sound, fairly valued names (or their fundamentals are still being cached).</div><h3 class="subsection">Fair value vs own history &amp; golden cross 50/200</h3>
+<div style="overflow-x:auto">
+<table class="candidates">
+  <thead><tr><th>Ticker</th><th>Type</th><th class="num">Score</th><th>Valuation</th>
+  <th class="num">Fwd P/E vs own history</th><th class="num">Trailing P/E<br>PEG</th>
+  <th class="num">ROE · margin<br>FCF · rev · D/E</th><th class="num">50/200<br>cross</th><th class="num">vs 200<br>SMA</th>
+  <th class="num">Entry</th><th class="num">SL<br>risk</th><th class="num">TP1 (2R)<br>TP2</th>
+  <th class="num">Fair price<br>upside</th><th>Sector</th></tr></thead>
+  <tbody>
+<tr>
+  <td class="ticker">COP<span class="st st-open" title="Logged 2026-12-03: buy-limit entry 137.51, SL 128.5, TP1 155.53, TP2 164.55 → Open, result -1.0%">Open -1.0%</span><span class="plan"><span class="k">Buy-limit</span> 136.12 · <span class="k">SL</span> 129.12 · <span class="k">TP</span> 150.11 / 157.11 · <span class="k">risk</span> 5.1%</span><span class="liq t-vh" title="Liquidity Very high: avg 6.3M shares/day, $859.2M/day. Keeping a position under 1% of ADV ($8.6M) avoids moving the price."><b>Very high</b> · 6.3M sh · $859.2M/d · 1% ADV $8.6M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">66<br><span class="dim nw" style="font-size:10px">P/E 25.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>11.8</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">14.3<br><span class="dim nw" style="font-size:10px">PEG 0.63</span></td>
+  <td class="num mono nw">18% · 17%<br><span class="dim nw" style="font-size:10px">FCF 7.1% · rev 29% · D/E 0.35×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+8.3%</td>
+  <td class="num mono nw">↓136.12<br><span class="dim nw" style="font-size:10px">now 136.12</span></td>
+  <td class="num mono nw">129.12<br><span class="dim nw" style="font-size:10px">5.1%</span></td>
+  <td class="num mono nw">150.11<br><span class="dim nw" style="font-size:10px">157.11</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">PDD<span class="st st-open" title="Logged 2026-12-07: buy-limit entry 86.68, SL 78.19, TP1 103.67, TP2 112.16 → Open, result +2.8%">Open +2.8%</span><span class="plan"><span class="k">Buy-limit</span> 89.12 · <span class="k">SL</span> 80.58 · <span class="k">TP</span> 106.20 / 114.74 · <span class="k">risk</span> 9.6%</span><span class="liq t-vh" title="Liquidity Very high: avg 8.9M shares/day, $756.4M/day. Keeping a position under 1% of ADV ($7.6M) avoids moving the price."><b>Very high</b> · 8.9M sh · $756.4M/d · 1% ADV $7.6M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">65<br><span class="dim nw" style="font-size:10px">P/E 25.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>6.9</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">9.6<br><span class="dim nw" style="font-size:10px">PEG 0.37</span></td>
+  <td class="num mono nw">21% · 20%<br><span class="dim nw" style="font-size:10px">FCF 44.6% · rev 0% · D/E 0.01×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+1.0%</td>
+  <td class="num mono nw">↓89.12<br><span class="dim nw" style="font-size:10px">now 89.12</span></td>
+  <td class="num mono nw">80.58<br><span class="dim nw" style="font-size:10px">9.6%</span></td>
+  <td class="num mono nw">106.20<br><span class="dim nw" style="font-size:10px">114.74</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">EOG<span class="st st-open" title="Logged 2026-12-03: buy-limit entry 149.75, SL 141.26, TP1 166.74, TP2 173.51 → Open, result +0.2%">Open +0.2%</span><span class="plan"><span class="k">Buy-limit</span> 150.11 · <span class="k">SL</span> 141.93 · <span class="k">TP</span> 166.46 / 174.64 · <span class="k">risk</span> 5.5%</span><span class="liq t-vh" title="Liquidity Very high: avg 3.6M shares/day, $536.7M/day. Keeping a position under 1% of ADV ($5.4M) avoids moving the price."><b>Very high</b> · 3.6M sh · $536.7M/d · 1% ADV $5.4M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">65<br><span class="dim nw" style="font-size:10px">P/E 20.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>8.8</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">9.7<br><span class="dim nw" style="font-size:10px">PEG 0.39</span></td>
+  <td class="num mono nw">26% · 28%<br><span class="dim nw" style="font-size:10px">FCF 7.2% · rev 43% · D/E 0.25×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+5.7%</td>
+  <td class="num mono nw">↓150.11<br><span class="dim nw" style="font-size:10px">now 150.11</span></td>
+  <td class="num mono nw">141.93<br><span class="dim nw" style="font-size:10px">5.5%</span></td>
+  <td class="num mono nw">166.46<br><span class="dim nw" style="font-size:10px">174.64</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">VLO<span class="st st-open" title="Logged 2026-12-04: buy-limit entry 356.38, SL 314.63, TP1 439.88, TP2 481.62 → Open, result -2.5%">Open -2.5%</span><span class="plan"><span class="k">Buy-limit</span> 347.56 · <span class="k">SL</span> 307.73 · <span class="k">TP</span> 427.22 / 467.05 · <span class="k">risk</span> 11.5%</span><span class="liq t-vh" title="Liquidity Very high: avg 2.5M shares/day, $868.9M/day. Keeping a position under 1% of ADV ($8.7M) avoids moving the price."><b>Very high</b> · 2.5M sh · $868.9M/d · 1% ADV $8.7M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">61<br><span class="dim nw" style="font-size:10px">P/E 20.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>6.9</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">8.0<br><span class="dim nw" style="font-size:10px">PEG 0.56</span></td>
+  <td class="num mono nw">47% · 9%<br><span class="dim nw" style="font-size:10px">FCF 12.9% · rev 46% · D/E 0.35×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+13.1%</td>
+  <td class="num mono nw">↓347.56<br><span class="dim nw" style="font-size:10px">now 347.56</span></td>
+  <td class="num mono nw">307.73<br><span class="dim nw" style="font-size:10px">11.5%</span></td>
+  <td class="num mono nw">427.22<br><span class="dim nw" style="font-size:10px">467.05</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">CVX<span class="st st-open" title="Logged 2026-12-04: buy-limit entry 212.31, SL 201.23, TP1 234.46, TP2 245.54 → Open, result +0.0%">Open +0.0%</span><span class="plan"><span class="k">Buy-limit</span> 212.37 · <span class="k">SL</span> 201.23 · <span class="k">TP</span> 234.64 / 245.78 · <span class="k">risk</span> 5.2%</span><span class="liq t-vh" title="Liquidity Very high: avg 7.8M shares/day, $1.6B/day. Keeping a position under 1% of ADV ($16.5M) avoids moving the price."><b>Very high</b> · 7.8M sh · $1.6B/d · 1% ADV $16.5M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">60<br><span class="dim nw" style="font-size:10px">P/E 21.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>12.8</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">15.8<br><span class="dim nw" style="font-size:10px">PEG 0.73</span></td>
+  <td class="num mono nw">14% · 12%<br><span class="dim nw" style="font-size:10px">FCF 6.3% · rev 35% · D/E 0.17×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+7.1%</td>
+  <td class="num mono nw">↓212.37<br><span class="dim nw" style="font-size:10px">now 212.37</span></td>
+  <td class="num mono nw">201.23<br><span class="dim nw" style="font-size:10px">5.2%</span></td>
+  <td class="num mono nw">234.64<br><span class="dim nw" style="font-size:10px">245.78</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">PSX<span class="st st-open" title="Logged 2026-12-07: buy-limit entry 250.15, SL 226.22, TP1 298.0, TP2 321.93 → Open, result -0.2%">Open -0.2%</span><span class="plan"><span class="k">Buy-limit</span> 249.67 · <span class="k">SL</span> 226.22 · <span class="k">TP</span> 296.56 / 320.01 · <span class="k">risk</span> 9.4%</span><span class="liq t-vh" title="Liquidity Very high: avg 3.3M shares/day, $817.6M/day. Keeping a position under 1% of ADV ($8.2M) avoids moving the price."><b>Very high</b> · 3.3M sh · $817.6M/d · 1% ADV $8.2M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">60<br><span class="dim nw" style="font-size:10px">P/E 20.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>8.0</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">8.1<br><span class="dim nw" style="font-size:10px">PEG 0.34</span></td>
+  <td class="num mono nw">40% · 7%<br><span class="dim nw" style="font-size:10px">FCF 9.8% · rev 46% · D/E 0.52×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+17.4%</td>
+  <td class="num mono nw">↓249.67<br><span class="dim nw" style="font-size:10px">now 249.67</span></td>
+  <td class="num mono nw">226.22<br><span class="dim nw" style="font-size:10px">9.4%</span></td>
+  <td class="num mono nw">296.56<br><span class="dim nw" style="font-size:10px">320.01</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">XOM<span class="st st-open" title="Logged 2026-12-03: buy-limit entry 161.37, SL 153.54, TP1 177.04, TP2 187.28 → Open, result +1.2%">Open +1.2%</span><span class="plan"><span class="k">Buy-limit</span> 163.31 · <span class="k">SL</span> 153.54 · <span class="k">TP</span> 182.86 / 192.63 · <span class="k">risk</span> 6.0%</span><span class="liq t-vh" title="Liquidity Very high: avg 13.6M shares/day, $2.2B/day. Keeping a position under 1% of ADV ($22.1M) avoids moving the price."><b>Very high</b> · 13.6M sh · $2.2B/d · 1% ADV $22.1M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">59<br><span class="dim nw" style="font-size:10px">P/E 21.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>13.0</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">16.7<br><span class="dim nw" style="font-size:10px">PEG 0.30</span></td>
+  <td class="num mono nw">16% · 10%<br><span class="dim nw" style="font-size:10px">FCF 4.3% · rev 33% · D/E 0.13×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+3.7%</td>
+  <td class="num mono nw">↓163.31<br><span class="dim nw" style="font-size:10px">now 163.31</span></td>
+  <td class="num mono nw">153.54<br><span class="dim nw" style="font-size:10px">6.0%</span></td>
+  <td class="num mono nw">182.86<br><span class="dim nw" style="font-size:10px">192.63</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">MPC<span class="st st-open" title="Logged 2026-12-08: buy-limit entry 362.08, SL 331.22, TP1 423.8, TP2 454.66 → Open, result +1.1%">Open +1.1%</span><span class="plan"><span class="k">Buy-limit</span> 365.90 · <span class="k">SL</span> 331.22 · <span class="k">TP</span> 435.26 / 469.94 · <span class="k">risk</span> 9.5%</span><span class="liq t-vh" title="Liquidity Very high: avg 2.3M shares/day, $854.8M/day. Keeping a position under 1% of ADV ($8.5M) avoids moving the price."><b>Very high</b> · 2.3M sh · $854.8M/d · 1% ADV $8.5M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">58<br><span class="dim nw" style="font-size:10px">P/E 20.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>6.5</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">7.3<br><span class="dim nw" style="font-size:10px">PEG 0.06</span></td>
+  <td class="num mono nw">60% · 8%<br><span class="dim nw" style="font-size:10px">FCF 16.1% · rev 61% · D/E 1.15×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+15.6%</td>
+  <td class="num mono nw">↓365.90<br><span class="dim nw" style="font-size:10px">now 365.90</span></td>
+  <td class="num mono nw">331.22<br><span class="dim nw" style="font-size:10px">9.5%</span></td>
+  <td class="num mono nw">435.26<br><span class="dim nw" style="font-size:10px">469.94</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">BR<span class="st st-open" title="Logged 2026-12-08: buy-limit entry 196.54, SL 180.24, TP1 229.14, TP2 245.45 → Open, result -0.2%">Open -0.2%</span><span class="plan"><span class="k">Buy-limit</span> 196.15 · <span class="k">SL</span> 180.28 · <span class="k">TP</span> 227.88 / 243.75 · <span class="k">risk</span> 8.1%</span><span class="liq t-vh" title="Liquidity Very high: avg 1.2M shares/day, $217.5M/day. Keeping a position under 1% of ADV ($2.2M) avoids moving the price."><b>Very high</b> · 1.2M sh · $217.5M/d · 1% ADV $2.2M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">53<br><span class="dim nw" style="font-size:10px">P/E 21.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>16.9</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">20.7<br><span class="dim nw" style="font-size:10px">PEG 1.41</span></td>
+  <td class="num mono nw">40% · 14%<br><span class="dim nw" style="font-size:10px">FCF 6.1% · rev 5% · D/E 1.39×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+18.6%</td>
+  <td class="num mono nw">↓196.15<br><span class="dim nw" style="font-size:10px">now 196.15</span></td>
+  <td class="num mono nw">180.28<br><span class="dim nw" style="font-size:10px">8.1%</span></td>
+  <td class="num mono nw">227.88<br><span class="dim nw" style="font-size:10px">243.75</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr>
+<tr>
+  <td class="ticker">MSFT<span class="st st-open" title="Logged 2026-12-03: buy-limit entry 467.11, SL 444.24, TP1 512.86, TP2 653.95 → Open, result -2.0%">Open -2.0%</span><span class="plan"><span class="k">Buy-limit</span> 457.89 · <span class="k">SL</span> 433.73 · <span class="k">TP</span> 506.21 / 530.37 · <span class="k">risk</span> 5.3%</span><span class="liq t-vh" title="Liquidity Very high: avg 27.3M shares/day, $13.4B/day. Keeping a position under 1% of ADV ($133.7M) avoids moving the price."><b>Very high</b> · 27.3M sh · $13.4B/d · 1% ADV $133.7M</span></td>
+  <td><span class="vt vt-fair">Fair value</span></td>
+  <td class="score score-mid num mono nw">51<br><span class="dim nw" style="font-size:10px">P/E 16.0/55</span></td>
+  <td class="nw"><span class="tag ">No reliable history</span></td>
+  <td class="num mono nw"><b>18.6</b><br><span class="dim nw" style="font-size:10px">no reliable history (EPS unstable / cyclical)</span></td>
+  <td class="num mono nw">23.5<br><span class="dim nw" style="font-size:10px">PEG 1.43</span></td>
+  <td class="num mono nw">34% · 41%<br><span class="dim nw" style="font-size:10px">FCF 0.1% · rev 19% · D/E 0.28×</span></td>
+  <td class="num mono nw">—</td>
+  <td class="num mono nw">+2.2%</td>
+  <td class="num mono nw">↓457.89<br><span class="dim nw" style="font-size:10px">now 457.89</span></td>
+  <td class="num mono nw">433.73<br><span class="dim nw" style="font-size:10px">5.3%</span></td>
+  <td class="num mono nw">506.21<br><span class="dim nw" style="font-size:10px">530.37</span></td>
+  <td class="num mono nw">—</td>
+  <td><span class="dim">Unknown</span></td>
+</tr></tbody>
+</table>
+</div>
+<p class="dim" style="font-size:11px;margin-top:6px;">Own historical P/E = median of (close at each fiscal year end ÷ that
+year's diluted EPS) over the last ~3 years plus today's trailing P/E; outliers (P/E &gt; 150, or 4× away from today's) are
+dropped. History is only used when annual EPS stayed positive and within 2× (no cyclicals or one-off swings), and forward
+P/E is only compared with it when analysts' forward EPS is 0.85–1.40× the reported (GAAP) trailing EPS; otherwise the
+comparison uses trailing P/E (same GAAP basis) at half weight. Fair price = EPS on the same basis × that historical P/E,
+capped at +40%. "No reliable history" rows count as fair only at a forward P/E ≤ 20 with comparable earnings bases.
+Golden-cross rows valued &gt; 1.5× their history are skipped.</p>
+</details>
+
+  <footer><div>Not investment advice. For personal research use.</div></footer>
+</div>
+</body>
+</html>

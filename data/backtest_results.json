@@ -1,0 +1,585 @@
+{
+ "run_date": "2026-12-10",
+ "config": "{\"gate\": {\"min_avg_r\": 0.15, \"min_edge_vs_random\": 0.1, \"min_oos_trades\": 10, \"min_pf\": 1.3, \"min_trades\": 30}, \"pos\": {\"cost_pct\": 0.1, \"keep_rank\": 25, \"m_min\": 50.0, \"max_de\": 200.0, \"min_mcap\": 2000000000.0, \"n_hold\": 10, \"position_usd\": 500.0, \"q_min\": 50.0, \"rebalance_months\": [1, 4, 7, 10], \"risk_usd\": 50.0, \"stop_pct\": 15.0, \"v_min\": 25.0, \"zone_above_sma50\": 8.0}, \"swing\": {\"base_len\": 15, \"base_max_depth\": 12.0, \"close_below_pivot\": 5.0, \"cost_pct\": 0.1, \"max_from_high\": 15.0, \"min_price\": 10.0, \"order_sessions\": 5, \"partial_frac\": 0.3333333333333333, \"partial_r\": 2.0, \"pb_max_hold\": 7, \"pb_rs_min\": 70.0, \"pb_rsi_max\": 10.0, \"pb_stop_atr\": 2.5, \"pb_stop_max_pct\": 10.0, \"pivot_near_high\": 8.0, \"rs_min\": 80.0, \"sma200_rising_lb\": 20, \"stop_limit_pct\": 1.5, \"stop_lookback\": 7, \"stop_max_pct\": 8.0, \"stop_min_atr\": 1.0, \"stop_min_pct\": 3.0, \"switch_caps\": {\"CAUTION\": 2, \"OFF\": 0, \"ON\": 4}, \"time_stop\": 15, \"time_stop_min_r\": 1.0, \"trail_ema_buffer\": 1.0}, \"v\": 1}",
+ "swing": {
+  "start": "2022-12-12",
+  "end": "2026-12-09",
+  "years": 3.99,
+  "oos_start": "2025-12-09",
+  "tickers": 230,
+  "cost_pct": 0.1,
+  "switch_days": {
+   "ON": 677,
+   "CAUTION": 218,
+   "OFF": 107
+  },
+  "strategies": {
+   "breakout": {
+    "signals": 2813,
+    "gated": {
+     "all": {
+      "trades": 131,
+      "open": 0,
+      "win_rate": 51.1,
+      "avg_r": 0.135,
+      "median_r": 0.013,
+      "pf": 1.31,
+      "total_r": 17.7,
+      "avg_hold": 16.7,
+      "best_r": 4.81,
+      "worst_r": -1.56,
+      "pnl_usd": 755.0,
+      "return_pct": 37.7,
+      "cagr_pct": 8.4,
+      "max_dd_pct": -11.1,
+      "capital": 2000.0
+     },
+     "in_sample": {
+      "trades": 93,
+      "open": 0,
+      "win_rate": 54.8,
+      "avg_r": 0.193,
+      "median_r": 0.118,
+      "pf": 1.46,
+      "total_r": 18.0,
+      "avg_hold": 17.5,
+      "best_r": 4.81,
+      "worst_r": -1.56,
+      "pnl_usd": 712.0,
+      "return_pct": 35.6,
+      "cagr_pct": 10.7,
+      "max_dd_pct": -11.1,
+      "capital": 2000.0
+     },
+     "out_of_sample": {
+      "trades": 38,
+      "open": 0,
+      "win_rate": 42.1,
+      "avg_r": -0.007,
+      "median_r": -0.173,
+      "pf": 0.98,
+      "total_r": -0.3,
+      "avg_hold": 14.7,
+      "best_r": 2.32,
+      "worst_r": -1.19,
+      "pnl_usd": 43.0,
+      "return_pct": 2.2,
+      "cagr_pct": 2.2,
+      "max_dd_pct": -11.5,
+      "capital": 2000.0
+     },
+     "baseline": {
+      "avg_r": 0.107,
+      "avg_r_p90": 0.207,
+      "return_pct": 29.1,
+      "win_rate": 43.3,
+      "seeds": 20
+     }
+    },
+    "recent_trades": [
+     {
+      "ticker": "PCTY",
+      "date": "2026-11-06",
+      "status": "Time exit",
+      "r": 0.61,
+      "held": 19
+     },
+     {
+      "ticker": "BDX",
+      "date": "2026-11-06",
+      "status": "Time exit",
+      "r": 0.17,
+      "held": 19
+     },
+     {
+      "ticker": "PAYC",
+      "date": "2026-10-09",
+      "status": "Trail exit",
+      "r": 1.03,
+      "held": 18
+     },
+     {
+      "ticker": "FFIV",
+      "date": "2026-10-09",
+      "status": "Stopped",
+      "r": -1.02,
+      "held": 3
+     },
+     {
+      "ticker": "PSX",
+      "date": "2026-10-02",
+      "status": "Time exit",
+      "r": 0.11,
+      "held": 17
+     },
+     {
+      "ticker": "TGT",
+      "date": "2026-10-02",
+      "status": "Expired",
+      "r": null,
+      "held": 0
+     },
+     {
+      "ticker": "TGT",
+      "date": "2026-09-25",
+      "status": "Expired",
+      "r": null,
+      "held": 0
+     },
+     {
+      "ticker": "MRK",
+      "date": "2026-09-25",
+      "status": "Expired",
+      "r": null,
+      "held": 0
+     },
+     {
+      "ticker": "TWLO",
+      "date": "2026-09-18",
+      "status": "Trail exit",
+      "r": 1.39,
+      "held": 17
+     },
+     {
+      "ticker": "TGT",
+      "date": "2026-09-18",
+      "status": "Expired",
+      "r": null,
+      "held": 0
+     },
+     {
+      "ticker": "EXPD",
+      "date": "2026-09-11",
+      "status": "Stopped",
+      "r": -1.04,
+      "held": 8
+     },
+     {
+      "ticker": "COP",
+      "date": "2026-09-11",
+      "status": "Stopped",
+      "r": -1.12,
+      "held": 3
+     },
+     {
+      "ticker": "SNOW",
+      "date": "2026-08-28",
+      "status": "Time exit",
+      "r": -0.19,
+      "held": 20
+     },
+     {
+      "ticker": "IBKR",
+      "date": "2026-08-21",
+      "status": "Stopped",
+      "r": -1.03,
+      "held": 15
+     },
+     {
+      "ticker": "ROST",
+      "date": "2026-08-14",
+      "status": "Expired",
+      "r": null,
+      "held": 0
+     }
+    ],
+    "ungated": {
+     "all": {
+      "trades": 152,
+      "open": 2,
+      "win_rate": 48.7,
+      "avg_r": 0.097,
+      "median_r": -0.043,
+      "pf": 1.22,
+      "total_r": 14.8,
+      "avg_hold": 17.2,
+      "best_r": 4.81,
+      "worst_r": -1.75,
+      "pnl_usd": 686.0,
+      "return_pct": 34.3,
+      "cagr_pct": 7.7,
+      "max_dd_pct": -10.7,
+      "capital": 2000.0
+     },
+     "in_sample": {
+      "trades": 109,
+      "open": 0,
+      "win_rate": 50.5,
+      "avg_r": 0.109,
+      "median_r": 0.0,
+      "pf": 1.25,
+      "total_r": 11.9,
+      "avg_hold": 17.9,
+      "best_r": 4.81,
+      "worst_r": -1.75,
+      "pnl_usd": 550.0,
+      "return_pct": 27.5,
+      "cagr_pct": 8.5,
+      "max_dd_pct": -10.7,
+      "capital": 2000.0
+     },
+     "out_of_sample": {
+      "trades": 43,
+      "open": 2,
+      "win_rate": 44.2,
+      "avg_r": 0.067,
+      "median_r": -0.211,
+      "pf": 1.14,
+      "total_r": 2.9,
+      "avg_hold": 15.3,
+      "best_r": 4.51,
+      "worst_r": -1.14,
+      "pnl_usd": 136.0,
+      "return_pct": 6.8,
+      "cagr_pct": 6.8,
+      "max_dd_pct": -10.9,
+      "capital": 2000.0
+     },
+     "baseline": {
+      "avg_r": 0.222,
+      "avg_r_p90": 0.33,
+      "return_pct": 65.1,
+      "win_rate": 47.0,
+      "seeds": 20
+     }
+    },
+    "verdict": {
+     "pass": false,
+     "checks": [
+      {
+       "ok": true,
+       "text": "131 closed trades (need >= 30)"
+      },
+      {
+       "ok": false,
+       "text": "average +0.14R per trade after costs (need >= 0.15R)"
+      },
+      {
+       "ok": true,
+       "text": "profit factor 1.31 (need >= 1.3)"
+      },
+      {
+       "ok": false,
+       "text": "beats random entries: +0.14R vs random +0.11R on average and +0.21R for the luckiest 10% of 20 random runs (need +0.1R and above the luckiest 10%)"
+      },
+      {
+       "ok": false,
+       "text": "last 12 months still positive: -0.01R over 38 trades"
+      }
+     ]
+    }
+   },
+   "pullback": {
+    "signals": 5456,
+    "gated": {
+     "all": {
+      "trades": 557,
+      "open": 0,
+      "win_rate": 64.1,
+      "avg_r": 0.046,
+      "median_r": 0.143,
+      "pf": 1.22,
+      "total_r": 25.5,
+      "avg_hold": 3.5,
+      "best_r": 2.13,
+      "worst_r": -1.91,
+      "pnl_usd": 1376.0,
+      "return_pct": 68.8,
+      "cagr_pct": 14.0,
+      "max_dd_pct": -11.9,
+      "capital": 2000.0
+     },
+     "in_sample": {
+      "trades": 395,
+      "open": 0,
+      "win_rate": 64.6,
+      "avg_r": 0.042,
+      "median_r": 0.143,
+      "pf": 1.21,
+      "total_r": 16.7,
+      "avg_hold": 3.6,
+      "best_r": 2.13,
+      "worst_r": -1.91,
+      "pnl_usd": 921.0,
+      "return_pct": 46.0,
+      "cagr_pct": 13.5,
+      "max_dd_pct": -11.9,
+      "capital": 2000.0
+     },
+     "out_of_sample": {
+      "trades": 162,
+      "open": 0,
+      "win_rate": 63.0,
+      "avg_r": 0.055,
+      "median_r": 0.144,
+      "pf": 1.26,
+      "total_r": 8.8,
+      "avg_hold": 3.3,
+      "best_r": 1.58,
+      "worst_r": -1.28,
+      "pnl_usd": 455.0,
+      "return_pct": 22.8,
+      "cagr_pct": 22.8,
+      "max_dd_pct": -13.5,
+      "capital": 2000.0
+     },
+     "baseline": {
+      "avg_r": -0.004,
+      "avg_r_p90": 0.003,
+      "return_pct": -4.2,
+      "win_rate": 57.2,
+      "seeds": 5
+     }
+    },
+    "recent_trades": [
+     {
+      "ticker": "GILD",
+      "date": "2026-12-03",
+      "status": "Expired",
+      "r": null,
+      "held": 0
+     },
+     {
+      "ticker": "BDX",
+      "date": "2026-12-01",
+      "status": "Expired",
+      "r": null,
+      "held": 0
+     },
+     {
+      "ticker": "ABBV",
+      "date": "2026-12-01",
+      "status": "Exit",
+      "r": 0.31,
+      "held": 3
+     },
+     {
+      "ticker": "TWLO",
+      "date": "2026-11-16",
+      "status": "Stopped",
+      "r": -1.02,
+      "held": 2
+     },
+     {
+      "ticker": "VEEV",
+      "date": "2026-11-13",
+      "status": "Stopped",
+      "r": -1.03,
+      "held": 2
+     },
+     {
+      "ticker": "OKTA",
+      "date": "2026-11-05",
+      "status": "Exit",
+      "r": 0.89,
+      "held": 3
+     },
+     {
+      "ticker": "MPC",
+      "date": "2026-11-05",
+      "status": "Exit",
+      "r": 0.47,
+      "held": 3
+     },
+     {
+      "ticker": "PANW",
+      "date": "2026-11-03",
+      "status": "Stopped",
+      "r": -1.02,
+      "held": 1
+     },
+     {
+      "ticker": "TEAM",
+      "date": "2026-10-29",
+      "status": "Stopped",
+      "r": -1.02,
+      "held": 2
+     },
+     {
+      "ticker": "VLO",
+      "date": "2026-10-27",
+      "status": "Exit",
+      "r": 0.12,
+      "held": 3
+     },
+     {
+      "ticker": "VEEV",
+      "date": "2026-10-27",
+      "status": "Exit",
+      "r": 0.1,
+      "held": 6
+     },
+     {
+      "ticker": "SHOP",
+      "date": "2026-10-27",
+      "status": "Exit",
+      "r": -0.03,
+      "held": 1
+     },
+     {
+      "ticker": "ABNB",
+      "date": "2026-10-27",
+      "status": "Exit",
+      "r": 0.19,
+      "held": 4
+     },
+     {
+      "ticker": "MPC",
+      "date": "2026-10-22",
+      "status": "Exit",
+      "r": 0.15,
+      "held": 2
+     },
+     {
+      "ticker": "PSX",
+      "date": "2026-10-22",
+      "status": "Exit",
+      "r": 0.05,
+      "held": 2
+     }
+    ],
+    "ungated": {
+     "all": {
+      "trades": 688,
+      "open": 3,
+      "win_rate": 63.1,
+      "avg_r": 0.038,
+      "median_r": 0.135,
+      "pf": 1.17,
+      "total_r": 25.9,
+      "avg_hold": 3.5,
+      "best_r": 2.92,
+      "worst_r": -2.4,
+      "pnl_usd": 1323.0,
+      "return_pct": 66.2,
+      "cagr_pct": 13.6,
+      "max_dd_pct": -21.1,
+      "capital": 2000.0
+     },
+     "in_sample": {
+      "trades": 489,
+      "open": 0,
+      "win_rate": 63.2,
+      "avg_r": 0.03,
+      "median_r": 0.136,
+      "pf": 1.14,
+      "total_r": 14.8,
+      "avg_hold": 3.6,
+      "best_r": 2.92,
+      "worst_r": -2.4,
+      "pnl_usd": 823.0,
+      "return_pct": 41.1,
+      "cagr_pct": 12.2,
+      "max_dd_pct": -21.1,
+      "capital": 2000.0
+     },
+     "out_of_sample": {
+      "trades": 199,
+      "open": 3,
+      "win_rate": 62.8,
+      "avg_r": 0.056,
+      "median_r": 0.134,
+      "pf": 1.25,
+      "total_r": 11.1,
+      "avg_hold": 3.2,
+      "best_r": 2.6,
+      "worst_r": -1.28,
+      "pnl_usd": 501.0,
+      "return_pct": 25.0,
+      "cagr_pct": 25.0,
+      "max_dd_pct": -17.2,
+      "capital": 2000.0
+     },
+     "baseline": {
+      "avg_r": 0.0,
+      "avg_r_p90": 0.01,
+      "return_pct": 8.3,
+      "win_rate": 56.8,
+      "seeds": 5
+     }
+    },
+    "verdict": {
+     "pass": false,
+     "checks": [
+      {
+       "ok": true,
+       "text": "557 closed trades (need >= 30)"
+      },
+      {
+       "ok": false,
+       "text": "average +0.05R per trade after costs (need >= 0.15R)"
+      },
+      {
+       "ok": false,
+       "text": "profit factor 1.22 (need >= 1.3)"
+      },
+      {
+       "ok": false,
+       "text": "beats random entries: +0.05R vs random -0.00R on average and +0.00R for the luckiest 10% of 5 random runs (need +0.1R and above the luckiest 10%)"
+      },
+      {
+       "ok": true,
+       "text": "last 12 months still positive: +0.06R over 162 trades"
+      }
+     ]
+    }
+   }
+  },
+  "benchmarks": {
+   "spy_return_pct": 81.7,
+   "spy_cagr_pct": 16.1,
+   "spy_oos_pct": 6.1,
+   "ew_return_pct": 156.1,
+   "ew_cagr_pct": 26.6,
+   "ew_oos_pct": 11.7
+  }
+ },
+ "positional": {
+  "start": "2022-12-12",
+  "end": "2026-12-09",
+  "tickers": 230,
+  "rules": {
+   "return_pct": 28.6,
+   "cagr_pct": 6.5,
+   "max_dd_pct": -11.4,
+   "sharpe": 0.57,
+   "closed_positions": 89,
+   "win_rate": 42.7,
+   "avg_trade_pct": 1.8,
+   "trades_per_year": 45.8,
+   "oos_return_pct": 9.8
+  },
+  "no_filters": {
+   "return_pct": 36.7,
+   "cagr_pct": 8.1,
+   "max_dd_pct": -12.1,
+   "sharpe": 0.66,
+   "closed_positions": 87,
+   "win_rate": 56.3,
+   "avg_trade_pct": 3.1,
+   "trades_per_year": 46.1,
+   "oos_return_pct": 9.8
+  },
+  "spy": {
+   "return_pct": 81.7,
+   "cagr_pct": 16.1,
+   "max_dd_pct": -19.0,
+   "sharpe": 1.05,
+   "oos_return_pct": 6.1
+  },
+  "ew": {
+   "return_pct": 131.1,
+   "cagr_pct": 23.4,
+   "max_dd_pct": -21.0,
+   "sharpe": 1.34,
+   "oos_return_pct": 16.0
+  },
+  "oos_start": "2025-12-09",
+  "verdict": {
+   "beats_spy": false,
+   "beats_ew": false,
+   "shallower_dd_than_spy": true
+  }
+ },
+ "seconds": 10.8
+}

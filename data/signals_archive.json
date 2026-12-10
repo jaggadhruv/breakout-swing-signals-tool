@@ -115,7 +115,7 @@
       "ticker": "BR",
       "name": "BR",
       "sector": "Unknown",
-      "score": 30.7,
+      "score": 35.7,
       "pattern_labels": [
         "Resistance Break"
       ],
@@ -124,7 +124,7 @@
       "tp1": 226.68,
       "tp2": 241.94,
       "piotroski": null,
-      "days_on_report": 2,
+      "days_on_report": 3,
       "volume_multiple": 1.57,
       "plan": {
         "entry": 196.15,
