@@ -9,9 +9,10 @@ Two parts, one input, one output:
 build_universe.py  (quarterly, manual, <1 min)
   Your CSV export from a stock screener → eligible_universe.json
 
-daily_scan.py  (Mon-Fri after US close, ~5 min via GitHub Actions)
-  eligible_universe.json → trend + behavioral filters → breakout detection
-  → scoring → stops/targets → market breadth → reports/YYYY-MM-DD.html
+daily_scan.py  (Mon-Fri after US close, ~10 min via GitHub Actions)
+  eligible_universe.json → 5 years of daily bars → market switch → tested momentum
+  strategy (+ weekly backtest) → Action Plan → reports/YYYY-MM-DD.html
+  and the positional strategy → positional.html
 ```
 
 Reports live in `reports/`. Multi-day streak state lives in `data/report_history.json`.
@@ -19,36 +20,74 @@ Both are committed by CI so history is visible in the repo.
 
 Zero paid services. Zero secrets. All data from yfinance (free, no key needed).
 
+## The strategy (Dec 2026 rebuild)
+
+The tool now trades **one tested swing strategy** and has a **separate positional page**.
+Everything else is kept as research and never feeds the Action Plan.
+
+**Swing: momentum leaders in a healthy market** (`swing.py`)
+
+1. **Market switch** on SPY and QQQ. ON (both above their 200-day, SPY above its 50-day,
+   50-day above 200-day) → up to 4 positions. CAUTION → 2. OFF (SPY below its 200-day)
+   → no new trades.
+2. **Leaders only**: top 20% relative strength in your universe (weighted 3/6/9/12-month
+   return, ranked point-in-time), within 15% of the 52-week high, above a rising 50 and
+   200-day average.
+3. **Breakout entry** (weekend orders): a tight base (≤ 12% deep over 15 sessions) right
+   under a pivot near the high. Buy-stop-limit above the pivot, valid 5 sessions. Stop
+   under the last 7 lows, risk 3%-8% (and at least 1 ATR).
+4. **Exits**: sell 1/3 at +2R and move the stop to entry; then every weekend raise the
+   stop to 1% under the 20-day EMA. No fixed upper target. Close a trade still under +1R
+   after 15 sessions.
+5. **RSI(2) pullback** (Connors) in leaders is a second, daily-check setup: buy-limit at
+   the close for the next session, exit at the next open after a close above the 5-day
+   average or after 7 sessions. It is listed but kept out of the weekend Action Plan
+   (`PULLBACK_IN_ACTION_PLAN = False`) because it needs a check after every US close.
+
+**The evidence gate** (`backtest.py`): every week the scan replays both setups on your own
+stocks over ~4 years of real daily bars, point-in-time, after 0.1% cost per side, with the
+same simulator the live log uses. A setup feeds the Action Plan only if it has ≥ 30
+trades, ≥ +0.15R per trade, profit factor ≥ 1.3, beats random entries from the same
+universe by ≥ 0.1R **and** beats the luckiest 10% of 20 random runs, and is still positive
+over the last 12 months. If nothing passes, the Action Plan stays empty: that is the
+honest answer. (`REQUIRE_BACKTEST_PASS = False` turns the gate off.)
+
+**Positional: quality + value + momentum, 3-12 months** (`positional.py`, `positional.html`)
+
+Financially solid (cap ≥ $2B, positive FCF, operating margin and EPS, debt/equity ≤ 200%),
+then percentile scores for quality (ROE, ROA, margins, FCF margin, low leverage), value
+(FCF yield, forward earnings yield, EBITDA/EV, P/E vs own history; within the sector) and
+momentum (12-1, 6-1 months). Hold 10 equal positions above their 200-day average; buy only
+in the buy zone (≤ 8% above the 50-day) and only while SPY is above its 200-day; −15%
+resting stop. Full re-rank in Jan, Apr, Jul, Oct (keep while in the top 25); a monthly
+check sells trend breaks and refills. A model portfolio is tracked forward from its first
+day against SPY (`data/positional_portfolio.json`; no personal positions).
+
 ## Your weekly routine (about 10 minutes, at the weekend)
 
-1. Open the latest report (GitHub Pages). The **Action Plan** is the weekend plan:
-   every TAKE row is an order built to sit with your broker all next week.
-2. Manage open positions first: the Action column says exit, take TP1 (the stop then
-   moves to your entry), raise the stop, or close a trade that has not reached TP1
-   within 15 sessions.
-3. Place the TAKE orders exactly as shown: **buy-stop-limit ↑** for breakouts (fills
-   only if price trades through the trigger without gapping more than 1.5% above it),
-   **buy-limit ↓** for pullbacks and retests. Attach the SL and TP1 as a bracket (OCO)
-   if your broker supports it; otherwise enter the stop good-till-cancelled right after
-   the fill. Click "I took this" (your positions stay in your browser only).
-4. Leave it alone until next weekend.
+1. Open the latest report (GitHub Pages). Read the **market switch** first.
+2. **Action Plan → My open positions**: do what the Action column says (exit, sell 1/3 at
+   +2R, raise the stop to the 20-day EMA level shown, time exit).
+3. Place the TAKE orders exactly as shown: **buy-stop-limit ↑** above the pivot, valid a
+   week. After a fill: stop good-till-cancelled plus a limit sell for 1/3 at the 2R level.
+   Click "I took this" (positions stay in your browser only).
+4. Once a month (first weekend of the month) open **positional.html** and do the "What to
+   do" list, if there is one. Quarterly re-ranks are in Jan, Apr, Jul, Oct.
 
 ## What the report contains
 
-- **Action Plan** (top): ranked, sized swing ideas from the swing sections only.
-- **Monthly leaders**: the month's strongest stocks, re-picked once a month.
-- **Swing sections**: Breakout setups (coiling, VCP, triggered), Break & retest, Bases at
-  support (consolidation, double bottom), Early reversals.
-- **Positional trading** (bottom, separate): Positional and Fair value & golden cross
-  50/200. Weeks-to-months holds; never part of the swing Action Plan.
-- **Diagnostics**: random-entry baseline, signal self-check, sector mix, funnel.
-
-Removed in the Dec 2026 review: EMA 20/50, Supertrend flips, Recovery, Pullback & reversal
-(see the report's Methodology for why; re-enable via `SWING_DISABLED` in daily_scan.py).
-
-Judge a section by its **average R over closed trades** compared with the random baseline,
-and only after about 30 closed trades. Early scoreboards look worse than they are, because
-stops (1R away) are reached sooner than targets (2R away).
+- **Market switch** and **Action Plan** (top): only the tested strategy, sized to $500 /
+  $50 risk, max 2 per sector and 1 per industry, no earnings inside ~3 weeks.
+- **Momentum swing setups**: today's breakout orders, the daily-check pullback list,
+  today's leaders, and the forward record of every live signal.
+- **Evidence**: the backtest table per setup (with and without the switch, before and
+  during the last 12 months, random entries) and the pass/fail checks.
+- **Monthly leaders**: watchlist of the month's strongest stocks.
+- **Research** (collapsed): the older sections (breakout setups, retest, bases, early
+  reversals) with their scoreboards. Not used for trades.
+- **Diagnostics**: universe breadth, random baseline, self-check, funnel.
+- **positional.html**: the positional strategy, model portfolio, ranking, evidence, and
+  the older positional / fair-value screens for reference.
 
 ---
 
@@ -200,7 +239,12 @@ Below the table:
 
 ## Configuration knobs
 
-All thresholds are top-of-file constants in `daily_scan.py`:
+The tested strategy's rules live in `swing.CFG` (swing) and `positional.CFG` (positional);
+the evidence gate in `backtest.GATE`. Changing any of them reruns the backtest on the next
+scan. Switches in `daily_scan.py`: `PULLBACK_IN_ACTION_PLAN`, `REQUIRE_BACKTEST_PASS`,
+`MAX_PER_INDUSTRY`, `TRADE_SIZE_USD`, `RISK_PER_TRADE_USD`, `ALLOW_FRACTIONAL_SHARES`.
+
+Older research sections use the other top-of-file constants in `daily_scan.py`:
 
 - Trend filter: `TREND_*`
 - Behavioral filter: `BEHAVIORAL_*`, `ENABLE_EARNINGS_CHECK`
@@ -225,3 +269,12 @@ All thresholds are top-of-file constants in `daily_scan.py`:
 For personal research. All signals require your own judgment. Backtest before
 sizing up. The scoring rubric is opinionated and unbacktested — treat the
 score as a heuristic ranking, not a probability.
+
+## Tests
+
+```bash
+python tests/test_rules.py .          # fills, stops, partials, trailing, time exits, costs, switch, positional rules
+python tests/test_no_lookahead.py .   # live signals == backtest signals on the same day
+python tests/backtest_sanity.py . rw  # random walks: both setups must FAIL the evidence gate
+python tests/backtest_sanity.py . mom # planted momentum: the breakout setup should pass
+```

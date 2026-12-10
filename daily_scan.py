@@ -37,6 +37,10 @@ import patterns
 import verify
 import leaders
 import report
+import report_positional
+import swing
+import positional
+import backtest
 
 
 # ============================================================================
@@ -58,7 +62,23 @@ EARNINGS_CACHE_PATH = Path("data/earnings_cache.json")           # next earnings
 REPORTS_DIR = Path("reports")
 
 YFINANCE_DELAY_SECONDS = 0.3
-PRICE_HISTORY_PERIOD = "3y"   # 3y so monthly RSI(14) has enough bars
+PRICE_HISTORY_PERIOD = "5y"   # 5y: the backtest needs 2022's bear market; monthly RSI(14) needs >= 3y
+
+# ----------------------------------------------------------------------------
+# STRATEGY v3 — the tested strategy (swing.py, positional.py, backtest.py)
+# ----------------------------------------------------------------------------
+QQQ_SYMBOL               = "QQQ"
+PULLBACK_IN_ACTION_PLAN  = False  # RSI(2) pullbacks need a check after every US close; off the weekend plan
+REQUIRE_BACKTEST_PASS    = True   # a setup feeds the Action Plan only if its backtest shows an edge
+MAX_PER_INDUSTRY         = 1      # e.g. not two "Software - Infrastructure" names at once
+BACKTEST_PATH            = Path("data/backtest_results.json")
+BACKTEST_MAX_AGE_DAYS    = 7      # rerun weekly (or at once when a rule changes)
+BACKTEST_VERSION         = 1
+STRATEGY_LOG_PATH        = Path("data/strategy_log.json")   # forward record of every live signal
+STRATEGY_LOG_DAYS        = 180
+POSITIONAL_STATE_PATH    = Path("data/positional_portfolio.json")
+POSITIONAL_PAGE          = Path("positional.html")
+POSITIONAL_MIN_COVERAGE  = 0.80   # model portfolio waits until 80% of names have fundamentals
 
 # Recent-quality section: rolling 1-week archive of past signals (same rollover
 # cadence as the Positional Trading Tool — each run drops entries > 7 days old).
@@ -1707,6 +1727,10 @@ def fetch_fundamentals(ticker: str) -> dict | None:
         "debt_to_equity": num("debtToEquity"), "free_cashflow": num("freeCashflow"),
         "market_cap": num("marketCap"),
         "trailing_eps": num("trailingEps"), "forward_eps": num("forwardEps"),
+        "roa": num("returnOnAssets"), "gross_margin": num("grossMargins"), "operating_margin": num("operatingMargins"),
+        "total_revenue": num("totalRevenue"), "ebitda": num("ebitda"), "enterprise_value": num("enterpriseValue"),
+        "sector": info.get("sector") if isinstance(info.get("sector"), str) else None,
+        "industry": info.get("industry") if isinstance(info.get("industry"), str) else None,
         "eps_history": fetch_eps_history(tk),
     }
 
@@ -1747,8 +1771,8 @@ def refresh_fundamentals(cache: dict, tickers: list[str], today_str: str) -> tup
             age = (today - datetime.strptime(e["fetched"], "%Y-%m-%d").date()).days
         except (KeyError, ValueError):
             return True
-        if not e.get("error") and "eps_history" not in e:
-            return True        # cached before the historical-P/E fields existed
+        if not e.get("error") and ("eps_history" not in e or "operating_margin" not in e):
+            return True        # cached before the historical-P/E / positional-strategy fields existed
         return age >= (FUNDAMENTALS_ERROR_RETRY_DAYS if e.get("error") else FUNDAMENTALS_MAX_AGE_DAYS)
     todo = sorted((t for t in tickers if stale(t)), key=lambda t: (t in cache, cache.get(t, {}).get("fetched", "")))
     refreshed = failed = 0
@@ -2661,12 +2685,280 @@ def build_market_data(price_cache: dict) -> dict:
                 "sma50": round(float(c.rolling(50).mean().iloc[-1]), 2),
                 "sma200": round(float(c.rolling(200).mean().iloc[-1]), 2) if len(c) >= 200 else None,
                 "ema20": round(float(c.ewm(span=20, adjust=False).mean().iloc[-1]), 2),
+                "sma5": round(float(c.rolling(5).mean().iloc[-1]), 2),
                 "low10": round(float(df["Low"].iloc[-10:].min()), 2),
                 "st": st["level"] if st and st["direction"] == 1 else None,
             }
         except Exception:
             continue
     return md
+
+
+# ============================================================================
+# STRATEGY v3: the tested momentum swing strategy (swing.py) drives the Action
+# Plan; the positional strategy (positional.py) gets its own page.
+# ============================================================================
+
+def load_json(path: Path, default):
+    try:
+        return json.loads(path.read_text()) if path.exists() else default
+    except Exception:
+        return default
+
+
+def write_json(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1, default=str))
+
+
+def sector_of(t: str, eligible_lookup: dict, fundamentals: dict) -> tuple[str, str]:
+    """Sector (CSV first, else Yahoo) and industry (Yahoo) for diversification rules."""
+    f = fundamentals.get(t) or {}
+    sec = (eligible_lookup.get(t) or {}).get("sector") or ""
+    if not sector_etf_for(sec):
+        sec = f.get("sector") or sec or "Unknown"
+    return sec, f.get("industry") or ""
+
+
+def load_backtest(price_cache: dict, spy: pd.DataFrame, qqq: pd.DataFrame | None, tickers: list[str],
+                  today_str: str) -> dict:
+    """Backtest results, recomputed once a week (or when the rules change) so the
+    verdict that gates the Action Plan does not flip from day to day."""
+    cached = load_json(BACKTEST_PATH, {})
+    sig = json.dumps({"swing": swing.CFG, "pos": positional.CFG, "gate": backtest.GATE, "v": BACKTEST_VERSION},
+                     sort_keys=True, default=str)
+    try:
+        age = (datetime.strptime(today_str, "%Y-%m-%d") - datetime.strptime(cached.get("run_date", "1900-01-01"), "%Y-%m-%d")).days
+    except ValueError:
+        age = 999
+    if cached.get("config") == sig and age < BACKTEST_MAX_AGE_DAYS and not cached.get("swing", {}).get("error"):
+        log(f"Backtest: using results from {cached['run_date']} ({age} days old; refreshed weekly).")
+        return cached
+    t0 = time.time()
+    log(f"Backtest: running on {len(tickers)} tickers ({PRICE_HISTORY_PERIOD} of daily bars)...")
+    try:
+        sw = backtest.run_swing(price_cache, spy, qqq, tickers)
+    except Exception as e:                      # never let the evidence step kill the daily scan
+        sw = {"error": f"{type(e).__name__}: {e}"}
+    try:
+        po = backtest.run_positional(price_cache, spy, tickers)
+    except Exception as e:
+        po = {"error": f"{type(e).__name__}: {e}"}
+    res = {"run_date": today_str, "config": sig, "swing": sw, "positional": po, "seconds": round(time.time() - t0, 1)}
+    write_json(BACKTEST_PATH, res)
+    for k, b in (sw.get("strategies") or {}).items():
+        a = b["gated"]["all"]
+        log(f"  {k}: {a.get('trades')} trades, avg {a.get('avg_r')}R, PF {a.get('pf')}, random {b['gated']['baseline'].get('avg_r')}R "
+            f"→ {'PASS' if b['verdict']['pass'] else 'not proven'}")
+    if sw.get("error"):
+        log(f"  swing backtest error: {sw['error']}")
+    log(f"Backtest done in {res['seconds']}s.")
+    return res
+
+
+def update_strategy_log(today: dict, feats: dict, today_str: str) -> list[dict]:
+    """Forward record of every live signal of the tested strategy, replayed with the
+    same simulator as the backtest. One active signal per (setup, ticker): an unfilled
+    order whose levels changed is replaced (as you would amend it at the broker)."""
+    rows = load_json(STRATEGY_LOG_PATH, {}).get("signals", [])
+    cutoff = (datetime.strptime(today_str, "%Y-%m-%d") - timedelta(days=STRATEGY_LOG_DAYS)).strftime("%Y-%m-%d")
+    rows = [r for r in rows if r["date"] >= cutoff]
+
+    def replay(r):
+        f = feats.get(r["ticker"])
+        if f is None:
+            return
+        ts = pd.Timestamp(r["date"])
+        if f.index.tz is not None:
+            ts = ts.tz_localize(f.index.tz)
+        if ts not in f.index:
+            return
+        sim = swing.simulate(f, f.index.get_loc(ts), r["plan"], r["kind"])
+        r["status"], r["r"], r["held"] = sim["status"], sim.get("r"), sim.get("held")
+        r["fill_px"], r["exit_px"] = sim.get("fill_px"), sim.get("exit_px")
+        r["r_open"] = sim.get("r_open")
+
+    for r in rows:
+        replay(r)
+    for kind, key in (("breakout", "breakouts"), ("pullback", "pullbacks")):
+        for s in today[key]:
+            t = s["ticker"]
+            f = feats.get(t)
+            if f is None:
+                continue
+            date = f.index[-1].strftime("%Y-%m-%d")
+            mine = [r for r in rows if r["kind"] == kind and r["ticker"] == t]
+            if any(r["date"] == date for r in mine):
+                continue
+            live = [r for r in mine if r.get("status") in ("Pending", "Open", "Partial")]
+            if any(r["status"] != "Pending" for r in live):
+                continue                                    # already in this trade
+            rows = [r for r in rows if r not in live]       # replace a resting order
+            new = {"kind": kind, "ticker": t, "date": date, "plan": s["plan"], "rs_pct": s["rs_pct"]}
+            replay(new)
+            rows.append(new)
+    write_json(STRATEGY_LOG_PATH, {"version": 1, "signals": rows})
+    return rows
+
+
+def strategy_scoreboard(rows: list[dict], kind: str) -> dict:
+    mine = [r for r in rows if r["kind"] == kind]
+    closed = [r for r in mine if r.get("r") is not None]
+    rs = [r["r"] for r in closed]
+    count = {}
+    for r in mine:
+        count[r.get("status", "?")] = count.get(r.get("status", "?"), 0) + 1
+    wins = [x for x in rs if x > 0]
+    losses = [x for x in rs if x <= 0]
+    return {"signals": len(mine), "closed": len(closed), "status": count,
+            "win_rate": round(len(wins) / len(rs) * 100) if rs else None,
+            "avg_r": round(sum(rs) / len(rs), 2) if rs else None,
+            "pf": round(sum(wins) / -sum(losses), 2) if losses and sum(losses) < 0 else None,
+            "days": STRATEGY_LOG_DAYS}
+
+
+def run_strategy(price_cache: dict, spy: pd.DataFrame, qqq: pd.DataFrame | None, illiquid: set,
+                 today_str: str) -> dict:
+    """Market switch, today's leaders / breakout orders / pullback orders, the weekly
+    backtest verdicts and the forward log for the momentum swing strategy."""
+    tickers = sorted(t for t in price_cache if t not in illiquid)
+    feats = {t: swing.features(price_cache[t]) for t in tickers if len(price_cache[t]) >= 210}
+    rs = swing.rs_percentiles(feats) if feats else pd.DataFrame()
+    switch = swing.market_switch(spy, qqq)
+    today = swing.scan_today(feats, rs)
+    bt = load_backtest(price_cache, spy, qqq, tickers, today_str)
+    strategies = (bt.get("swing") or {}).get("strategies") or {}
+    verdict = {k: (strategies.get(k) or {}).get("verdict") for k in ("breakout", "pullback")}
+    log_rows = update_strategy_log(today, feats, today_str)
+    sb = {k: strategy_scoreboard(log_rows, k) for k in ("breakout", "pullback")}
+    log(f"Market switch: {switch['state']} (cap {switch['cap']}); leaders {len(today['leaders'])}, "
+        f"breakout orders {len(today['breakouts'])}, pullbacks {len(today['pullbacks'])}; "
+        f"verdicts: " + ", ".join(f"{k} {'PASS' if (v or {}).get('pass') else 'not proven' if v else 'n/a'}" for k, v in verdict.items()))
+    return {"switch": switch, "today": today, "backtest": bt, "verdict": verdict, "scoreboard": sb,
+            "log": sorted(log_rows, key=lambda r: (r["date"], r["ticker"]), reverse=True)[:60],
+            "feats": feats, "pullback_in_plan": PULLBACK_IN_ACTION_PLAN, "require_pass": REQUIRE_BACKTEST_PASS}
+
+
+def strategy_allowed(strat: dict, kind: str) -> tuple[bool, str]:
+    v = strat["verdict"].get(kind)
+    if kind == "pullback" and not strat["pullback_in_plan"]:
+        return False, "daily-check setup: kept out of the weekend plan (PULLBACK_IN_ACTION_PLAN = False)"
+    if not strat["require_pass"]:
+        return True, ""
+    if v is None:
+        return False, "backtest not available yet"
+    if not v.get("pass"):
+        return False, "has not proven an edge in the backtest on your universe"
+    return True, ""
+
+
+def build_strategy_plan(strat: dict, price_cache: dict, liquidity_info: dict, eligible_lookup: dict,
+                        fundamentals: dict, today_str: str) -> dict:
+    """The Action Plan: only the tested strategy, capped by the market switch, sized to
+    your rules, one per ticker, max 2 per sector and 1 per industry, no earnings inside
+    the holding period, no share price above the position size."""
+    sw = strat["switch"]
+    cap = min(MAX_POSITIONS, sw["cap"])
+    rows = []
+    for kind, key in (("breakout", "breakouts"), ("pullback", "pullbacks")):
+        ok, why = strategy_allowed(strat, kind)
+        for s in strat["today"][key]:
+            s["allowed"], s["blocked_reason"] = ok, why
+            if ok:
+                rows.append((kind, s))
+    rows.sort(key=lambda ks: -ks[1]["rs_pct"])
+    earnings_cache, budget = load_earnings_cache(), [EARNINGS_MAX_LOOKUPS]
+    today = datetime.strptime(today_str, "%Y-%m-%d").date()
+    out, per_sector, per_industry, seen = [], {}, {}, set()
+    for kind, s in rows:
+        t = s["ticker"]
+        if t in seen or len(out) >= ACTION_PLAN_CANDIDATES:
+            continue
+        seen.add(t)
+        pl = dict(s["plan"])
+        prices = price_cache[t]
+        last_bar = pd.Timestamp(prices.index[-1].strftime("%Y-%m-%d"))
+        valid_until = (last_bar + pd.offsets.BDay(pl["expiry_sessions"])).strftime("%Y-%m-%d")
+        sec, ind = sector_of(t, eligible_lookup, fundamentals)
+        notes = []
+        if sector_etf_for(sec) and per_sector.get(sec, 0) >= MAX_PER_SECTOR:
+            notes.append(f"Already {MAX_PER_SECTOR} ideas in {sec}")
+        if ind and per_industry.get(ind, 0) >= MAX_PER_INDUSTRY:
+            notes.append(f"Already {MAX_PER_INDUSTRY} idea in {ind}")
+        nxt = next_earnings_date(t, earnings_cache, today_str, budget)
+        if nxt and (datetime.strptime(nxt, "%Y-%m-%d").date() - today).days <= EARNINGS_LOOKAHEAD_DAYS:
+            notes.append(f"Earnings {nxt}: gap risk inside the holding period")
+        size = size_position(pl["entry"], pl["stop"])
+        if size["shares"] <= 0:
+            notes.append(f"Price ${pl['entry']:.0f} > ${TRADE_SIZE_USD} per trade (fractional shares off)")
+        if not notes:
+            per_sector[sec] = per_sector.get(sec, 0) + 1
+            if ind:
+                per_industry[ind] = per_industry.get(ind, 0) + 1
+        pl.setdefault("tp2", None)
+        out.append({
+            "ticker": t, "strategy": "mom_breakout" if kind == "breakout" else "mom_pullback", "rule": "mom" if kind == "breakout" else "pb",
+            "sector": sec, "industry": ind, "sections": ["mom_breakout" if kind == "breakout" else "mom_pullback"],
+            "conviction": s["rs_pct"], "plan": pl, "close": s["close"], "valid_until": valid_until, "picked": None,
+            "high_probability": False, "liquidity": liquidity_info.get(t), "trade": None, "monthly_leader": False,
+            "earnings": nxt, "notes": notes, "eligible": not notes, **size,
+            "detail": (f"base {pl.get('base_depth')}% deep, {pl.get('from_pivot_pct')}% under the pivot" if kind == "breakout"
+                       else f"RSI(2) {pl.get('rsi2')}, exit after a close above the 5-day average ({pl.get('sma5')})")})
+    EARNINGS_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    EARNINGS_CACHE_PATH.write_text(json.dumps(earnings_cache, indent=1, sort_keys=True))
+    out.sort(key=lambda c: (not c["eligible"], -c["conviction"]))
+    for i, c in enumerate(out, 1):
+        c["rank"] = i
+    blocked = {k: strategy_allowed(strat, k)[1] for k in ("breakout", "pullback")}
+    return {"regime": sw["state"], "regime_cap": cap, "candidates": out, "blocked": blocked, "switch": sw,
+            "sizing": {"trade_size": TRADE_SIZE_USD, "risk": RISK_PER_TRADE_USD,
+                       "max_positions": MAX_POSITIONS, "fractional": ALLOW_FRACTIONAL_SHARES},
+            "sector_data": True, "v3": True}
+
+
+# ---------------- positional strategy (own page) ----------------
+
+def run_positional(price_cache: dict, illiquid: set, fundamentals: dict, spy: pd.DataFrame,
+                   today_str: str) -> dict:
+    """Rank the universe on quality + value + momentum, advance the forward-tracked
+    model portfolio, and collect what the positional page shows."""
+    pm, fv, last = {}, {}, {}
+    for t, df in price_cache.items():
+        if t in illiquid:
+            continue
+        m = positional.price_metrics(df)
+        if not m:
+            continue
+        pm[t] = m
+        f = fundamentals.get(t)
+        hp = None
+        if f and not f.get("error"):
+            h = historical_pe(f.get("eps_history"), df, f.get("trailing_pe"))
+            if h and f.get("trailing_pe"):
+                hp = h["median"] / f["trailing_pe"] if isinstance(h, dict) and h.get("median") else None
+        v = positional.fundamentals_view(f, hp)
+        if v:
+            fv[t] = v
+        last[t] = {"close": m["close"], "open": float(df["Open"].iloc[-1]), "low": float(df["Low"].iloc[-1]), "sma200": m["sma200"]}
+    coverage = len(fv) / len(pm) if pm else 0.0
+    ranking = positional.rank_universe(pm, fv)
+    spy_c = spy["Close"]
+    spy_ok = bool(spy_c.iloc[-1] > spy_c.rolling(200).mean().iloc[-1])
+    state = load_json(POSITIONAL_STATE_PATH, None)
+    decision = {"kind": None, "sell": [], "buy": [], "wait": []}
+    if coverage >= POSITIONAL_MIN_COVERAGE:
+        state, decision = positional.live_update(state, today_str, ranking, last, spy_ok, float(spy_c.iloc[-1]))
+        write_json(POSITIONAL_STATE_PATH, state)
+    elif state:
+        positional.mark(state, last)
+    log(f"Positional: fundamentals for {len(fv)}/{len(pm)} liquid names ({coverage:.0%}); "
+        f"{sum(r['eligible'] for r in ranking)} pass every rule; SPY {'above' if spy_ok else 'below'} its 200-day; "
+        + (f"check '{decision['kind']}': sell {len(decision['sell'])}, buy {len(decision['buy'])}" if decision["kind"] else "no scheduled check today")
+        + ("" if coverage >= POSITIONAL_MIN_COVERAGE else f" (model portfolio waits for {POSITIONAL_MIN_COVERAGE:.0%} coverage)"))
+    return {"ranking": ranking, "state": state, "decision": decision, "spy_ok": spy_ok, "coverage": coverage,
+            "n_fund": len(fv), "n_price": len(pm), "performance": positional.performance(state) if state else None,
+            "size": positional.position_size(), "cfg": positional.CFG, "last": last,
+            "spy": {"close": round(float(spy_c.iloc[-1]), 2), "sma200": round(float(spy_c.rolling(200).mean().iloc[-1]), 2)}}
 
 
 # ---------------- Generic 7-day archive for setup types without their own ----------------
@@ -3154,15 +3446,18 @@ def main() -> None:
     if mapped < len(eligible) * 0.5:
         log(f"WARNING: only {mapped}/{len(eligible)} tickers have a mappable sector. "
             f"Sector gates are effectively OFF. Add a Sector column to "
-            f"input/manual_universe.csv (see SCREENING.md).")
+            f"input/manual_universe.csv (see SCREENING.md). The tested strategy and the positional page use "
+            f"Yahoo's sector/industry instead, so they are not affected.")
     log(f"Loaded eligible universe: {len(eligible)} tickers "
         f"(refreshed {universe['refreshed_at']})")
 
     history = load_history()
 
     # Fetch SPY and VIX for breadth
-    log("Fetching SPY and VIX...")
-    spy = fetch_prices(SPY_SYMBOL, period="1y")
+    log("Fetching SPY, QQQ and VIX...")
+    spy = fetch_prices(SPY_SYMBOL)
+    time.sleep(YFINANCE_DELAY_SECONDS)
+    qqq = fetch_prices(QQQ_SYMBOL)
     time.sleep(YFINANCE_DELAY_SECONDS)
     vix = fetch_prices(VIX_SYMBOL, period="3mo")
     if spy is None or vix is None:
@@ -3596,7 +3891,7 @@ def main() -> None:
     f_targets = list(dict.fromkeys([c["ticker"] for c in raw_earlyrev] + [c["ticker"] for c in raw_golden]
                                    + [c["ticker"] for c in raw_positional]
                                    + [c["ticker"] for c in raw_value if c["gc"]] + [c["ticker"] for c in raw_value]
-                                   + leader_prewarm))
+                                   + leader_prewarm + sorted(t for t in price_cache if t not in illiquid)))
     f_refreshed, f_failed = refresh_fundamentals(fundamentals, f_targets, today_str)
     save_fundamentals_cache(fundamentals)
     f_available = sum(1 for c in raw_positional
@@ -4628,14 +4923,21 @@ def main() -> None:
         for r in rows:
             r["liquidity"] = liquidity_info.get(r["ticker"])
 
-    # ---- Action Plan: one ranked, sized, rule-checked list across all sections ----
-    action_plan = build_action_plan(today_lists, price_cache, liquidity_info, strategy_scoreboards, breadth, today_str,
-                                    history_lists=history_lists, leader_tickers=leader_tickers)
+    # ---- Strategy v3: market switch + tested momentum swing strategy → Action Plan ----
+    strat = run_strategy(price_cache, spy, qqq, illiquid, today_str)
+    for rows in (strat["today"]["breakouts"], strat["today"]["pullbacks"], strat["today"]["leaders"]):
+        for r in rows:
+            r["liquidity"] = liquidity_info.get(r["ticker"])
+            r["sector"], r["industry"] = sector_of(r["ticker"], eligible_lookup, fundamentals)
+    action_plan = build_strategy_plan(strat, price_cache, liquidity_info, eligible_lookup, fundamentals, today_str)
     market_data = build_market_data(price_cache)
     elig = [c for c in action_plan["candidates"] if c["eligible"]]
-    log(f"Action plan: regime {action_plan['regime']} → max {action_plan['regime_cap']} positions; "
+    log(f"Action plan: market switch {action_plan['regime']} → max {action_plan['regime_cap']} positions; "
         f"{len(action_plan['candidates'])} ranked ({len(elig)} eligible). Top: "
         + ", ".join(f"{c['ticker']}({c['strategy']},{c['conviction']:.0f})" for c in elig[:5]))
+
+    # ---- Positional strategy: ranking + forward-tracked model portfolio (own page) ----
+    pos = run_positional(price_cache, illiquid, fundamentals, spy, today_str)
 
     html = report.render(
         date_str=today_str,
@@ -4682,6 +4984,7 @@ def main() -> None:
         recent_quality_supertrend=[] if "supertrend" in SWING_DISABLED else recent_quality_supertrend,
         recent_quality_recovery=[] if "recovery" in SWING_DISABLED else recent_quality_recovery,
         hidden_blocks=[cid for cid, sts in CATEGORY_STRATEGIES.items() if sts and set(sts) <= SWING_DISABLED],
+        strategy=strat,
         positional_blocks=["positional", "value"],
         trade_rules={"weekly_sessions": WEEKLY_ORDER_SESSIONS, "min_risk": MIN_RISK_PCT, "stop_limit": STOP_LIMIT_PCT,
                      "time_stop": TIME_STOP_SESSIONS, "earnings_days": EARNINGS_LOOKAHEAD_DAYS,
@@ -4692,6 +4995,19 @@ def main() -> None:
     )
     report_path = report.write_report(html, REPORTS_DIR, today_str)
     log(f"Wrote {report_path}")
+
+    # Positional page: root copy (next to index.html) and one inside reports/ so the
+    # link works from both the landing page and the dated report.
+    for path, back in ((POSITIONAL_PAGE, "index.html"), (REPORTS_DIR / "positional.html", f"{today_str}.html")):
+        page = report_positional.render(
+            date_str=today_str, generated_at_utc=generated_at, pos=pos,
+            backtest=(strat["backtest"] or {}).get("positional"), back_href=back,
+            reference={"positional": positional_shown, "golden_cross": golden_shown, "value": value_shown,
+                       "recent_positional": recent_positional, "recent_value": recent_value},
+            market_data=market_data)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(page, encoding="utf-8")
+    log(f"Wrote {POSITIONAL_PAGE} and {REPORTS_DIR / 'positional.html'}")
 
     # Regenerate root index.html so GitHub Pages has a landing page
     log("Updating index.html for site landing...")

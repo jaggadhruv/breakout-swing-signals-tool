@@ -837,3 +837,45 @@ stop widening and caps, support confirmation). Two checks are used before every 
   has a negative weekly MACD, so "flip ≤ 20 d" plus "momentum 4/4" can leave the
   section empty in otherwise healthy markets. Loosen `ELITE_MOMENTUM_PASSES_MIN` first
   if this happens persistently.
+
+## 11. Strategy v3 (Dec 2026 rebuild): tested strategy, evidence gate, positional page
+
+Why: the old Action Plan mixed ~10 setup types, used a breadth gauge of the universe as the
+market regime (it read "Neutral" during a 20% Nasdaq correction), capped winners at 3R and
+had no sector/industry concentration limit. Picks such as PANW, DOCU and NET (software in an
+AI-disruption sell-off) were the result.
+
+New modules (pure, no I/O):
+
+| Module | Role |
+|---|---|
+| `swing.py` | indicators (`features`, point-in-time), `rs_percentiles` (cross-sectional per date), `market_switch` / `switch_series`, `is_leader`, `breakout_setup`, `pullback_setup`, `simulate` (one trade, bar by bar), `scan_today` |
+| `backtest.py` | `run_swing` (candidates → portfolio selection with switch caps → metrics, splits, random baseline, `verdict`), `run_positional` (price-only replay vs SPY / equal-weight universe) |
+| `positional.py` | `price_metrics`, `fundamentals_view`, `solid_problems`, `rank_universe` (QVM), `rank_price_only` (backtest proxy), `decide` (quarterly / monthly rules), `live_update` (forward model portfolio), `performance` |
+| `report_positional.py` | `positional.html` |
+
+Glue in `daily_scan.py`: `run_strategy` (switch, today's signals, weekly backtest via
+`load_backtest`, forward log via `update_strategy_log`), `build_strategy_plan` (the Action
+Plan), `run_positional`. `build_action_plan` (old) is no longer called.
+
+Key invariants (tested):
+- `features(df[:k]).iloc[-1] == features(df).iloc[k-1]`; live signals on data cut at day k
+  equal the backtest's signals for day k (`lookahead_test.py`).
+- The live forward log, the backtest and the browser's position advice use the same exit
+  rules (`swing.simulate`; JS `actionV3`).
+- Fills: buy-stop triggers at max(open, entry); above the limit it rests as a limit; a
+  stop and a target in the same bar count as the stop; gaps through the stop fill at the
+  open; partial at 2R; weekly trailing at 1% under EMA20 (after the partial); time exit at
+  the weekend review; costs 0.1% per side on each share.
+- Sanity on synthetic markets (`bt_synth.py`): random walks → both setups fail the gate;
+  planted momentum → breakout passes; planted short-term reversal → pullback passes.
+
+State files: `data/backtest_results.json` (weekly, keyed by a hash of the rules),
+`data/strategy_log.json` (180 days of live signals), `data/positional_portfolio.json`
+(model portfolio, NAV vs SPY, events). Price history is now 5 years (`PRICE_HISTORY_PERIOD`).
+Fundamentals add ROA, gross/operating margin, revenue, EBITDA, EV, sector, industry; the
+cache refreshes old entries automatically (120 per run), and the positional model waits
+until 80% of the universe has fundamentals.
+
+Known limits: survivorship bias (today's universe), no historical earnings dates, prices
+not dividend-adjusted, fundamentals not point-in-time (positional backtest is price-only).
