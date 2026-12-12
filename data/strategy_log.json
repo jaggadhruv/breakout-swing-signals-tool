@@ -103,31 +103,6 @@
   },
   {
    "kind": "breakout",
-   "ticker": "MSI",
-   "date": "2026-12-09",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 575.1,
-    "limit": 583.73,
-    "stop": 539.32,
-    "tp1": 646.66,
-    "tp2": null,
-    "risk_pct": 6.22,
-    "expiry_sessions": 5,
-    "base_depth": 10.0,
-    "pivot": 574.52,
-    "from_pivot_pct": 4.4
-   },
-   "rs_pct": 87.0,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
    "ticker": "GILD",
    "date": "2026-12-09",
    "plan": {
@@ -220,10 +195,10 @@
    "rs_pct": 88.3,
    "status": "Open",
    "r": null,
-   "held": 0,
+   "held": 1,
    "fill_px": 158.9499969482422,
    "exit_px": null,
-   "r_open": -0.09914969669026182
+   "r_open": -0.2664984150297325
   },
   {
    "kind": "pullback",
@@ -244,10 +219,10 @@
    "rs_pct": 80.4,
    "status": "Open",
    "r": null,
-   "held": 0,
+   "held": 1,
    "fill_px": 280.69000244140625,
    "exit_px": null,
-   "r_open": -0.14472987423495373
+   "r_open": -0.27878297325763013
   },
   {
    "kind": "pullback",
@@ -268,10 +243,10 @@
    "rs_pct": 73.5,
    "status": "Open",
    "r": null,
-   "held": 0,
+   "held": 1,
    "fill_px": 233.52000427246094,
    "exit_px": null,
-   "r_open": -0.05753186022859044
+   "r_open": -0.13871364042693304
   },
   {
    "kind": "breakout",
@@ -325,231 +300,6 @@
   },
   {
    "kind": "breakout",
-   "ticker": "PTC",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 197.35,
-    "limit": 200.31,
-    "stop": 191.43,
-    "tp1": 209.19,
-    "tp2": null,
-    "risk_pct": 3.0,
-    "expiry_sessions": 5,
-    "base_depth": 1.2,
-    "pivot": 197.15,
-    "from_pivot_pct": 0.5
-   },
-   "rs_pct": 96.5,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "AMGN",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 489.02,
-    "limit": 496.36,
-    "stop": 467.43,
-    "tp1": 532.2,
-    "tp2": null,
-    "risk_pct": 4.41,
-    "expiry_sessions": 5,
-    "base_depth": 11.1,
-    "pivot": 488.53,
-    "from_pivot_pct": 3.6
-   },
-   "rs_pct": 94.8,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "ADP",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 327.55,
-    "limit": 332.46,
-    "stop": 308.84,
-    "tp1": 364.97,
-    "tp2": null,
-    "risk_pct": 5.71,
-    "expiry_sessions": 5,
-    "base_depth": 8.7,
-    "pivot": 327.22,
-    "from_pivot_pct": 3.4
-   },
-   "rs_pct": 93.0,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "V",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 441.94,
-    "limit": 448.57,
-    "stop": 421.25,
-    "tp1": 483.31,
-    "tp2": null,
-    "risk_pct": 4.68,
-    "expiry_sessions": 5,
-    "base_depth": 9.2,
-    "pivot": 441.49,
-    "from_pivot_pct": 2.6
-   },
-   "rs_pct": 91.3,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "MCK",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 1096.18,
-    "limit": 1112.62,
-    "stop": 1035.79,
-    "tp1": 1216.97,
-    "tp2": null,
-    "risk_pct": 5.51,
-    "expiry_sessions": 5,
-    "base_depth": 5.0,
-    "pivot": 1095.08,
-    "from_pivot_pct": 1.2
-   },
-   "rs_pct": 89.6,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "MA",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 682.85,
-    "limit": 693.09,
-    "stop": 653.87,
-    "tp1": 740.8,
-    "tp2": null,
-    "risk_pct": 4.24,
-    "expiry_sessions": 5,
-    "base_depth": 8.5,
-    "pivot": 682.16,
-    "from_pivot_pct": 2.8
-   },
-   "rs_pct": 86.5,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "EW",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 109.05,
-    "limit": 110.69,
-    "stop": 102.8,
-    "tp1": 121.54,
-    "tp2": null,
-    "risk_pct": 5.73,
-    "expiry_sessions": 5,
-    "base_depth": 6.7,
-    "pivot": 108.94,
-    "from_pivot_pct": 3.7
-   },
-   "rs_pct": 85.7,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "ABBV",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 303.29,
-    "limit": 307.84,
-    "stop": 281.97,
-    "tp1": 345.92,
-    "tp2": null,
-    "risk_pct": 7.03,
-    "expiry_sessions": 5,
-    "base_depth": 7.6,
-    "pivot": 302.98,
-    "from_pivot_pct": 3.4
-   },
-   "rs_pct": 85.2,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "EXPD",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 209.59,
-    "limit": 212.73,
-    "stop": 198.24,
-    "tp1": 232.28,
-    "tp2": null,
-    "risk_pct": 5.41,
-    "expiry_sessions": 5,
-    "base_depth": 8.9,
-    "pivot": 209.38,
-    "from_pivot_pct": 4.4
-   },
-   "rs_pct": 83.0,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
    "ticker": "TYL",
    "date": "2026-12-10",
    "plan": {
@@ -566,31 +316,6 @@
     "from_pivot_pct": 4.5
    },
    "rs_pct": 82.2,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "CHD",
-   "date": "2026-12-10",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 115.62,
-    "limit": 117.35,
-    "stop": 109.79,
-    "tp1": 127.28,
-    "tp2": null,
-    "risk_pct": 5.04,
-    "expiry_sessions": 5,
-    "base_depth": 5.9,
-    "pivot": 115.5,
-    "from_pivot_pct": 3.4
-   },
-   "rs_pct": 81.7,
    "status": "Pending",
    "r": null,
    "held": 0,
@@ -640,12 +365,12 @@
     "sma5": 480.26
    },
    "rs_pct": 94.8,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 471.6300048828125,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.008476220654231674
   },
   {
    "kind": "pullback",
@@ -664,12 +389,12 @@
     "sma5": 173.2
    },
    "rs_pct": 93.9,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 164.99,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.0765230443914379
   },
   {
    "kind": "pullback",
@@ -688,12 +413,12 @@
     "sma5": 1410.88
    },
    "rs_pct": 91.7,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 1368.0,
    "exit_px": null,
-   "r_open": null
+   "r_open": 0.04135320777632522
   },
   {
    "kind": "pullback",
@@ -712,7 +437,7 @@
     "sma5": 213.77
    },
    "rs_pct": 90.0,
-   "status": "Pending",
+   "status": "Expired",
    "r": null,
    "held": 0,
    "fill_px": null,
@@ -736,12 +461,12 @@
     "sma5": 118.37
    },
    "rs_pct": 89.1,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 115.5199966430664,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.023442862120973726
   },
   {
    "kind": "pullback",
@@ -760,12 +485,12 @@
     "sma5": 554.04
    },
    "rs_pct": 88.3,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 539.4500122070312,
    "exit_px": null,
-   "r_open": null
+   "r_open": 0.29419137330837636
   },
   {
    "kind": "pullback",
@@ -784,12 +509,12 @@
     "sma5": 172.19
    },
    "rs_pct": 87.4,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 169.13999938964844,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.32100629646157935
   },
   {
    "kind": "pullback",
@@ -808,12 +533,12 @@
     "sma5": 485.01
    },
    "rs_pct": 87.0,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 471.9599914550781,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.173741447265625
   },
   {
    "kind": "pullback",
@@ -832,12 +557,12 @@
     "sma5": 699.94
    },
    "rs_pct": 86.1,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 670.989990234375,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.020557145141829172
   },
   {
    "kind": "pullback",
@@ -856,12 +581,12 @@
     "sma5": 404.38
    },
    "rs_pct": 83.5,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 387.6199951171875,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.42023660372583044
   },
   {
    "kind": "pullback",
@@ -880,12 +605,12 @@
     "sma5": 204.95
    },
    "rs_pct": 83.0,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 199.4499969482422,
    "exit_px": null,
-   "r_open": null
+   "r_open": 0.1101636584305705
   },
   {
    "kind": "pullback",
@@ -904,12 +629,12 @@
     "sma5": 112.87
    },
    "rs_pct": 81.7,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 111.44999694824219,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.01569765664228647
   },
   {
    "kind": "pullback",
@@ -928,12 +653,12 @@
     "sma5": 176.0
    },
    "rs_pct": 80.4,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 173.73,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.14952829984777
   },
   {
    "kind": "pullback",
@@ -952,12 +677,12 @@
     "sma5": 265.54
    },
    "rs_pct": 77.4,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 258.260009765625,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.48067888573034534
   },
   {
    "kind": "pullback",
@@ -976,12 +701,12 @@
     "sma5": 142.57
    },
    "rs_pct": 74.3,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 139.48,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.06037454658703821
   },
   {
    "kind": "pullback",
@@ -1000,12 +725,12 @@
     "sma5": 1087.04
    },
    "rs_pct": 73.0,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 1066.32,
    "exit_px": null,
-   "r_open": null
+   "r_open": -0.4234559359478187
   },
   {
    "kind": "pullback",
@@ -1024,12 +749,12 @@
     "sma5": 230.86
    },
    "rs_pct": 71.3,
-   "status": "Pending",
+   "status": "Open",
    "r": null,
    "held": 0,
-   "fill_px": null,
+   "fill_px": 221.5500030517578,
    "exit_px": null,
-   "r_open": null
+   "r_open": 0.024372784657209462
   },
   {
    "kind": "pullback",
@@ -1048,6 +773,641 @@
     "sma5": 374.63
    },
    "rs_pct": 70.0,
+   "status": "Open",
+   "r": null,
+   "held": 0,
+   "fill_px": 362.19000244140625,
+   "exit_px": null,
+   "r_open": -0.4300329342244605
+  },
+  {
+   "kind": "breakout",
+   "ticker": "PTC",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 197.35,
+    "limit": 200.31,
+    "stop": 191.43,
+    "tp1": 209.19,
+    "tp2": null,
+    "risk_pct": 3.0,
+    "expiry_sessions": 5,
+    "base_depth": 1.2,
+    "pivot": 197.15,
+    "from_pivot_pct": 0.5
+   },
+   "rs_pct": 96.1,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "AMGN",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 489.02,
+    "limit": 496.36,
+    "stop": 467.43,
+    "tp1": 532.2,
+    "tp2": null,
+    "risk_pct": 4.41,
+    "expiry_sessions": 5,
+    "base_depth": 11.1,
+    "pivot": 488.53,
+    "from_pivot_pct": 3.4
+   },
+   "rs_pct": 94.3,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "V",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 441.94,
+    "limit": 448.57,
+    "stop": 421.25,
+    "tp1": 483.31,
+    "tp2": null,
+    "risk_pct": 4.68,
+    "expiry_sessions": 5,
+    "base_depth": 9.1,
+    "pivot": 441.49,
+    "from_pivot_pct": 2.8
+   },
+   "rs_pct": 91.7,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "ADP",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 327.55,
+    "limit": 332.46,
+    "stop": 308.84,
+    "tp1": 364.97,
+    "tp2": null,
+    "risk_pct": 5.71,
+    "expiry_sessions": 5,
+    "base_depth": 8.7,
+    "pivot": 327.22,
+    "from_pivot_pct": 5.1
+   },
+   "rs_pct": 91.3,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "MSI",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 575.1,
+    "limit": 583.73,
+    "stop": 536.75,
+    "tp1": 651.79,
+    "tp2": null,
+    "risk_pct": 6.67,
+    "expiry_sessions": 5,
+    "base_depth": 10.0,
+    "pivot": 574.52,
+    "from_pivot_pct": 4.6
+   },
+   "rs_pct": 90.9,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "EW",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 109.05,
+    "limit": 110.69,
+    "stop": 102.8,
+    "tp1": 121.54,
+    "tp2": null,
+    "risk_pct": 5.73,
+    "expiry_sessions": 5,
+    "base_depth": 6.7,
+    "pivot": 108.94,
+    "from_pivot_pct": 2.9
+   },
+   "rs_pct": 89.6,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "MA",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 682.85,
+    "limit": 693.09,
+    "stop": 653.28,
+    "tp1": 742.0,
+    "tp2": null,
+    "risk_pct": 4.33,
+    "expiry_sessions": 5,
+    "base_depth": 8.5,
+    "pivot": 682.16,
+    "from_pivot_pct": 3.1
+   },
+   "rs_pct": 88.3,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "MCK",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 1096.18,
+    "limit": 1112.62,
+    "stop": 1035.8,
+    "tp1": 1216.93,
+    "tp2": null,
+    "risk_pct": 5.51,
+    "expiry_sessions": 5,
+    "base_depth": 5.0,
+    "pivot": 1095.08,
+    "from_pivot_pct": 2.2
+   },
+   "rs_pct": 87.8,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "ABBV",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 303.29,
+    "limit": 307.84,
+    "stop": 281.97,
+    "tp1": 345.92,
+    "tp2": null,
+    "risk_pct": 7.03,
+    "expiry_sessions": 5,
+    "base_depth": 6.5,
+    "pivot": 302.98,
+    "from_pivot_pct": 4.2
+   },
+   "rs_pct": 85.7,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "EXPD",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 209.59,
+    "limit": 212.73,
+    "stop": 198.02,
+    "tp1": 232.72,
+    "tp2": null,
+    "risk_pct": 5.52,
+    "expiry_sessions": 5,
+    "base_depth": 8.4,
+    "pivot": 209.38,
+    "from_pivot_pct": 4.1
+   },
+   "rs_pct": 83.5,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "CHD",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 115.62,
+    "limit": 117.35,
+    "stop": 109.79,
+    "tp1": 127.28,
+    "tp2": null,
+    "risk_pct": 5.04,
+    "expiry_sessions": 5,
+    "base_depth": 5.6,
+    "pivot": 115.5,
+    "from_pivot_pct": 3.5
+   },
+   "rs_pct": 82.2,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "PAYC",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 244.16,
+    "limit": null,
+    "stop": 220.13,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 9.84,
+    "expiry_sessions": 1,
+    "rsi2": 6.4,
+    "sma5": 255.77
+   },
+   "rs_pct": 99.1,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "PCTY",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 180.05,
+    "limit": null,
+    "stop": 165.27,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 8.21,
+    "expiry_sessions": 1,
+    "rsi2": 7.5,
+    "sma5": 184.9
+   },
+   "rs_pct": 96.5,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "MPC",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 347.71,
+    "limit": null,
+    "stop": 312.94,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 10.0,
+    "expiry_sessions": 1,
+    "rsi2": 6.2,
+    "sma5": 360.84
+   },
+   "rs_pct": 93.9,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "VLO",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 332.46,
+    "limit": null,
+    "stop": 299.21,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 10.0,
+    "expiry_sessions": 1,
+    "rsi2": 3.0,
+    "sma5": 344.44
+   },
+   "rs_pct": 92.2,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "ADP",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 311.3,
+    "limit": null,
+    "stop": 295.44,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 5.09,
+    "expiry_sessions": 1,
+    "rsi2": 5.0,
+    "sma5": 318.37
+   },
+   "rs_pct": 91.3,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "VEEV",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 264.62,
+    "limit": null,
+    "stop": 238.16,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 10.0,
+    "expiry_sessions": 1,
+    "rsi2": 6.4,
+    "sma5": 274.33
+   },
+   "rs_pct": 90.4,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "MA",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 661.33,
+    "limit": null,
+    "stop": 628.78,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 4.92,
+    "expiry_sessions": 1,
+    "rsi2": 9.2,
+    "sma5": 670.67
+   },
+   "rs_pct": 88.3,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "PSX",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 236.42,
+    "limit": null,
+    "stop": 215.91,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 8.67,
+    "expiry_sessions": 1,
+    "rsi2": 5.6,
+    "sma5": 245.88
+   },
+   "rs_pct": 87.4,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "NET",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 309.43,
+    "limit": null,
+    "stop": 278.49,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 10.0,
+    "expiry_sessions": 1,
+    "rsi2": 6.7,
+    "sma5": 345.64
+   },
+   "rs_pct": 86.1,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "KO",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 94.18,
+    "limit": null,
+    "stop": 89.9,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 4.54,
+    "expiry_sessions": 1,
+    "rsi2": 8.8,
+    "sma5": 95.77
+   },
+   "rs_pct": 76.5,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "TYL",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 413.63,
+    "limit": null,
+    "stop": 383.44,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 7.3,
+    "expiry_sessions": 1,
+    "rsi2": 4.3,
+    "sma5": 420.64
+   },
+   "rs_pct": 75.7,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "AAPL",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 338.65,
+    "limit": null,
+    "stop": 320.28,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 5.42,
+    "expiry_sessions": 1,
+    "rsi2": 8.4,
+    "sma5": 347.17
+   },
+   "rs_pct": 75.2,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "LMT",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 610.34,
+    "limit": null,
+    "stop": 574.01,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 5.95,
+    "expiry_sessions": 1,
+    "rsi2": 9.7,
+    "sma5": 618.35
+   },
+   "rs_pct": 74.3,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "CL",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 96.65,
+    "limit": null,
+    "stop": 91.39,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 5.44,
+    "expiry_sessions": 1,
+    "rsi2": 7.6,
+    "sma5": 98.41
+   },
+   "rs_pct": 72.6,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "pullback",
+   "ticker": "CME",
+   "date": "2026-12-11",
+   "plan": {
+    "entry_type": "buy_limit",
+    "entry": 314.63,
+    "limit": null,
+    "stop": 300.06,
+    "tp1": null,
+    "tp2": null,
+    "risk_pct": 4.63,
+    "expiry_sessions": 1,
+    "rsi2": 8.3,
+    "sma5": 320.25
+   },
+   "rs_pct": 72.2,
    "status": "Pending",
    "r": null,
    "held": 0,
