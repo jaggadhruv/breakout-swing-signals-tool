@@ -1,34 +1,6 @@
 {
   "signals": [
     {
-      "date": "2026-12-05",
-      "ticker": "DOCU",
-      "name": "DOCU",
-      "sector": "Unknown",
-      "score": 140.6,
-      "pattern_labels": [
-        "52W High",
-        "Resistance Break"
-      ],
-      "entry": 88.28,
-      "stop": 79.89,
-      "tp1": 105.07,
-      "tp2": 113.46,
-      "piotroski": null,
-      "days_on_report": 8,
-      "volume_multiple": 3.94,
-      "plan": {
-        "entry": 88.28,
-        "stop": 79.89,
-        "tp1": 105.07,
-        "tp2": 113.46,
-        "entry_type": "buy_limit",
-        "risk_pct": 9.5,
-        "expiry_sessions": 5
-      },
-      "shown": false
-    },
-    {
       "date": "2026-12-09",
       "ticker": "VRSK",
       "name": "VRSK",
