@@ -879,3 +879,66 @@ until 80% of the universe has fundamentals.
 
 Known limits: survivorship bias (today's universe), no historical earnings dates, prices
 not dividend-adjusted, fundamentals not point-in-time (positional backtest is price-only).
+
+
+### 11b. Pullbacks to the 50 / 100-day (Dec 14) and a stricter gate
+
+- `swing.ma_pullback_setup` (confirmed bounce, or the limit-at-the-average variant via
+  `mp_confirm=False`) and `swing.ma_watch` (approaching the zone). Features added:
+  `sma100`, `touch50/100` (5-session min of low / average), `hi20`, `low10`, `low5`,
+  `prev_high`, `gap20` (worst open-vs-previous-close gap in 20 sessions).
+- `backtest.MA_VARIANTS`: 50-only, unconfirmed, no story check, and four neighbours
+  (touch 0% / 2%, depth 3% / 8%). Robustness check in `verdict(..., robust=)`. Weekly
+  setups share one random baseline.
+- Gate gained `min_t = 2.0` (t-statistic of R). Without it, 2 of 27 setups on random-walk
+  universes passed; with it, 0 of 27, while planted edges still pass.
+- Live-only story checks in `daily_scan.ma_story_checks`: financially solid
+  (`positional.solid_problems`) and forward-EPS change from `data/eps_snapshots.json`
+  (`update_eps_snapshots`, `estimate_change`). Failing checks bench the idea.
+- Action Plan conviction = RS percentile × (0.5 + setup's backtested avg R), max
+  `PLAN_PER_SETUP` = 5 ideas per setup, so setups interleave.
+- Swing page only (`report._render_ma_pullbacks`, `#p-mapb`); the positional page is unchanged.
+
+
+### 11c. Dec 15: three selection sections replace the old swing page
+
+- `swing.CFG`: `min_avg_vol` 2M, `min_dollar_vol` $100M, `min_mcap` $1B, `growth_min` 25%,
+  `mom_range_min` 0.70, `mom_top` 25; `mp_mas` now (50, 100, 200).
+- `swing.features` adds `avg_vol50`, `dvol50`, `low252`, `range_pos`, `touch200`;
+  `liquidity_ok`, `momentum_ok`; `scan_today` returns `universe` (one record per liquid
+  ticker with its breakout / bounce / watch status) and only liquid entries.
+- `daily_scan.fetch_revenue_growth`: quarter YoY (statement q0/q4, else Yahoo
+  `revenueGrowth`), previous quarter YoY, TTM (8 quarters) or fiscal-year fallback;
+  `eps_q_yoy`. Cache refreshes automatically (`rev_q_yoy` key).
+- `daily_scan.build_sections` builds CANSLIM / momentum / MA zone, tags entries with
+  their sections and drops breakouts outside every section; `finish_strategy_log` logs
+  only section entries. `SETUP_KINDS` = breakout, ma_pullback. `CANSLIM_BONUS` = 10.
+- Backtest: universe filters point-in-time in candidates and the random baseline; RSI(2)
+  no longer tested; MA variants: 50 only, 50+100 (no 200), no confirmation, no story
+  check, four neighbours.
+- Report: `_render_canslim`, `_render_momentum`, `_render_zone`, `_render_forward`,
+  `_render_ma_variants`, `_render_selection_method`; old panels no longer rendered.
+- Not backtestable: sales growth and market cap (no free history). The backtest tests
+  the buy points on the liquidity-filtered universe; the growth filter is applied live.
+
+
+### 11d. Dec 15 (v2): market score, groups, swing candidates, MA health
+
+- `market.py`: `breadth_series`, `distribution_days`, `score_series` (point-in-time,
+  fixed weights), `level`, `positions_for`, `today_view`. Inputs fetched by
+  `daily_scan.fetch_market_etfs` (IWM, HYG, IEF, ^VIX, sector + industry ETFs, 5 years).
+- `groups.py`: `assign_groups` (industry with >= 3 stocks, else sector), `group_rank_series`
+  (point-in-time percentile), `etf_table`, `universe_groups` (breadth + 3 leaders).
+- `swing.py`: `sma150`, `trend_template`; `candidate_checks` / `candidate_ok`,
+  `growth_points`, `swing_score`; `scan_today(feats, rs, gp)` returns universe records,
+  candidates and breakouts (candidates only). Liquidity: $50M/day, share rule off.
+- `backtest.run_swing(..., group_of, scores)`: breakout only, candidates point-in-time,
+  capped by the market score; `BREAKOUT_VARIANTS` (no group filter, no template rules,
+  old switch, no market filter, four neighbours); `by_market_level`; `market_check`
+  (SPY next-20-session return by level). `run_ma_health`: health level vs next-63-session
+  return and 10%+ falls from entry.
+- `positional.py`: `ma_health_frame` (8 parts), `health_label` (HOLDING capped by
+  closes below), `near_ma_list`. Page: `report_positional._near_ma`, `_health_evidence`.
+- Validation: random walks fail the breakout gate and the health test; planted momentum
+  passes the breakout gate (+0.37R, t 2.5); planted short-term reversal makes the health
+  score useful (HOLDING +6.2% vs WEAK +1.1% over 3 months).

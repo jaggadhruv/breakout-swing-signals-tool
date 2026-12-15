@@ -2409,7 +2409,8 @@ _STRAT_LABELS = {"baseline": "Random baseline", "breakout": "Breakout", "watchli
                  "positional": "Positional", "golden_cross": "Golden cross", "ema2050": "20/50 cross", "leader": "Monthly leader",
                  "early_reversal": "Early reversal", "fair_value": "Fair value", "golden_cross_50": "Golden cross 50/200",
                  "base_support": "Base at support", "vcp": "VCP forming",
-                 "mom_breakout": "Momentum breakout", "mom_pullback": "RSI(2) pullback"}
+                 "mom_breakout": "Base breakout", "mom_pullback": "RSI(2) pullback",
+                 "ma_pullback": "Bounce off 50/100/200-day"}
 
 
 def _mini_log(rows: list[dict], cap: int = 8) -> str:
@@ -2858,7 +2859,7 @@ _STRATEGY_BLOCK = {"breakout": "watch", "watchlist": "watch", "resistance": "wat
                    "holding": "retest", "supertrend": "trend", "support": "pullback", "reversal": "pullback",
                    "mtf_rsi": "pullback", "recovery": "recovery", "positional": "positional",
                    "golden_cross": "positional", "ema2050": "ema2050", "early_reversal": "earlyrev", "leader": "leaders", "base_support": "bases", "vcp": "watch",
-                   "fair_value": "value", "golden_cross_50": "value", "mom_breakout": "mom", "mom_pullback": "mom"}
+                   "fair_value": "value", "golden_cross_50": "value", "mom_breakout": "breakout", "mom_pullback": "momentum", "ma_pullback": "momentum"}
 
 
 _ML_CLS = {"Breaking out": "go", "Buy zone: bounce off 20 EMA": "go", "RSI reset: daily back above 50": "go", "Near 20 EMA: wait for bounce": "wait",
@@ -3101,7 +3102,7 @@ def _render_mom_setups(strategy: dict | None, date_str: str) -> str:
                or '<span class="dim">No stock passes the leader screen today (typical in a correction).</span>')
     log_rows = "".join(
         f'<tr><td class="mono">{escape(r["date"])}</td><td class="tk">{escape(r["ticker"])}</td>'
-        f'<td>{"Breakout" if r["kind"] == "breakout" else "Pullback"}</td><td class="num mono">{r["plan"]["entry"]:.2f}</td>'
+        f'<td>{ {"breakout": "Breakout", "pullback": "RSI(2) pullback", "ma_pullback": "50/100-day"}.get(r["kind"], r["kind"]) }</td><td class="num mono">{r["plan"]["entry"]:.2f}</td>'
         f'<td class="num mono">{r["plan"]["stop"]:.2f}</td><td>{escape(r.get("status", "?"))}</td>'
         f'<td class="num mono">{_sgn(r.get("r"), "{:+.2f}", "R") if r.get("r") is not None else (_sgn(r.get("r_open"), "{:+.2f}", "R open") if r.get("r_open") is not None else "—")}</td></tr>'
         for r in strategy["log"][:25])
@@ -3129,9 +3130,534 @@ def _render_mom_setups(strategy: dict | None, date_str: str) -> str:
     <h3 class="subsection">Today's leaders ({len(ld)})</h3>
     <div class="legend" style="margin:4px 0 8px">{ld_html}</div>
     <h3 class="subsection">Forward record (live signals, same simulator as the backtest)</h3>
-    <div class="caveat">Breakouts: {sbl("breakout")}<br>Pullbacks: {sbl("pullback")}</div>
+    <div class="caveat">Breakouts: {sbl("breakout")}<br>RSI(2) pullbacks: {sbl("pullback")}<br>50/100-day pullbacks: {sbl("ma_pullback")}</div>
     {('<table class="ap-table"><thead><tr><th>Signal</th><th>Ticker</th><th>Setup</th><th class="num">Entry</th><th class="num">Stop</th><th>Status</th><th class="num">Result</th></tr></thead><tbody>'
       + log_rows + '</tbody></table>') if log_rows else '<div class="empty">No live signals logged yet.</div>'}
+  </div>
+</details>"""
+
+
+def _render_ma_pullbacks(strategy: dict | None) -> str:
+    """Section: pullbacks to the 50 / 100-day average in quality uptrends (swing page only)."""
+    if not strategy or "ma_pullbacks" not in strategy["today"]:
+        return ""
+    td = strategy["today"]
+    v = strategy["verdict"].get("ma_pullback")
+    sb = strategy["scoreboard"].get("ma_pullback") or {}
+
+    def chk_html(checks):
+        out = []
+        for c in checks or []:
+            sym, cls = ("✓", "pos") if c["ok"] else ("✗", "neg") if c["ok"] is False else ("·", "dim")
+            out.append(f'<span class="{cls}" title="{escape(c["text"])}">{sym} {escape(c["name"])}</span>')
+        return "<br>".join(out)
+
+    rows = "".join(f"""<tr>
+  <td class="tk"><b>{_tk(r, compact=True)}</b></td><td class="num mono">{r['rs_pct']:.0f}</td>
+  <td class="dim" style="font-size:11px">{escape(r.get('sector') or '')}<br>{escape(r.get('industry') or '')}</td>
+  <td class="num mono">{r['plan']['ma']}-day<br><span class="dim">{r['plan']['ma_level']:.2f}</span></td>
+  <td class="num mono">{r['plan']['depth']:.1f}%</td><td class="num mono">{r['close']:.2f}</td>
+  <td class="num mono"><b>{r['plan']['entry']:.2f}</b></td><td class="num mono">{r['plan']['limit']:.2f}</td>
+  <td class="num mono">{r['plan']['stop']:.2f}</td><td class="num mono">{r['plan']['risk_pct']:.1f}%</td>
+  <td class="num mono">{r['plan']['tp1']:.2f}</td><td style="font-size:11px;line-height:1.5">{chk_html(r.get('checks'))}</td>
+  <td>{'<span class="lbl take">Eligible</span>' if r.get('allowed') and all(c['ok'] is not False for c in r.get('checks') or []) else '<span class="lbl bench">Research</span>'}</td></tr>"""
+                   for r in td["ma_pullbacks"])
+    tbl = (f"""<table class="ap-table"><thead><tr><th>Ticker</th><th class="num">RS</th><th>Sector / industry</th><th class="num">Average</th>
+<th class="num">Pullback</th><th class="num">Close</th><th class="num">Buy-stop</th><th class="num">Limit</th><th class="num">Stop</th>
+<th class="num">Risk</th><th class="num">Sell 1/3 at</th><th>Story checks</th><th></th></tr></thead><tbody>{rows}</tbody></table>"""
+           if rows else '<div class="empty">No stock bounced off its 50 or 100-day average with a confirmed close this week.</div>')
+    blocked = ""
+    r0 = next((r for r in td["ma_pullbacks"] if not r.get("allowed", True)), None)
+    if r0:
+        blocked = f'<div class="blocked">Not in the Action Plan: {escape(r0["blocked_reason"])}.</div>'
+    watch = "".join(
+        f'<tr><td class="tk"><b>{escape(r["ticker"])}</b></td><td class="num mono">{r["rs_pct"]:.0f}</td>'
+        f'<td class="num mono">{r["close"]:.2f}</td><td class="num mono">{r["ma"]}-day {r["ma_level"]:.2f}</td>'
+        f'<td class="num mono">+{r["above_ma_pct"]:.1f}%</td><td class="num mono">{r["depth"]:.1f}%</td>'
+        f'<td style="font-size:11px">{chk_html(r.get("checks"))}</td></tr>' for r in td["ma_watch"])
+    watch_tbl = (f"""<table class="ap-table"><thead><tr><th>Ticker</th><th class="num">RS</th><th class="num">Close</th>
+<th class="num">Average</th><th class="num">Above it</th><th class="num">Pullback</th><th>Story checks</th></tr></thead><tbody>{watch}</tbody></table>"""
+                 if watch else '<div class="empty">Nothing is approaching its 50 or 100-day average right now.</div>')
+    bt = ((strategy.get("backtest") or {}).get("swing") or {}).get("strategies", {}).get("ma_pullback") or {}
+    var_rows = ""
+    if bt:
+        main = bt["gated"]
+        var_rows = _ev_row("<b>Main rules: 50/100-day, confirmed</b>", main["all"], True)
+        for vv in bt.get("variants", []):
+            var_rows += _ev_row(("&nbsp;&nbsp;neighbour: " if vv["neighbour"] else "") + escape(vv["name"]), vv["all"])
+        b = main["baseline"]
+        var_rows += (f'<tr><td>Random entries, same exits ({b.get("seeds")} runs)</td><td></td><td>{_n(b.get("win_rate"), "{:.0f}%")}</td>'
+                     f'<td>{_sgn(b.get("avg_r"), "{:+.2f}")}</td><td></td><td>{_sgn(b.get("return_pct"), "{:+.0f}", "%")}</td><td colspan="3"></td></tr>')
+    var_tbl = (f"""<table class="ev"><thead><tr><th>Version (with market switch)</th><th>Trades</th><th>Win</th><th>Avg R</th><th>PF</th>
+<th>Return</th><th>CAGR</th><th>Max DD</th><th>Hold</th></tr></thead><tbody>{var_rows}</tbody></table>"""
+               if var_rows else '<div class="empty">Backtest not available yet.</div>')
+    checks = "".join(f'<li>{"✓" if c["ok"] else "✗" if c["ok"] is False else "·"} {escape(c["text"])}</li>'
+                     for c in (v or {}).get("checks", []))
+    st = sb.get("status", {})
+    fwd = (f'{sb.get("signals", 0)} live signals · {sb.get("closed", 0)} closed · win rate {_n(sb.get("win_rate"), "{:.0f}%")} · '
+           f'avg {_n(sb.get("avg_r"), "{:+.2f}R")} · ' + ", ".join(f"{k} {n}" for k, n in sorted(st.items())))
+    return f"""
+<details class="panel" id="p-mapb" open style="--pc:#2E6B5E">
+  <summary><span class="p-title">Pullbacks to the 50 / 100-day average</span><span class="p-desc">Strong, financially solid stocks
+  in an uptrend that pulled back to their 50 or 100-day average and closed back above it. Same exits as breakouts.</span></summary>
+  <div class="panel-body">
+    <h3 class="subsection">This week's orders {_verdict_chip(v)}</h3>
+    <p class="dim" style="font-size:12px;margin:2px 0 6px"><b>Rules.</b> Uptrend: above a rising 200-day, 50-day above the 200-day, relative
+    strength in the upper 40%. Pullback: at least 5% off the 20-day high, a low within 1% of the 50-day (or the 100-day, if it fell through
+    the 50 and the 100 is above the 200) in the last 5 sessions. <b>Confirmation:</b> a close back above the average and above the previous
+    day's high. Order: buy-stop above that day's high, valid 5 sessions; stop under the 5-day low (3-8%). <b>Story checks:</b> no gap-down
+    over 5% in 20 sessions, financially solid, and analysts' forward EPS estimate not cut by more than 3% (we record estimates weekly; the
+    check switches on after ~3 weeks of history). Exits: sell 1/3 at +2R, stop to entry, trail 1% under the 20-day EMA, time exit after 15
+    sessions under +1R.</p>
+    {blocked}{tbl}
+    <h3 class="subsection">Approaching the zone (set a price alert at the average)</h3>{watch_tbl}
+    <h3 class="subsection">Is this trustworthy? Backtest of the rules and their variants</h3>
+    <ul class="checklist">{checks}</ul>
+    {var_tbl}
+    <p class="caveat">How to read it: the main rules feed the Action Plan only if every check above passes, including "not luck" (average
+    at least 2 standard errors above zero) and "robust" (nudging the touch distance or pullback depth one step either way still makes
+    money). The other rows answer your questions directly: is the 100-day worth adding (vs "50-day only"), does waiting for the
+    confirmation close pay (vs "no confirmation"), does skipping gap-downs help (vs "no story check"). The estimate-cut and financial
+    checks cannot be backtested with free data; they apply live only. Forward record: {fwd}.</p>
+  </div>
+</details>"""
+
+
+# ============================================================================
+# Dec 15: the three selection sections (CANSLIM growth, momentum, MA zone)
+# ============================================================================
+
+def _pct(x, d=0):
+    return "—" if x is None else _sgn(x * 100, "{:+." + str(d) + "f}", "%")
+
+
+def _entry_cell(r: dict) -> str:
+    b, m = r.get("breakout"), r.get("bounce")
+    if b:
+        return (f'<b>Base breakout</b><br><span class="mono">buy-stop {b["entry"]:.2f} · stop {b["stop"]:.2f}</span>'
+                f'<br><span class="dim">risk {b["risk_pct"]:.1f}% · sell 1/3 at {b["tp1"]:.2f}</span>')
+    if m:
+        return (f'<b>Bounce off {m["ma"]}-day</b><br><span class="mono">buy-stop {m["entry"]:.2f} · stop {m["stop"]:.2f}</span>'
+                f'<br><span class="dim">risk {m["risk_pct"]:.1f}% · sell 1/3 at {m["tp1"]:.2f}</span>')
+    a50 = r.get("above50_pct")
+    if a50 is not None and a50 > 8:
+        return f'<span class="dim">Wait: {a50:+.0f}% above the 50-day (extended). Buy point = a new base or a pullback to the 50-day ({r["sma50"]:.2f}).</span>'
+    if r.get("watch"):
+        w = r["watch"]
+        return f'<span class="dim">Approaching the {w["ma"]}-day ({w["ma_level"]:.2f}): set an alert, wait for the bounce.</span>'
+    if a50 is not None and a50 < 0:
+        return f'<span class="dim">Below the 50-day: no buy point.</span>'
+    return '<span class="dim">No buy point yet: waiting for a tight base or a pullback.</span>'
+
+
+def _letters(r: dict) -> str:
+    out = []
+    for k, title in (("C", "sales growth this quarter >= 25%"), ("A", "TTM / annual sales growth >= 25%"),
+                     ("N", "within 15% of the 52-week high"), ("L", "relative strength >= 80"), ("M", "market switch ON")):
+        ok = r["canslim"].get(k)
+        out.append(f'<span class="{"pos" if ok else "neg"}" title="{k}: {title}">{k}</span>')
+    return " ".join(out)
+
+
+def _render_canslim(sec: dict, strategy: dict) -> str:
+    rows_all = sec["canslim"]
+    rows = [r for r in rows_all if (r.get("above50_pct") or 0) >= 0]
+    lagging = [r for r in rows_all if (r.get("above50_pct") or 0) < 0]
+    have, tot = sec["growth_coverage"]
+    body = "".join(f"""<tr><td class="tk"><b>{_tk(r, compact=True)}</b></td>
+<td class="dim" style="font-size:11px">{escape(r.get('sector') or '')}<br>{escape(r.get('industry') or '')}</td>
+<td class="num mono">{_n(r.get('mcap_b'), '${:.0f}B')}</td><td class="num mono">${r['dvol_m']:.0f}M</td><td class="num mono">{r['avg_vol_m']:.1f}M</td>
+<td class="num mono">{_pct(r['rev_q'])}<br><span class="dim" title="previous quarter">{('prev ' + format(r['rev_q_prev'] * 100, '+.0f') + '%') if r.get('rev_q_prev') is not None else ''}</span></td>
+<td class="num mono">{_pct(r['rev_ttm'])}<br><span class="dim">{escape(r.get('rev_basis') or '')}</span></td>
+<td class="num mono">{_pct(r.get('eps_q'))}</td><td class="num mono">{r['rs_pct']:.0f}</td>
+<td class="num mono">{_n(r.get('from_high_pct'), '-{:.0f}%')}</td><td class="mono" style="white-space:nowrap">{_letters(r)}</td>
+<td style="font-size:12px;min-width:220px">{_entry_cell(r)}</td></tr>""" for r in rows)
+    head = """<table class="ap-table"><thead><tr><th>Ticker</th><th>Sector / industry</th><th class="num">Mkt cap</th><th class="num">$ vol/day</th>
+<th class="num">Avg vol</th><th class="num">Sales growth qtr YoY</th><th class="num">Sales growth TTM</th><th class="num">EPS growth qtr</th>
+<th class="num">RS</th><th class="num">From high</th><th>CANSLIM</th><th>Buy point</th></tr></thead><tbody>"""
+    tbl = (head + body + "</tbody></table>" if rows else
+           '<div class="empty">No growth stock that passes your filters is above its 50-day today.</div>')
+    if lagging:
+        lag_body = "".join(f"""<tr><td class="tk"><b>{escape(r['ticker'])}</b></td><td class="dim" style="font-size:11px">{escape(r.get('sector') or '')}</td>
+<td class="num mono">{_pct(r['rev_q'])}</td><td class="num mono">{_pct(r['rev_ttm'])}</td><td class="num mono">{r['rs_pct']:.0f}</td>
+<td class="num mono">{r['above50_pct']:+.1f}%</td><td class="num mono">{_n(r.get('from_high_pct'), '-{:.0f}%')}</td></tr>""" for r in lagging)
+        tbl += (f'<details style="margin-top:10px"><summary class="dim" style="cursor:pointer;font-size:12px">{len(lagging)} more growth stocks '
+                f'pass your filters but trade below their 50-day (no buy point; the market disagrees with the growth story for now)</summary>'
+                f'<table class="ap-table"><thead><tr><th>Ticker</th><th>Sector</th><th class="num">Sales qtr</th><th class="num">Sales TTM</th>'
+                f'<th class="num">RS</th><th class="num">vs 50-day</th><th class="num">From high</th></tr></thead><tbody>{lag_body}</tbody></table></details>')
+    cov = ("" if have >= tot * 0.8 else
+           f'<div class="blocked">Sales data collected for {have} of {tot} liquid stocks so far (fundamentals refresh 120 stocks per run); '
+           f'this list fills up over the next runs.</div>')
+    return f"""
+<details class="panel" id="p-canslim" open style="--pc:#7A3E9D">
+  <summary><span class="p-title">1 · CANSLIM growth leaders</span><span class="p-desc">Market cap ≥ $1B, ≥ $100M a day, ≥ 2M shares a day,
+  price ≥ $10, sales growth ≥ 25% in the latest quarter (vs a year ago) and over the trailing 12 months. {len(rows_all)} pass,
+  {len(rows)} above their 50-day.</span></summary>
+  <div class="panel-body">{cov}
+  <p class="dim" style="font-size:12px;margin:2px 0 8px">Ranked by relative strength. The letters show which other CANSLIM rules each stock meets
+  (green = yes): <b>N</b> near its high, <b>L</b> a leader (RS ≥ 80), <b>M</b> the market switch is ON. A growth stock is only bought at a buy
+  point: a breakout from a tight base, or a confirmed bounce off its 50/100/200-day average. "TTM" uses the last 8 quarters when Yahoo has them;
+  otherwise the latest fiscal year (labelled).</p>
+  {tbl}</div>
+</details>"""
+
+
+def _render_momentum(sec: dict) -> str:
+    rows = sec["momentum"]
+    body = "".join(f"""<tr><td class="num mono">{i}</td><td class="tk"><b>{_tk(r, compact=True)}</b></td>
+<td class="dim" style="font-size:11px">{escape(r.get('sector') or '')}<br>{escape(r.get('industry') or '')}</td>
+<td class="num mono"><b>{r['rs_pct']:.0f}</b></td><td class="num mono">{_n(r.get('mom_3m'), '{:+.0f}%')}</td>
+<td class="num mono">{_n(r.get('mom_6m'), '{:+.0f}%')}</td><td class="num mono">{_n(r.get('mom_12m'), '{:+.0f}%')}</td>
+<td class="num mono">{_n(r.get('range_pos'), '{:.0f}%')}</td><td class="num mono">{r['above50_pct']:+.1f}%</td>
+<td class="num mono">{_n(r.get('mcap_b'), '${:.0f}B')}</td><td class="num mono">${r['dvol_m']:.0f}M</td><td class="num mono">{r['avg_vol_m']:.1f}M</td>
+<td>{'<span class="lbl take">CANSLIM</span>' if 'CANSLIM' in r['sections'] else ''}</td>
+<td style="font-size:12px;min-width:220px">{_entry_cell(r)}</td></tr>""" for i, r in enumerate(rows, 1))
+    tbl = (f"""<table class="ap-table"><thead><tr><th class="num">#</th><th>Ticker</th><th>Sector / industry</th><th class="num">RS</th>
+<th class="num">3m</th><th class="num">6m</th><th class="num">12m</th><th class="num">52w range</th><th class="num">vs 50-day</th>
+<th class="num">Mkt cap</th><th class="num">$ vol/day</th><th class="num">Avg vol</th><th></th><th>Buy point</th></tr></thead><tbody>{body}</tbody></table>"""
+           if rows else '<div class="empty">No liquid stock is above its 50-day and in the top 30% of its 52-week range today.</div>')
+    return f"""
+<details class="panel" id="p-momentum" open style="--pc:#1F3A5F">
+  <summary><span class="p-title">2 · Highest momentum</span><span class="p-desc">Price ≥ $10, ≥ 2M shares and ≥ $100M a day, market cap ≥ $1B,
+  above the 50-day, close in the top 30% of the 52-week range. {sec['momentum_n']} pass; the strongest {len(rows)} shown.</span></summary>
+  <div class="panel-body">
+  <p class="dim" style="font-size:12px;margin:2px 0 8px">Ranked by relative strength: the weighted 3/6/9/12-month return (40/20/20/20), as a percentile
+  of your universe. "52w range" = where the close sits between the 52-week low (0%) and high (100%). A momentum stock is bought at a buy point,
+  not at any price.</p>
+  {tbl}</div>
+</details>"""
+
+
+def _render_zone(sec: dict, strategy: dict) -> str:
+    v = strategy["verdict"].get("ma_pullback")
+
+    def chk_html(checks):
+        out = []
+        for c in checks or []:
+            sym, cls = ("✓", "pos") if c["ok"] else ("✗", "neg") if c["ok"] is False else ("·", "dim")
+            out.append(f'<span class="{cls}" title="{escape(c["text"])}">{sym} {escape(c["name"])}</span>')
+        return "<br>".join(out)
+    rows = "".join(f"""<tr><td class="tk"><b>{_tk(r, compact=True)}</b></td><td class="num mono">{r['rs_pct']:.0f}</td>
+<td class="dim" style="font-size:11px">{escape(r.get('sector') or '')}<br>{escape(r.get('industry') or '')}</td>
+<td class="num mono"><b>{r['plan']['ma']}-day</b><br><span class="dim">{r['plan']['ma_level']:.2f}</span></td>
+<td class="num mono">{r['plan']['depth']:.1f}%</td><td class="num mono">{r['close']:.2f}</td><td class="num mono"><b>{r['plan']['entry']:.2f}</b></td>
+<td class="num mono">{r['plan']['stop']:.2f}</td><td class="num mono">{r['plan']['risk_pct']:.1f}%</td><td class="num mono">{r['plan']['tp1']:.2f}</td>
+<td style="font-size:11px;line-height:1.5">{chk_html(r.get('checks'))}</td></tr>""" for r in sec["zone_orders"])
+    tbl = (f"""<table class="ap-table"><thead><tr><th>Ticker</th><th class="num">RS</th><th>Sector / industry</th><th class="num">Average</th>
+<th class="num">Pullback</th><th class="num">Close</th><th class="num">Buy-stop</th><th class="num">Stop</th><th class="num">Risk</th>
+<th class="num">Sell 1/3 at</th><th>Story checks</th></tr></thead><tbody>{rows}</tbody></table>"""
+           if rows else '<div class="empty">No good stock bounced off its 50, 100 or 200-day average with a confirmed close this week.</div>')
+    watch = "".join(f"""<tr><td class="tk"><b>{escape(r['ticker'])}</b></td><td class="num mono">{r['rs_pct']:.0f}</td>
+<td class="num mono">{r['close']:.2f}</td><td class="num mono">{r['ma']}-day {r['ma_level']:.2f}</td><td class="num mono">+{r['above_ma_pct']:.1f}%</td>
+<td class="num mono">{r['depth']:.1f}%</td><td style="font-size:11px">{chk_html(r.get('checks'))}</td></tr>""" for r in sec["zone_watch"])
+    wtbl = (f"""<table class="ap-table"><thead><tr><th>Ticker</th><th class="num">RS</th><th class="num">Close</th><th class="num">Average</th>
+<th class="num">Above it</th><th class="num">Pullback</th><th>Story checks</th></tr></thead><tbody>{watch}</tbody></table>"""
+            if watch else '<div class="empty">No good stock is approaching its 50, 100 or 200-day right now.</div>')
+    return f"""
+<details class="panel" id="p-zone" open style="--pc:#2E6B5E">
+  <summary><span class="p-title">3 · Good stocks near the 50 / 100 / 200-day</span><span class="p-desc">Liquid, financially solid stocks in an
+  uptrend that pulled back to a key average. {len(sec['zone_orders'])} confirmed bounces, {len(sec['zone_watch'])} approaching.
+  </span></summary>
+  <div class="panel-body">
+  <h3 class="subsection">Confirmed bounces: weekend orders {_verdict_chip(v)}</h3>
+  <p class="dim" style="font-size:12px;margin:2px 0 6px"><b>Good stock</b> = passes the liquidity filters, market cap ≥ $1B, financially solid
+  (positive FCF, margin and EPS, debt/equity ≤ 200%), relative strength in the upper 40%, above a rising 200-day with the 50-day above the
+  200-day, no gap-down over 5% in 20 sessions, analysts' EPS estimate not cut. <b>Zone</b>: a low within 1% of the 50, 100 or 200-day in the
+  last 5 sessions after a pullback of ≥ 5% (the deepest average touched counts; the 100-day only while it is above the 200-day).
+  <b>Confirmation</b>: a close back above the average and above the previous day's high. Buy-stop above that day's high, stop under the 5-day
+  low (3-8%).</p>
+  {tbl}
+  <h3 class="subsection">Approaching the zone (set a price alert at the average)</h3>{wtbl}</div>
+</details>"""
+
+
+def _render_ma_variants(strategy: dict | None) -> str:
+    bt = (((strategy or {}).get("backtest") or {}).get("swing") or {}).get("strategies", {}).get("ma_pullback") or {}
+    if not bt:
+        return ""
+    rows = _ev_row("<b>Main rules: 50/100/200-day, confirmed</b>", bt["gated"]["all"], True)
+    for vv in bt.get("variants", []):
+        rows += _ev_row(("&nbsp;&nbsp;neighbour: " if vv["neighbour"] else "") + escape(vv["name"]), vv["all"])
+    b = bt["gated"]["baseline"]
+    rows += (f'<tr><td>Random entries, same exits ({b.get("seeds")} runs)</td><td></td><td>{_n(b.get("win_rate"), "{:.0f}%")}</td>'
+             f'<td>{_sgn(b.get("avg_r"), "{:+.2f}")}</td><td></td><td>{_sgn(b.get("return_pct"), "{:+.0f}", "%")}</td><td colspan="3"></td></tr>')
+    return (f'<h3 class="subsection">Bounce off the averages: which rules matter?</h3>'
+            f'<table class="ev"><thead><tr><th>Version (with market switch)</th><th>Trades</th><th>Win</th><th>Avg R</th><th>PF</th>'
+            f'<th>Return</th><th>CAGR</th><th>Max DD</th><th>Hold</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<p class="caveat">"50-day only" and "no 200-day" show whether the deeper averages add or cost money; "no confirmation" shows '
+            f'whether waiting for the bounce close pays; neighbours nudge one setting each way (robustness).</p>')
+
+
+def _render_forward(strategy: dict | None) -> str:
+    """Forward record of every live buy point (same simulator as the backtest)."""
+    if not strategy:
+        return ""
+    sb = strategy.get("scoreboard") or {}
+    names = {"breakout": "Base breakouts", "ma_pullback": "Bounces off the 50/100/200-day"}
+
+    def line(k):
+        s_ = sb.get(k) or {}
+        st = s_.get("status", {})
+        return (f'{names[k]}: {s_.get("signals", 0)} signals in {s_.get("days", 180)} days · {s_.get("closed", 0)} closed · '
+                f'win rate {_n(s_.get("win_rate"), "{:.0f}%")} · avg {_n(s_.get("avg_r"), "{:+.2f}R")} · '
+                + ", ".join(f"{a} {b}" for a, b in sorted(st.items())))
+    rows = "".join(
+        f'<tr><td class="mono">{escape(r["date"])}</td><td class="tk">{escape(r["ticker"])}</td>'
+        f'<td>{ {"breakout": "Base breakout", "ma_pullback": "MA bounce"}.get(r["kind"], r["kind"]) }</td>'
+        f'<td class="num mono">{r["plan"]["entry"]:.2f}</td><td class="num mono">{r["plan"]["stop"]:.2f}</td><td>{escape(r.get("status", "?"))}</td>'
+        f'<td class="num mono">{_sgn(r.get("r"), "{:+.2f}", "R") if r.get("r") is not None else (_sgn(r.get("r_open"), "{:+.2f}", "R open") if r.get("r_open") is not None else "—")}</td></tr>'
+        for r in (strategy.get("log") or [])[:25])
+    tbl = ('<table class="ap-table"><thead><tr><th>Signal</th><th>Ticker</th><th>Buy point</th><th class="num">Entry</th><th class="num">Stop</th>'
+           '<th>Status</th><th class="num">Result</th></tr></thead><tbody>' + rows + '</tbody></table>') if rows else \
+        '<div class="empty">No live signals logged yet.</div>'
+    return (f'<h3 class="subsection">Forward record (live buy points, replayed with the backtest simulator)</h3>'
+            f'<div class="caveat">{line("breakout")}<br>{line("ma_pullback")}</div>{tbl}')
+
+
+def _render_selection_method(strategy: dict | None) -> str:
+    return """
+<details class="panel" id="p-method" style="--pc:#555">
+  <summary><span class="p-title">How the selection works</span><span class="p-desc">From your universe to an order, in five steps.</span></summary>
+  <div class="panel-body" style="font-size:13px;line-height:1.55">
+  <p><b>1 · Universe filters</b> (every section, the plan and the backtest): price ≥ $10, 50-day average volume ≥ 2M shares and ≥ $100M a day,
+  market cap ≥ $1B (live only).</p>
+  <p><b>2 · Three sections</b> pick the stocks worth trading: CANSLIM growth (sales growth ≥ 25% quarter and TTM), highest momentum (above the
+  50-day, top 30% of the 52-week range, ranked by relative strength), and good stocks near the 50/100/200-day.</p>
+  <p><b>3 · Two buy points</b> (the only orders): a breakout from a tight base near the high (buy-stop above the pivot), or a confirmed bounce off
+  the 50/100/200-day (buy-stop above the bounce day's high). Both: stop 3-8% and ≥ 1 ATR, sell 1/3 at +2R and move the stop to entry, then
+  trail 1% under the 20-day EMA each weekend; close a trade still under +1R after 15 sessions.</p>
+  <p><b>4 · Evidence gate</b>: each buy point is backtested weekly on your stocks with the universe filters applied point-in-time. It feeds the
+  Action Plan only if it is clearly better than random entries and not luck (see Evidence).</p>
+  <p><b>5 · Action Plan</b>: only buy points in stocks that belong to at least one section; capped by the market switch (ON 4, CAUTION 2, OFF 0);
+  max 2 per sector and 1 per industry; no earnings within ~3 weeks; ranked by relative strength × the buy point's tested edge, +10 for a
+  CANSLIM growth stock.</p>
+  </div>
+</details>"""
+
+
+# ============================================================================
+# Dec 15 (v2): market score, sector leadership, swing candidates
+# ============================================================================
+
+CSS_V5 = """
+.mk { border-radius: 12px; padding: 14px 18px; margin: 0 0 18px; border: 2px solid; background: var(--surface); }
+.mk.bullish { border-color: #1E8449; } .mk.constructive { border-color: #52A36B; } .mk.neutral { border-color: #C8961E; }
+.mk.cautious { border-color: #D35400; } .mk.bearish { border-color: #C0392B; }
+.mk-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
+.mk-score { font-size: 40px; font-weight: 800; line-height: 1; }
+.mk-lab { font-size: 18px; font-weight: 800; letter-spacing: 0.03em; }
+.mk-sub { font-size: 13px; color: var(--muted); }
+.mk-bar { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px;
+  background: linear-gradient(90deg, #C0392B 0%, #D35400 30%, #C8961E 45%, #52A36B 60%, #1E8449 75%, #1E8449 100%); }
+.mk-bar i { position: absolute; top: -4px; width: 4px; height: 18px; background: #111; border-radius: 2px; }
+.mk-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+.mk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+@media (max-width: 900px) { .mk-grid { grid-template-columns: 1fr 1fr; } }
+.mk-card { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+.mk-card h5 { margin: 0 0 4px; font-size: 12px; display: flex; justify-content: space-between; }
+.mk-card .it { display: flex; justify-content: space-between; color: var(--muted); }
+.spark { display: block; margin-top: 6px; }
+.chk { font-size: 11px; white-space: nowrap; }
+.heat { display: inline-block; min-width: 34px; text-align: right; padding: 1px 4px; border-radius: 3px; }
+"""
+
+
+def _heat(x, scale=10.0, fmt="{:+.1f}"):
+    if x is None:
+        return "—"
+    a = max(-1.0, min(1.0, x / scale))
+    bg = f"rgba(30,132,73,{a * 0.45:.2f})" if a >= 0 else f"rgba(192,57,43,{-a * 0.45:.2f})"
+    return f'<span class="heat" style="background:{bg}">{fmt.format(x)}</span>'
+
+
+def _spark(hist):
+    if not hist or len(hist) < 2:
+        return ""
+    w, h = 260, 40
+    vals = [v for _, v in hist]
+    pts = " ".join(f"{i * w / (len(vals) - 1):.1f},{h - v / 100 * h:.1f}" for i, v in enumerate(vals))
+    return (f'<svg class="spark" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
+            f'<line x1="0" x2="{w}" y1="{h - 0.6 * h:.1f}" y2="{h - 0.6 * h:.1f}" stroke="#bbb" stroke-dasharray="3 3"/>'
+            f'<line x1="0" x2="{w}" y1="{h - 0.45 * h:.1f}" y2="{h - 0.45 * h:.1f}" stroke="#ddd" stroke-dasharray="3 3"/>'
+            f'<polyline fill="none" stroke="#1F3A5F" stroke-width="2" points="{pts}"/></svg>')
+
+
+def _render_market(m: dict | None, link: bool = True) -> str:
+    if not m or m.get("score") is None:
+        return '<section class="mk neutral"><b>Market score not available</b> (index data missing).</section>'
+    lab = m["label"]
+    cards = "".join(
+        f'<div class="mk-card"><h5><span>{escape(g)}</span><span>{c["points"]:.0f} / {c["max"]:.0f}</span></h5>'
+        + "".join(f'<div class="it"><span>{escape(i["name"])}</span><span>{i["points"]:.1f} / {i["max"]:.0f}</span></div>' for i in c["items"])
+        + "</div>" for g, c in m["components"].items())
+    b = m.get("breadth") or {}
+    br = (f'Breadth (your {int(b.get("n") or 0)} stocks): {_n(b.get("pct_above50"), "{:.0f}%")} above the 50-day · '
+          f'{_n(b.get("pct_above200"), "{:.0f}%")} above the 200-day · new 52-week highs {_n(b.get("new_highs"), "{:.0f}")} vs lows '
+          f'{_n(b.get("new_lows"), "{:.0f}")} · advancers {_n(b.get("adv"), "{:.0f}")} vs decliners {_n(b.get("dec"), "{:.0f}")} · '
+          f'{_n(b.get("pct_trend_template"), "{:.0f}%")} in a full uptrend (trend template)')
+    chg = lambda x: "" if x is None else f'{m["score"] - x:+.0f}'
+    what = {"BULLISH": "Full exposure: take every valid breakout.", "CONSTRUCTIVE": "Most setups work: 3 positions.",
+            "NEUTRAL": "Mixed: 2 positions, only the best setups.", "CAUTIOUS": "Weak market: 1 position at most.",
+            "BEARISH": "Stay in cash: no new swing trades."}[lab]
+    nav = '<div style="margin-left:auto"><a class="navlink" href="positional.html">Positional page →</a></div>' if link else ""
+    return f"""
+<section class="mk {lab.lower()}" id="market-score">
+  <div class="mk-top">
+    <div><div class="mk-score">{m["score"]:.0f}<span style="font-size:16px;color:var(--muted)"> / 100</span></div></div>
+    <div><div class="mk-lab">MARKET: {lab}</div>
+      <div class="mk-sub">Scaling factor <b>×{m["factor"]:.2f}</b> → up to <b>{m["positions"]}</b> swing positions. {what}</div>
+      <div class="mk-sub">1 week ago {_n(m.get("week_ago"), "{:.0f}")} ({chg(m.get("week_ago"))}) · 1 month ago {_n(m.get("month_ago"), "{:.0f}")} ({chg(m.get("month_ago"))})</div></div>
+    <div>{_spark(m.get("history"))}<div class="mk-sub" style="font-size:10px">last 60 sessions (dashed: 45 and 60)</div></div>
+    {nav}
+  </div>
+  <div class="mk-bar"><i style="left:calc({m["score"]:.0f}% - 2px)"></i></div>
+  <div class="mk-scale"><span>0 BEARISH ×0</span><span>30 CAUTIOUS ×0.25</span><span>45 NEUTRAL ×0.5</span><span>60 CONSTRUCTIVE ×0.75</span><span>75 BULLISH ×1</span><span>100</span></div>
+  <div class="mk-grid">{cards}</div>
+  <div class="mk-sub" style="margin-top:8px">{br}</div>
+</section>"""
+
+
+def _render_sectors(v: dict) -> str:
+    def etf_rows(kind):
+        rows = [r for r in v["etfs"] if r["kind"] == kind]
+        return "".join(
+            f'<tr><td class="num mono">{r["rank"]}</td><td class="tk"><b>{escape(r["ticker"])}</b></td><td>{escape(r["name"])}</td>'
+            f'<td class="dim">{escape(r["parent"]) if kind == "Industry" else ""}</td>'
+            f'<td class="num mono">{_heat(r["w1"], 4)}</td><td class="num mono">{_heat(r["m1"], 8)}</td><td class="num mono">{_heat(r["m3"], 15)}</td>'
+            f'<td class="num mono">{_heat(r["m6"], 25)}</td><td class="num mono">{_heat(r["vs_spy_3m"], 10)}</td>'
+            f'<td>{"✓" if r["above50"] else "✗"} / {"✓" if r["above200"] else "✗"}</td></tr>' for r in rows)
+    eh = ('<table class="ap-table"><thead><tr><th class="num">#</th><th>ETF</th><th>Group</th><th></th><th class="num">1w</th><th class="num">1m</th>'
+          '<th class="num">3m</th><th class="num">6m</th><th class="num">vs SPY 3m</th><th>&gt; 50d / 200d</th></tr></thead><tbody>')
+
+    def uni_rows(rows, show_sector):
+        out = []
+        for g in rows:
+            lead = " ".join(f'<span class="cf {"cf2" if l["template"] else ""}" title="RS {l["rs"]:.0f}{" · breakout setup" if l["breakout"] else ""}">'
+                            f'{escape(l["ticker"])}{" ▲" if l["breakout"] else ""}</span>' for l in g["leaders"])
+            out.append(f'<tr><td class="num mono">{g["rank"]}</td><td><b>{escape(g["group"])}</b>'
+                       + (f'<br><span class="dim" style="font-size:11px">{escape(g["sector"])}</span>' if show_sector else "")
+                       + f'</td><td class="num mono">{g["n"]}</td><td class="num mono">{_heat(g["w1"], 4)}</td><td class="num mono">{_heat(g["m1"], 8)}</td>'
+                       f'<td class="num mono">{_heat(g["m3"], 15)}</td><td class="num mono">{_heat(g["m6"], 25)}</td><td class="num mono">{_heat(g["vs_spy_3m"], 10)}</td>'
+                       f'<td class="num mono">{g["pct_above50"]}%</td><td class="num mono">{g["pct_template"]}%</td><td class="num mono">{g["pct_near_high"]}%</td>'
+                       f'<td>{lead}</td></tr>')
+        return "".join(out)
+    uh = ('<table class="ap-table"><thead><tr><th class="num">#</th><th>Group</th><th class="num">Stocks</th><th class="num">1w</th><th class="num">1m</th>'
+          '<th class="num">3m</th><th class="num">6m</th><th class="num">vs SPY 3m</th><th class="num">&gt; 50d</th><th class="num">Uptrend</th>'
+          '<th class="num">Near high</th><th>Leading stocks (purple = full uptrend, ▲ = breakout setup)</th></tr></thead><tbody>')
+    ind = v["industries"]
+    ind_html = (uh + uni_rows(ind[:15], True) + "</tbody></table>"
+                + (f'<details style="margin-top:6px"><summary class="dim" style="cursor:pointer;font-size:12px">{len(ind) - 15} weaker industries</summary>'
+                   + uh + uni_rows(ind[15:], True) + "</tbody></table></details>" if len(ind) > 15 else "")) if ind else \
+        '<div class="empty">Industry data arrives with the fundamentals (120 stocks per run).</div>'
+    sec_html = uh + uni_rows(v["sectors"], False) + "</tbody></table>" if v["sectors"] else '<div class="empty">No sector data yet.</div>'
+    etf_html = (f'<div class="ev-grid"><div><h4 style="margin:4px 0">Sectors (SPDR ETFs)</h4>{eh}{etf_rows("Sector")}</tbody></table></div>'
+                f'<div><h4 style="margin:4px 0">Industries &amp; themes (ETFs)</h4>{eh}{etf_rows("Industry")}</tbody></table></div></div>'
+                if v["etfs"] else '<div class="empty">Sector / industry ETFs not downloaded.</div>')
+    top = ", ".join(escape(g["group"]) for g in ind[:5]) or "—"
+    return f"""
+<details class="panel" id="p-sectors" open style="--pc:#7A3E9D">
+  <summary><span class="p-title">Sector &amp; industry leadership</span><span class="p-desc">Strongest groups first. Strength = 1-month 30% /
+  3-month 40% / 6-month 30% return. Leading industries in your list today: {top}.</span></summary>
+  <div class="panel-body">
+  <h3 class="subsection">Whole market: sector and industry ETFs</h3>{etf_html}
+  <h3 class="subsection">Your stocks by industry (≥ 3 stocks), with the leaders in each</h3>{ind_html}
+  <h3 class="subsection">Your stocks by sector</h3>{sec_html}
+  <p class="caveat">"Uptrend" = % of the group's stocks passing the trend template; "Near high" = % within 10% of their 52-week high.
+  Industry momentum is one of the best-documented effects in markets (Moskowitz &amp; Grinblatt 1999): most of a stock's swing comes from its
+  group, so swing candidates must sit in the stronger half of groups.</p>
+  </div>
+</details>"""
+
+
+def _render_candidates(v: dict, strategy: dict) -> str:
+    td = strategy["today"]
+    vd = strategy["verdict"].get("breakout")
+
+    def checks(r):
+        return " ".join(f'<span class="chk {"pos" if ok else "neg"}">{"✓" if ok else "✗"} {escape(k)}</span>' for k, ok in r["checks"].items())
+    rows = "".join(f"""<tr><td class="num mono">{i}</td><td class="tk"><b>{_tk(r, compact=True)}</b></td>
+<td class="dim" style="font-size:11px">{escape(r.get('industry') or r.get('sector') or '')}<br>group {_n(r.get('group_pct'), '{:.0f}')}</td>
+<td class="num mono"><b>{r['score']:.0f}</b></td><td class="num mono">{r['rs_pct']:.0f}</td>
+<td class="num mono">{_n(r.get('mom_1m'), '{:+.0f}%')}</td><td class="num mono">{_n(r.get('mom_3m'), '{:+.0f}%')}</td>
+<td class="num mono">{_n(r.get('from_high_pct'), '-{:.0f}%')}</td><td class="num mono">{_n(r.get('depth15'), '{:.0f}%')}</td>
+<td style="font-size:11px">{escape('; '.join(r.get('growth_why') or [])) or '<span class="dim">no growth data / below 25%</span>'}</td>
+<td style="font-size:12px;min-width:200px">{_entry_cell(r)}</td></tr>""" for i, r in enumerate(v["candidates"], 1))
+    tbl = (f"""<table class="ap-table"><thead><tr><th class="num">#</th><th>Ticker</th><th>Industry</th><th class="num">Score</th><th class="num">RS</th>
+<th class="num">1m</th><th class="num">3m</th><th class="num">From high</th><th class="num">15d range</th><th>Growth (CANSLIM C / A)</th><th>Buy point</th></tr></thead>
+<tbody>{rows}</tbody></table>""" if rows else '<div class="empty">No stock passes every swing rule today (typical in a weak market).</div>')
+    br = "".join(f"""<tr><td class="tk"><b>{_tk(r, compact=True)}</b></td><td class="num mono">{r['score']:.0f}</td>
+<td class="dim" style="font-size:11px">{escape(r.get('industry') or '')}</td><td class="num mono">{r['close']:.2f}</td>
+<td class="num mono"><b>{r['plan']['entry']:.2f}</b></td><td class="num mono">{r['plan']['limit']:.2f}</td><td class="num mono">{r['plan']['stop']:.2f}</td>
+<td class="num mono">{r['plan']['risk_pct']:.1f}%</td><td class="num mono">{r['plan']['tp1']:.2f}</td><td class="num mono">{r['plan']['base_depth']:.1f}%</td>
+<td class="num mono">{r['plan']['from_pivot_pct']:.1f}%</td></tr>""" for r in td["breakouts"])
+    btbl = (f"""<table class="ap-table"><thead><tr><th>Ticker</th><th class="num">Score</th><th>Industry</th><th class="num">Close</th><th class="num">Buy-stop</th>
+<th class="num">Limit</th><th class="num">Stop</th><th class="num">Risk</th><th class="num">Sell 1/3 at</th><th class="num">Base depth</th><th class="num">Under pivot</th></tr></thead>
+<tbody>{br}</tbody></table>""" if br else '<div class="empty">No candidate is coiling in a tight base under its pivot this week.</div>')
+    alm = "".join(f'<tr><td class="tk"><b>{escape(r["ticker"])}</b></td><td class="num mono">{r["score"]:.0f}</td><td>{checks(r)}</td></tr>' for r in v["almost"])
+    atbl = (f'<details style="margin-top:8px"><summary class="dim" style="cursor:pointer;font-size:12px">{len(v["almost"])} stocks in a full uptrend that '
+            f'miss one rule (why they are out)</summary><table class="ap-table"><thead><tr><th>Ticker</th><th class="num">Score</th><th>Rules</th></tr></thead>'
+            f'<tbody>{alm}</tbody></table></details>') if alm else ""
+    return f"""
+<details class="panel" id="p-momentum" open style="--pc:#1F3A5F">
+  <summary><span class="p-title">Swing candidates: leaders in leading groups</span><span class="p-desc">{v['n_candidates']} of {v['n_liquid']} liquid
+  stocks pass every rule; the best {len(v['candidates'])} by swing score.</span></summary>
+  <div class="panel-body">
+  <p class="dim" style="font-size:12px;margin:2px 0 8px"><b>Rules (all must pass):</b> price ≥ $10, ≥ $50M traded a day, market cap ≥ $1B;
+  <b>trend template</b> (close &gt; 50 &gt; 150 &gt; 200-day, 200-day rising, ≥ 30% above the 52-week low, within 25% of the high);
+  relative strength ≥ 70; close in the top 30% of the 52-week range; industry (or sector) in the stronger half of groups.
+  <b>Swing score</b> (0-100, for ranking): relative strength 35, group strength 20, growth 20 (sales ≥ 25% this quarter and TTM,
+  accelerating, EPS ≥ 25%; neutral if unknown), closeness to the high 15, tightness of the last 15 sessions 10.</p>
+  {tbl}{atbl}
+  <h3 class="subsection" id="p-breakout">Breakouts from tight bases: this week's orders {_verdict_chip(vd)}</h3>
+  <p class="dim" style="font-size:12px;margin:2px 0 6px">Candidates with RS ≥ 80 and a base ≤ 12% deep over 15 sessions, closing within 5% under
+  a pivot near the 52-week high. Buy-stop-limit above the pivot (limit +1.5%), valid 5 sessions; stop under the last 7 lows (3-8%, ≥ 1 ATR);
+  sell 1/3 at +2R and move the stop to entry; trail 1% under the 20-day EMA each weekend; close a trade still under +1R after 15 sessions.</p>
+  {btbl}
+  </div>
+</details>"""
+
+
+def _render_breakout_evidence(strategy: dict | None) -> str:
+    bt = (((strategy or {}).get("backtest") or {}).get("swing") or {})
+    b = (bt.get("strategies") or {}).get("breakout")
+    if not b:
+        return ""
+    rows = _ev_row("<b>Main rules (candidates + market score)</b>", b["gated"]["all"], True)
+    for vv in b.get("variants", []):
+        rows += _ev_row(("&nbsp;&nbsp;neighbour: " if vv["neighbour"] else "") + escape(vv["name"]), vv["all"])
+    lv = "".join(f'<tr><td>{escape(x["level"])}</td><td>{x["trades"]}</td><td>{_n(x["win_rate"], "{:.0f}%")}</td><td>{_sgn(x["avg_r"], "{:+.2f}")}</td></tr>'
+                 for x in b.get("by_market_level", []))
+    mc = "".join(f'<tr><td>{escape(x["level"])} (×{x["factor"]})</td><td>{x["days"]}</td><td>{_sgn(x["avg_fwd20"], "{:+.2f}", "%")}</td>'
+                 f'<td>{_n(x["pct_up"], "{:.0f}%")}</td><td>{_sgn(x["worst"], "{:+.1f}", "%")}</td></tr>' for x in bt.get("market_check", []))
+    return (f'<h3 class="subsection">Which rules matter? Breakout variants (same period)</h3>'
+            f'<table class="ev"><thead><tr><th>Version</th><th>Trades</th><th>Win</th><th>Avg R</th><th>PF</th><th>Return</th><th>CAGR</th>'
+            f'<th>Max DD</th><th>Hold</th></tr></thead><tbody>{rows}</tbody></table>'
+            + (f'<div class="ev-grid" style="margin-top:10px"><div class="ev-card"><h4>Breakouts by market level on the signal day (no cap)</h4>'
+               f'<table class="ev"><thead><tr><th>Level</th><th>Trades</th><th>Win</th><th>Avg R</th></tr></thead><tbody>{lv}</tbody></table></div>'
+               f'<div class="ev-card"><h4>Does the market score work? SPY next 20 sessions by level</h4>'
+               f'<table class="ev"><thead><tr><th>Level</th><th>Days</th><th>Avg</th><th>Up</th><th>Worst</th></tr></thead><tbody>{mc}</tbody></table></div></div>'
+               if (lv or mc) else "")
+            + '<p class="caveat">A filter earns its place if the main rules beat the row without it. The market score earns its place if breakouts '
+              'and SPY do better at higher levels than at lower ones. Neighbours nudge the base rules one step each way (robustness).</p>')
+
+
+def _render_swing_method() -> str:
+    return """
+<details class="panel" id="p-method" style="--pc:#555">
+  <summary><span class="p-title">How the swing selection works</span><span class="p-desc">From your list to an order, and why each step is there.</span></summary>
+  <div class="panel-body" style="font-size:13px;line-height:1.55">
+  <p><b>1 · Market score (0-100, daily).</b> Trend of SPY / QQQ / IWM (30), breadth of your stocks (35: above 50 / 200-day, new highs vs
+  lows, advance/decline line, % in full uptrends), stress (20: VIX, distribution days), risk appetite (15: discretionary vs staples, high
+  yield vs treasuries, small vs large caps). Levels: ≥ 75 bullish ×1 (4 positions), ≥ 60 constructive ×0.75 (3), ≥ 45 neutral ×0.5 (2),
+  ≥ 30 cautious ×0.25 (1), below 30 bearish ×0 (cash). Most breakouts fail in weak markets; this is CANSLIM's "M".</p>
+  <p><b>2 · Leading groups.</b> Industries ranked by 1 / 3 / 6-month strength; candidates must be in the stronger half.</p>
+  <p><b>3 · Leaders.</b> Minervini's trend template, relative strength ≥ 70, top 30% of the 52-week range, ≥ $50M a day, cap ≥ $1B.
+  Why not your earlier filters as hard gates: a 2M-share minimum only removes high-priced stocks; sales growth alone has a poor record
+  (fast-growing companies often disappoint), so growth is a score component, not a gate.</p>
+  <p><b>4 · Buy point.</b> Only a breakout from a tight base near the high (O'Neil's pivot / Minervini's contraction): it gives a defined
+  entry and a close stop (3-8%), so risk is fixed at $50.</p>
+  <p><b>5 · Evidence gate.</b> Tested weekly on your stocks with every rule applied point-in-time; it feeds the Action Plan only if it beats
+  random entries and is not luck. Growth and market cap cannot be backtested (no free history).</p>
   </div>
 </details>"""
 
@@ -3153,28 +3679,30 @@ def _render_evidence(strategy: dict | None) -> str:
         body = f'<div class="empty">Backtest not available: {escape(str(sw.get("error", "not run yet")))}</div>'
     else:
         cards = []
-        names = {"breakout": "Breakouts from tight bases (weekly orders)", "pullback": "RSI(2) pullbacks (daily)"}
+        names = {"breakout": "Base breakouts (weekly buy-stop orders)",
+                 "ma_pullback": "Bounces off the 50/100/200-day (weekly buy-stop orders)"}
         for k, b in sw["strategies"].items():
             g, u = b["gated"], b["ungated"]
             base = g["baseline"]
             checks = "".join(f'<li>{"✓" if c["ok"] else "✗" if c["ok"] is False else "·"} {escape(c["text"])}</li>' for c in b["verdict"]["checks"])
             cards.append(f"""<div class="ev-card"><h4>{names.get(k, k)} {_verdict_chip(b["verdict"])}</h4>
 <table class="ev"><thead><tr><th>Version</th><th>Trades</th><th>Win</th><th>Avg R</th><th>PF</th><th>Return</th><th>CAGR</th><th>Max DD</th><th>Hold</th></tr></thead><tbody>
-{_ev_row("With market switch", g["all"], True)}
+{_ev_row("With the market score", g["all"], True)}
 {_ev_row("&nbsp;&nbsp;before the last 12 months", g["in_sample"])}
 {_ev_row("&nbsp;&nbsp;last 12 months (test)", g["out_of_sample"])}
-{_ev_row("Without the switch", u["all"])}
+{_ev_row("No market filter", u["all"])}
 <tr><td>Random entries, same rules (avg of {base.get("seeds")} runs)</td><td></td><td>{_n(base.get("win_rate"), "{:.0f}%")}</td>
 <td>{_sgn(base.get("avg_r"), "{:+.2f}")}</td><td></td><td>{_sgn(base.get("return_pct"), "{:+.0f}", "%")}</td><td colspan="3"></td></tr>
 </tbody></table>
 <ul class="checklist">{checks}</ul>
-<div class="caveat">{b.get("signals", 0)} setups found; the portfolio takes the strongest ones while slots are free (4 max, fewer when the switch is not ON).
+<div class="caveat">{b.get("signals", 0)} setups found; the portfolio takes the strongest ones while slots are free (4 max, fewer as the market score falls).
 Return / CAGR = $ result on a ${int(g["all"].get("capital") or 2000)} account trading $500 positions with ≤ $50 risk, after {sw.get("cost_pct", 0.1)}% cost per side.</div></div>""")
         bm = sw.get("benchmarks") or {}
-        days = sw.get("switch_days") or {}
+        days = sw.get("score_days") or sw.get("switch_days") or {}
+        dtxt = ", ".join(f"{k.lower()} {v}" for k, v in days.items())
         body = (f'<div class="caveat" style="margin-bottom:8px">Tested {escape(sw["start"])} → {escape(sw["end"])} ({sw["years"]} years) on '
-                f'{sw["tickers"]} of your stocks; run {escape(bt.get("run_date", ""))}, refreshed weekly. Market switch was ON {days.get("ON", 0)}, '
-                f'CAUTION {days.get("CAUTION", 0)}, OFF {days.get("OFF", 0)} sessions. Same period: SPY {_sgn(bm.get("spy_return_pct"), "{:+.0f}", "%")} '
+                f'{sw["tickers"]} of your stocks in {sw.get("groups", 0)} groups, every swing rule applied day by day; run {escape(bt.get("run_date", ""))}, '
+                f'refreshed weekly. Sessions per market level: {dtxt}. Same period: SPY {_sgn(bm.get("spy_return_pct"), "{:+.0f}", "%")} '
                 f'({_sgn(bm.get("spy_cagr_pct"), "{:+.1f}", "%")}/yr), your universe equal-weighted {_sgn(bm.get("ew_return_pct"), "{:+.0f}", "%")} '
                 f'({_sgn(bm.get("ew_cagr_pct"), "{:+.1f}", "%")}/yr). Last 12 months: SPY {_sgn(bm.get("spy_oos_pct"), "{:+.0f}", "%")}, '
                 f'universe {_sgn(bm.get("ew_oos_pct"), "{:+.0f}", "%")}.</div>'
@@ -3184,10 +3712,12 @@ Return / CAGR = $ result on a ${int(g["all"].get("capital") or 2000)} account tr
   <summary><span class="p-title">Evidence: does the strategy have an edge?</span><span class="p-desc">Walk-forward backtest on your own
   stocks and real daily bars, after costs, against random entries. A setup feeds the Action Plan only if every check passes.</span></summary>
   <div class="panel-body">{body}
+  {_render_breakout_evidence(strategy)}
+  {_render_forward(strategy)}
   <p class="caveat" style="margin-top:10px"><b>Read this with care.</b> (1) Survivorship bias: the test uses today's list of stocks, so names
   that collapsed or were delisted are missing; that flatters every long strategy, which is why the yardstick is random entries from the
   SAME list, not SPY. (2) Historical earnings dates are not available for free, so the test cannot skip earnings like the live plan does.
-  (3) Prices are not dividend-adjusted. (4) A passed test is evidence, not a guarantee: the live forward record in the setups panel is
+  (3) Prices are not dividend-adjusted. (4) A passed test is evidence, not a guarantee: the forward record above is
   what confirms it over the next months.</p>
   </div>
 </details>"""
@@ -3220,6 +3750,8 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
             notes.append(f"next earnings {escape(c['earnings'])}")
         if c.get("detail"):
             notes.insert(0, escape(c["detail"]))
+        if c.get("in_sections"):
+            notes.insert(1, "in: " + escape(", ".join(c["in_sections"])))
         if c.get("industry") and not any(c["industry"] in n for n in c.get("notes", [])):
             notes.append(escape(c["industry"]))
         rr = ((pl["tp1"] - pl["entry"]) / (pl["entry"] - pl["stop"])) if pl.get("tp1") else None
@@ -3246,7 +3778,8 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
   <td class="ap-notes">{" · ".join(notes) or "—"}</td>
   <td><button class="ap-btn" data-take="1">I took this</button></td>
 </tr>""")
-    blocked = "".join(f'<div class="blocked">{escape(_STRAT_LABELS.get("mom_" + k, k))}: {escape(v)}.</div>'
+    _bl = {"breakout": "Base breakout", "ma_pullback": "Bounce off the 50/100/200-day"}
+    blocked = "".join(f'<div class="blocked">{escape(_bl.get(k, k))}: {escape(v)}.</div>'
                       for k, v in (ap.get("blocked") or {}).items() if v and not (k == "pullback" and "daily-check" in v))
     empty_msg = ("The market switch is OFF: no new swing trades. Manage open positions; nothing new to do."
                  if ap.get("v3") and cap == 0 else
@@ -3268,7 +3801,7 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
     return f"""
 <section class="ap" id="action-plan">
   <div class="ap-head"><span class="t">Action Plan</span>
-    <span class="s">Market switch <b>{escape(ap['regime'])}</b> → at most <b>{cap}</b> open positions ·
+    <span class="s">Market score <b>{escape(ap['regime'])}</b> → at most <b>{cap}</b> open positions ·
     ${sz['trade_size']} per trade, max ${sz['risk']} risk · {'fractional shares on' if sz['fractional'] else 'whole shares only'}</span></div>
   <div class="ap-body">
     <div class="ap-steps">
@@ -3284,7 +3817,7 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
         <label>Ticker<input name="t" required></label><label>Entry<input name="entry" type="number" step="any" required></label>
         <label>Shares<input name="shares" type="number" step="any" required></label><label>Stop<input name="stop" type="number" step="any" required></label>
         <label>TP1 (+2R)<input name="tp1" type="number" step="any" required></label><label>TP2 (blank = trail)<input name="tp2" type="number" step="any"></label>
-        <label>Rules<select name="rule"><option value="mom">Momentum breakout</option><option value="pb">RSI(2) pullback</option><option value="">Older section (TP2)</option></select></label>
+        <label>Rules<select name="rule"><option value="mom">Base breakout / MA bounce</option><option value="">Older section (TP2)</option></select></label>
         <button class="ap-btn" type="submit">Add</button>
       </form>
     </details>
@@ -3299,11 +3832,11 @@ def _render_action_plan(ap: dict | None, market_data: dict | None, date_str: str
     <h3>Today's ranked ideas</h3>
     {table}
     {sector_warn}
-    <div class="ap-notes" style="margin-top:6px;max-width:none;">Only the tested momentum strategy feeds this plan (see "Momentum swing setups"
-    and "Evidence" below); the older sections are research only and the positional strategy has its own page. Ranked by relative strength
-    (conviction = RS percentile in your universe). Rules: open positions capped by the market switch (ON 4, CAUTION 2, OFF 0), one idea
-    per ticker, max 2 per sector and 1 per industry, no entry with earnings inside ~3 weeks, stop between 3% (and 1 ATR) and 8%, share
-    prices above ${sz['trade_size']} are benched. Shares = smaller of ${sz['trade_size']} ÷ entry and ${sz['risk']} ÷ (entry − SL).</div>
+    <div class="ap-notes" style="margin-top:6px;max-width:none;">Only breakouts from tight bases in swing candidates (leaders in leading
+    groups) feed this plan, and only while the breakout passes its backtest. Ranked by swing score (relative strength, group strength, growth,
+    closeness to the high, tightness). Rules: open positions capped by the market score (×1 = 4, ×0.75 = 3, ×0.5 = 2, ×0.25 = 1, ×0 = none),
+    one idea per ticker, max 2 per sector and 1 per industry, no entry with earnings inside ~3 weeks, stop between 3% (and 1 ATR) and 8%,
+    share prices above ${sz['trade_size']} are benched. Shares = smaller of ${sz['trade_size']} ÷ entry and ${sz['risk']} ÷ (entry − SL).</div>
   </div>
   <script id="ap-data" type="application/json">{payload}</script>
 </section>"""
@@ -3712,12 +4245,7 @@ def render(
     diag_body = f"""
   <h3 class="subsection">Breadth of your universe (context only: the market switch decides position limits)</h3>
   {_render_breadth_panel(breadth)}
-  {baseline_html}
-  {self_check_html}
-  <div class="secondary">
-    <div><h3 class="subsection">Sector distribution</h3>{_render_sector_breakdown(sector_counts)}</div>
-    <div><h3 class="subsection">Funnel (where candidates drop out)</h3>{_render_funnel(funnel)}</div>
-  </div>"""
+  {_render_forward(strategy)}"""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -3725,7 +4253,7 @@ def render(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Swing Scan — {escape(date_str)}</title>
-<style>{CSS}{CSS_V3}</style>
+<style>{CSS}{CSS_V3}{CSS_V5}</style>
 </head>
 <body>
 <div class="container">
@@ -3743,33 +4271,11 @@ def render(
   </header>
 
   {_render_health(data_health)}
-  {_render_switch(strategy)}
+  {_render_market((strategy or {}).get("market"))}
   {_render_action_plan(action_plan, market_data, date_str)}
-  {_render_mom_setups(strategy, date_str)}
+  {_render_sectors(strategy["view"]) if strategy and strategy.get("view") else ""}
+  {_render_candidates(strategy["view"], strategy) if strategy and strategy.get("view") else ""}
   {_render_evidence(strategy)}
-  {_render_monthly_leaders(monthly_leaders, track("leaders"))}
-
-  <details class="research" id="research">
-  <summary>Research: older setup sections (not used for trades) <span class="s">· breakout setups, break &amp; retest, bases at
-  support and early reversals. They keep their scoreboards so you can compare them with the tested strategy, but they never feed the
-  Action Plan. Click to open.</span></summary>
-  <h2 class="section">At a glance</h2>
-  <div class="glance">{glance}</div>
-  <div class="legend">
-    <span><b>In several sections today:</b> {multi_html}</span>
-  </div>
-  <div class="legend">
-    <span><span class="sw" style="background:#EFE3FF"></span>Row in 2 sections</span>
-    <span><span class="sw" style="background:#FFDCEB"></span>Row in 3+ sections</span>
-    <span><span class="sw" style="background:rgba(200,150,30,0.25)"></span>★ High-probability retest</span>
-    <span><span class="ldot t-vh"></span>Very high liquidity ≥ $100M/day</span>
-    <span><span class="ldot t-h"></span>High ≥ $25M</span>
-    <span><span class="ldot t-a"></span>Adequate ≥ $10M</span>
-    <span>Full liquidity levels (shares/day, $/day, 1% ADV) are in each block's Full detail tables.</span>
-  </div>
-
-  {cats_html}
-  </details>
 
   <div class="research" style="padding:12px 16px">Positional trading (3-12 month holds) now has its own page with a tested
   quality + value + momentum strategy and a tracked model portfolio: <a class="navlink" href="positional.html">Open the positional page →</a></div>
@@ -3778,10 +4284,7 @@ def render(
     <summary><span class="p-title">Diagnostics</span><span class="p-desc">Universe breadth, signal self-check, sector distribution and the full filter funnel.</span></summary>
     <div class="panel-body">{diag_body}</div>
   </details>
-  <details class="panel" id="p-method" style="--pc:{PANEL_COLORS['diag']}">
-    <summary><span class="p-title">Methodology</span><span class="p-desc">How every score, gate and section works.</span></summary>
-    <div class="panel-body">{_render_methodology()}</div>
-  </details>
+  {_render_swing_method()}
 
   <footer>
     <div>Eligible universe last refreshed: {escape(eligible_refreshed_at)}</div>

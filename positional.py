@@ -330,3 +330,157 @@ def performance(state: dict) -> dict | None:
         dd = min(dd, v / peak - 1)
     return {"days": len(nav), "since": nav[0][0], "ret": round((v1 / v0 - 1) * 100, 2),
             "spy": round((s1 / s0 - 1) * 100, 2), "max_dd": round(dd * 100, 2)}
+
+
+# ---------------------------------------------------------------- near the 50 / 100 / 200-day: health score
+
+MA_ZONE = (-3.0, 5.0)        # "near" = from 3% below to 5% above the average
+HEALTH_LEVELS = ((70, "HOLDING", "consolidating on support"), (50, "TESTING", "wait for a bounce close"),
+                 (0, "WEAK", "likely to break down"))
+
+
+def _atr(df: pd.DataFrame, n: int) -> pd.Series:
+    pc = df["Close"].shift(1)
+    tr = pd.concat([df["High"] - df["Low"], (df["High"] - pc).abs(), (df["Low"] - pc).abs()], axis=1).max(axis=1)
+    return tr.rolling(n).mean()
+
+
+def ma_health_frame(df: pd.DataFrame, spy_close: pd.Series | None) -> pd.DataFrame:
+    """Per bar (point-in-time): the nearest of the 50/100/200-day within the zone and a
+    0-100 health score of how the stock behaves at it.
+      MA slope (15)          the average itself rising over 20 sessions
+      Structure (10)         50 > 100 > 200 and close > 200 (10); 50 > 200 (5)
+      Holding (15)           closes below the average in the last 10 sessions; no undercut > 4%
+      Calm approach (10)     how fast it fell into the average (10-session move): a drift is a
+                             test, a slide of more than 6% is a breakdown in progress
+      Contraction (15)       10-day ATR vs 50-day ATR: tightening = sellers drying up
+      Volume (15)            up-day vs down-day volume over 20 sessions (accumulation)
+      Relative strength (10) stock vs SPY over 20 sessions
+      Proven support (10)    earlier touches of this average in the past year that led to +5%"""
+    c, l, v = df["Close"], df["Low"], df["Volume"] if "Volume" in df else pd.Series(1.0, index=df.index)
+    sma = {n: c.rolling(n).mean() for n in (50, 100, 200)}
+    out = pd.DataFrame(index=df.index)
+    dist = pd.DataFrame({n: (c / sma[n] - 1) * 100 for n in sma})
+    inzone = (dist >= MA_ZONE[0]) & (dist <= MA_ZONE[1])
+    absd = dist.abs().where(inzone).fillna(np.inf)
+    nearest = absd.idxmin(axis=1).where(inzone.any(axis=1))
+    out["ma"] = nearest
+    atr10, atr50 = _atr(df, 10), _atr(df, 50)
+    contraction = atr10 / atr50
+    up = (c.diff() > 0)
+    upv = (v.where(up, 0)).rolling(20).sum()
+    dnv = (v.where(~up, 0)).rolling(20).sum()
+    udr = upv / dnv.replace(0, np.nan)
+    if spy_close is not None:
+        sp = spy_close.reindex(df.index).ffill()
+        rel = (c / c.shift(20)) / (sp / sp.shift(20)) - 1
+    else:
+        rel = pd.Series(np.nan, index=df.index)
+    stack = np.where((sma[50] > sma[100]) & (sma[100] > sma[200]) & (c > sma[200]), 10,
+                     np.where(sma[50] > sma[200], 5, 0))
+    r10 = c / c.shift(10) - 1
+    approach = pd.Series(np.select([r10 >= -0.03, r10 >= -0.06], [10, 5], 0), index=df.index).astype(float).where(r10.notna())
+    comp = {}
+    for n, m in sma.items():
+        slope = m / m.shift(20) - 1
+        below10 = (c < m).astype(float).rolling(10).sum()
+        under = (l / m).rolling(10).min() - 1
+        hold = np.select([below10 == 0, below10 <= 2, below10 <= 4], [15, 10, 5], 0)
+        hold = np.where(under < -0.04, 0, hold)
+        touch = (l <= m * 1.02) & (l >= m * 0.97)
+        first = touch & ~touch.shift(1, fill_value=False)
+        fwd = c[::-1].rolling(20, min_periods=1).max()[::-1].shift(-1)
+        worked = (first & (fwd >= c * 1.05)).astype(float)
+        support = worked.shift(20).rolling(230, min_periods=1).sum()
+        comp[n] = pd.DataFrame({
+            "slope": ((slope + 0.01) / 0.03).clip(0, 1) * 15,
+            "structure": pd.Series(stack, index=df.index).astype(float),
+            "holding": pd.Series(hold, index=df.index).astype(float),
+            "approach": approach, "ret10_pct": r10 * 100,
+            "contraction": pd.Series(np.select([contraction <= 0.8, contraction <= 1.0, contraction <= 1.2], [15, 10, 5], 0),
+                                     index=df.index).astype(float),
+            "volume": pd.Series(np.select([udr >= 1.3, udr >= 1.0, udr >= 0.8], [15, 10, 5], 0), index=df.index).astype(float),
+            "rel_strength": pd.Series(np.select([rel >= 0, rel >= -0.03], [10, 5], 0), index=df.index).astype(float).where(rel.notna(), 5.0),
+            "support": np.select([support >= 2, support >= 1], [10, 5], 0).astype(float),
+            "slope_pct": slope * 100, "below10": below10, "undercut_pct": under * 100, "contraction_x": contraction,
+            "updown_vol": udr, "rel20_pct": rel * 100, "support_n": support, "dist_pct": (c / m - 1) * 100, "ma_level": m})
+    cols = list(comp[50].columns)
+    for col in cols:
+        out[col] = np.nan
+    for n in (50, 100, 200):
+        mask = out["ma"] == n
+        for col in cols:
+            out.loc[mask, col] = comp[n].loc[mask, col]
+    pts = ["slope", "structure", "holding", "approach", "contraction", "volume", "rel_strength", "support"]
+    out["health"] = out[pts].sum(axis=1).where(out["ma"].notna())
+    out["atr14"] = _atr(df, 14)
+    return out
+
+
+def health_label(score: float, holding_pts: float | None = None) -> tuple[str, str]:
+    """Score level; a stock that closed below the average more than twice in 10 sessions
+    is not 'holding' it, whatever the other parts say (capped at TESTING)."""
+    for lo, name, txt in HEALTH_LEVELS:
+        if score >= lo:
+            if name == "HOLDING" and holding_pts is not None and holding_pts < 10:
+                return HEALTH_LEVELS[1][1], HEALTH_LEVELS[1][2]
+            return name, txt
+    return "WEAK", "likely to break down"
+
+
+def health_reasons(row: pd.Series) -> list[str]:
+    r = []
+    r.append(f"{int(row['ma'])}-day {'rising' if row['slope_pct'] > 0.5 else 'flat' if row['slope_pct'] > -0.5 else 'falling'} "
+             f"({row['slope_pct']:+.1f}% in 20 sessions)")
+    r.append("held: no close below it in 10 sessions" if row["below10"] == 0 else
+             f"{int(row['below10'])} closes below it in 10 sessions" + (f", undercut {row['undercut_pct']:.1f}%" if row["undercut_pct"] < -2 else ""))
+    if row["ret10_pct"] == row["ret10_pct"]:
+        r10 = row["ret10_pct"]
+        r.append("calm drift into the average" if r10 >= -3 else f"slid {r10:.1f}% in 10 sessions into it"
+                 + (" (breakdown risk)" if r10 < -6 else ""))
+    cx = row["contraction_x"]
+    r.append(f"range {'tightening' if cx <= 0.9 else 'normal' if cx <= 1.1 else 'widening'} (ATR 10/50 = {cx:.2f})")
+    uv = row["updown_vol"]
+    if uv == uv:
+        r.append(f"{'accumulation' if uv >= 1.1 else 'balanced' if uv >= 0.9 else 'distribution'} (up/down volume {uv:.2f})")
+    if row["rel20_pct"] == row["rel20_pct"]:
+        r.append(f"{'stronger' if row['rel20_pct'] >= 0 else 'weaker'} than SPY over 20 sessions ({row['rel20_pct']:+.1f}%)")
+    n = int(row["support_n"]) if row["support_n"] == row["support_n"] else 0
+    r.append(f"this average held {n}× in the past year" if n else "no proven bounce off this average in the past year")
+    return r
+
+
+def near_ma_list(price_cache: dict, ranking: list[dict], fund: dict, spy_close: pd.Series,
+                 cfg: dict = CFG) -> list[dict]:
+    """Quality stocks (financially solid, quality score >= 50) near their 50/100/200-day,
+    with the health score and a positional plan (stop 1.5 ATR under the average, 5-12%)."""
+    out = []
+    by = {r["ticker"]: r for r in ranking}
+    for t, r in by.items():
+        if r.get("q") is None or r["q"] < cfg["q_min"] or t not in fund:
+            continue
+        if solid_problems(fund[t], cfg):
+            continue
+        df = price_cache.get(t)
+        if df is None or len(df) < 260:
+            continue
+        h = ma_health_frame(df.iloc[-300:], spy_close)
+        row = h.iloc[-1]
+        if row["ma"] != row["ma"]:
+            continue
+        score = float(row["health"])
+        lab, txt = health_label(score, float(row["holding"]))
+        close = float(df["Close"].iloc[-1])
+        ma = float(row["ma_level"])
+        stop = ma - 1.5 * float(row["atr14"])
+        stop = min(max(stop, close * 0.88), close * 0.95)
+        risk = (close - stop) / close
+        size = min(cfg["position_usd"], cfg["risk_usd"] / risk) if risk > 0 else 0
+        out.append({"ticker": t, "sector": r.get("sector"), "ma": int(row["ma"]), "ma_level": round(ma, 2),
+                    "dist_pct": round(float(row["dist_pct"]), 1), "close": round(close, 2), "health": round(score),
+                    "label": lab, "label_text": txt, "reasons": health_reasons(row),
+                    "parts": {k: float(row[k]) for k in ("slope", "structure", "holding", "approach", "contraction", "volume", "rel_strength", "support")},
+                    "q": r.get("q"), "v": r.get("v"), "m": r.get("m"), "composite": r.get("composite"), "rank": r.get("rank"),
+                    "stop": round(stop, 2), "risk_pct": round(risk * 100, 1), "size_usd": round(size, 0)})
+    out.sort(key=lambda x: -x["health"])
+    return out

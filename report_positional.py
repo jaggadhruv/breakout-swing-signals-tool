@@ -160,8 +160,72 @@ def _evidence(bt: dict | None) -> str:
             'included), and prices are not dividend-adjusted.</p>')
 
 
+def _near_ma(pos: dict) -> str:
+    rows = pos.get("near_ma") or []
+    if not rows:
+        return '<div class="empty">No quality stock is near its 50, 100 or 200-day average today.</div>'
+    held = {h["ticker"] for h in (pos.get("state") or {}).get("holdings", [])}
+    held_lbl = ' <span class="lbl held">Held</span>'
+    out = []
+    for r in rows:
+        col = {"HOLDING": "#1E8449", "TESTING": "#C8961E", "WEAK": "#C0392B"}[r["label"]]
+        act = {"HOLDING": f'Buy in the zone (≤ {r["ma_level"] * 1.02:.2f}); stop {r["stop"]:.2f} (−{r["risk_pct"]:.1f}%), ≈ ${r["size_usd"]:.0f}',
+               "TESTING": f'Wait for a close back above the {r["ma"]}-day with a higher high; then stop {r["stop"]:.2f}',
+               "WEAK": "Avoid for now: price action says it may break the average"}[r["label"]]
+        parts = r["parts"]
+        bar = "".join(f'<span title="{k}: {v:.0f}" style="display:inline-block;height:8px;width:{v * 1.6:.0f}px;background:{c};margin-right:1px"></span>'
+                      for (k, v), c in zip(parts.items(), ("#1F3A5F", "#2E6B5E", "#52A36B", "#3D7EA6", "#7A3E9D", "#C8961E", "#D35400", "#888")))
+        est = r.get("est_change")
+        est_txt = ("" if est is None else f'<br><span class="{"neg" if est <= -3 else "dim"}">EPS estimate {est:+.1f}% since {escape(r.get("est_since") or "")}</span>')
+        out.append(
+            f'<tr><td class="tk"><b>{escape(r["ticker"])}</b>{held_lbl if r["ticker"] in held else ""}'
+            f'<br><span class="dim" style="font-size:11px">{escape(r.get("sector") or "")}</span></td>'
+            f'<td class="num mono"><b>{r["ma"]}-day</b><br>{r["ma_level"]:.2f}</td><td class="num mono">{r["close"]:.2f}<br>'
+            f'<span class="dim">{r["dist_pct"]:+.1f}%</span></td>'
+            f'<td class="num mono"><b style="color:{col}">{r["health"]}</b></td>'
+            f'<td><b style="color:{col}">{r["label"]}</b><br><span class="dim" style="font-size:11px">{escape(r["label_text"])}</span><br>{bar}</td>'
+            f'<td style="font-size:11px;line-height:1.45">{"<br>".join(escape(x) for x in r["reasons"])}{est_txt}</td>'
+            f'<td class="num mono">{_n(r["q"], "{:.0f}")} / {_n(r["v"], "{:.0f}")} / {_n(r["m"], "{:.0f}")}<br><span class="dim">rank {r.get("rank")}</span></td>'
+            f'<td style="font-size:12px;min-width:190px">{act}</td></tr>')
+    head = ('<table class="ap-table"><thead><tr><th>Ticker</th><th class="num">Average</th><th class="num">Close</th><th class="num">Health</th>'
+            '<th>Verdict</th><th>Price action</th><th class="num">Q / V / M</th><th>What to do</th></tr></thead><tbody>')
+    by = {"HOLDING": [], "TESTING": [], "WEAK": []}
+    for r, html in zip(rows, out):
+        by[r["label"]].append(html)
+    main = (head + "".join(by["HOLDING"][:15]) + "</tbody></table>") if by["HOLDING"] else \
+        '<div class="empty">No quality stock is holding its average cleanly today.</div>'
+    if len(by["HOLDING"]) > 15:
+        main += (f'<details style="margin-top:6px"><summary class="dim" style="cursor:pointer;font-size:12px">{len(by["HOLDING"]) - 15} more HOLDING</summary>'
+                 + head + "".join(by["HOLDING"][15:]) + "</tbody></table></details>")
+    for lab, txt in (("TESTING", "testing their average: wait for a bounce close"), ("WEAK", "weak at their average: avoid for now")):
+        if by[lab]:
+            main += (f'<details style="margin-top:6px"><summary class="dim" style="cursor:pointer;font-size:12px">{len(by[lab])} quality stocks '
+                     f'{txt}</summary>' + head + "".join(by[lab]) + "</tbody></table></details>")
+    return main
+
+
+def _health_evidence(mh: dict | None) -> str:
+    if not mh or mh.get("error"):
+        return f'<div class="empty">Health-score test not available: {escape(str((mh or {}).get("error", "not run yet")))}</div>'
+    def row(name, x, hl=False):
+        return (f'<tr class="{"hl" if hl else ""}"><td>{name}</td><td>{x.get("n", 0)}</td><td>{_sgn(x.get("avg_fwd"), "{:+.1f}", "%")}</td>'
+                f'<td>{_sgn(x.get("median_fwd"), "{:+.1f}", "%")}</td><td>{_n(x.get("pct_up"), "{:.0f}%")}</td>'
+                f'<td>{_n(x.get("pct_broke"), "{:.0f}%")}</td><td>{_sgn(x.get("vs_spy"), "{:+.1f}", "%")}</td></tr>')
+    rows = "".join(row(f'{escape(l["level"])} <span class="dim">({escape(l["text"])})</span>', l, l["level"] == "HOLDING") for l in mh["levels"])
+    rows += row("All stocks near an average", mh["all"])
+    rows += "".join(row(f"&nbsp;&nbsp;at the {k}-day", v) for k, v in (mh.get("by_ma") or {}).items())
+    ok = mh.get("useful")
+    return (f'<table class="ev"><thead><tr><th>Health level when near the average</th><th>Cases</th><th>Avg next 3m</th><th>Median</th>'
+            f'<th>Up</th><th>Fell 10%+</th><th>vs SPY</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<p class="caveat"><b>{"The score separates holders from breakers on your stocks" if ok else "Not proven yet: the score does not clearly separate holders from breakers on this data"}.</b> '
+            f'Every 10 sessions over the price history, each liquid stock within −3% / +5% of its 50, 100 or 200-day was scored from price action only '
+            f'(the quality filter is not point-in-time) and followed for {mh.get("horizon", 63)} sessions. "Fell 10%+" = a close at least 10% under the '
+            f'entry price at some point (the pain a holder feels). "Works" requires HOLDING to beat WEAK by ≥ 1 point of return and ≥ 3 points '
+            f'fewer 10% falls. Cases overlap in time, so small differences are noise.</p>')
+
+
 def render(*, date_str: str, generated_at_utc: str, pos: dict, backtest: dict | None, back_href: str,
-           reference: dict, market_data: dict | None = None) -> str:
+           reference: dict, market_data: dict | None = None, ma_health: dict | None = None) -> str:
     cfg = pos["cfg"]
     spy = pos["spy"]
     gate = ("sw on", "New buys allowed: SPY is above its 200-day average.") if pos["spy_ok"] else \
@@ -176,7 +240,7 @@ def render(*, date_str: str, generated_at_utc: str, pos: dict, backtest: dict | 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Positional Strategy — {escape(date_str)}</title>
-<style>{report.CSS}{report.CSS_V3}{CSS_POS}</style>
+<style>{report.CSS}{report.CSS_V3}{report.CSS_V5}{CSS_POS}</style>
 </head>
 <body>
 <div class="container">
@@ -194,12 +258,26 @@ def render(*, date_str: str, generated_at_utc: str, pos: dict, backtest: dict | 
     </div>
   </header>
 
+  {report._render_market(pos.get("market"), link=False)}
   <section class="{gate[0]}"><div><div class="state">{"BUYING ALLOWED" if pos["spy_ok"] else "NO NEW BUYS"}</div>
   <div class="what">{gate[1]}</div></div><div class="checks">SPY {spy["close"]:.2f} · 200-day {spy["sma200"]:.2f}</div></section>
 
   <div class="pos-box"><div class="hd">What to do</div><div class="bd">{_todo(pos, date_str)}</div></div>
 
   <div class="pos-box"><div class="hd">Model portfolio (forward-tracked from its first day)</div><div class="bd">{_portfolio(pos)}</div></div>
+
+  <details class="panel" id="near-ma" open style="--pc:#2E6B5E"><summary><span class="p-title">Quality stocks at their 50 / 100 / 200-day</span>
+  <span class="p-desc">Financially solid, quality score ≥ 50, price within −3% / +5% of an average. Health 0-100 from price action:
+  is it consolidating on the average or about to break it?</span></summary>
+  <div class="panel-body">
+  <p class="dim" style="font-size:12px;margin:2px 0 8px"><b>Health score</b>: the average rising (15) · orderly structure 50 &gt; 100 &gt; 200
+  (10) · holding: few closes below it, no deep undercut (15) · calm approach: drifted in, not slid more than 6% in 10 sessions (10) · range
+  contracting (15) · up-day volume beating down-day volume (15) · stronger than SPY over 20 sessions (10) · the same average held before
+  in the past year (10). <b>≥ 70 HOLDING</b>, 50-69 TESTING, &lt; 50 WEAK.
+  The coloured bar shows the seven parts. Stop: 1.5 ATR under the average (5-12%); size so the stop costs ≤ $50.</p>
+  {_near_ma(pos)}
+  <h3 class="subsection">Does the health score work? (backtest on your stocks)</h3>{_health_evidence(ma_health)}
+  </div></details>
 
   <details class="panel" open style="--pc:#1F3A5F"><summary><span class="p-title">Ranking</span><span class="p-desc">Top 30 of
   {len(pos["ranking"])} stocks with price history and fundamentals ({pos["n_fund"]} of {pos["n_price"]} liquid names have fundamentals).

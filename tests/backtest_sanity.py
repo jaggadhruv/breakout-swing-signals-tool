@@ -1,4 +1,4 @@
-"""Backtest sanity on synthetic markets. Run: python tests/backtest_sanity.py . rw|mom|mr [n_tickers]  (rw: expect no edge; mom: breakout edge; mr: pullback edge)"""
+"""Backtest sanity on synthetic markets. Run: python tests/backtest_sanity.py . rw|mom|mr [n_tickers]  (rw: must fail; mom: breakout should pass)"""
 import sys, time, json
 sys.path.insert(0, sys.argv[1])
 import numpy as np
@@ -8,7 +8,8 @@ import backtest
 mode = sys.argv[2]
 N = int(sys.argv[3]) if len(sys.argv) > 3 else 150
 BARS = 1255
-rng = np.random.default_rng({"rw": 7, "mom": 11, "mr": 13}[mode])
+import os
+rng = np.random.default_rng(int(os.environ.get("SEED", 0)) or {"rw": 7, "mom": 11, "mr": 13}[mode])
 idx = pd.bdate_range(end="2026-12-09", periods=BARS)
 
 
@@ -19,7 +20,7 @@ def mk(rets, p0=50.0):
     rng_ = np.abs(rng.normal(0, 0.012, len(c)))
     h = np.maximum(o, c) * (1 + rng_)
     l = np.minimum(o, c) * (1 - np.abs(rng.normal(0, 0.012, len(c))))
-    return pd.DataFrame({"Open": o, "High": h, "Low": l, "Close": c, "Volume": 1e6}, index=idx)
+    return pd.DataFrame({"Open": o, "High": h, "Low": l, "Close": c, "Volume": 3e6}, index=idx)
 
 
 cache = {}
@@ -48,7 +49,7 @@ qqq = mk(market * 1.2, 300.0)
 t0 = time.time()
 res = backtest.run_swing(cache, spy, qqq, list(cache))
 t1 = time.time()
-pos = backtest.run_positional(cache, spy, list(cache))
+pos = backtest.run_positional(cache, spy, list(cache)) if not os.environ.get("NOPOS") else None
 t2 = time.time()
 print(f"swing backtest {t1 - t0:.1f}s, positional {t2 - t1:.1f}s; switch days {res['switch_days']}")
 for kind, b in res["strategies"].items():
@@ -60,7 +61,7 @@ for kind, b in res["strategies"].items():
     print(f"   verdict: {'PASS' if b['verdict']['pass'] else 'fail'}; " + "; ".join(
         ("✓ " if c["ok"] else "✗ " if c["ok"] is False else "· ") + c["text"] for c in b["verdict"]["checks"]))
 print("benchmarks", res["benchmarks"])
-for k in ("rules", "no_filters", "spy", "ew"):
+for k in (("rules", "no_filters", "spy", "ew") if pos else ()):
     print(f"positional {k:10s}", {x: pos[k].get(x) for x in ("return_pct", "cagr_pct", "max_dd_pct", "sharpe", "oos_return_pct", "closed_positions", "win_rate", "trades_per_year")})
-print("positional verdict", pos["verdict"])
+print("positional verdict", pos["verdict"]) if pos else None
 json.dumps(res, default=str); json.dumps(pos, default=str)

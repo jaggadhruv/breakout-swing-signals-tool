@@ -25,31 +25,50 @@ Zero paid services. Zero secrets. All data from yfinance (free, no key needed).
 The tool now trades **one tested swing strategy** and has a **separate positional page**.
 Everything else is kept as research and never feeds the Action Plan.
 
-**Swing: momentum leaders in a healthy market** (`swing.py`)
+**Swing selection (Dec 15, v2: leaders in leading groups in a healthy market)**
 
-1. **Market switch** on SPY and QQQ. ON (both above their 200-day, SPY above its 50-day,
-   50-day above 200-day) → up to 4 positions. CAUTION → 2. OFF (SPY below its 200-day)
-   → no new trades.
-2. **Leaders only**: top 20% relative strength in your universe (weighted 3/6/9/12-month
-   return, ranked point-in-time), within 15% of the 52-week high, above a rising 50 and
-   200-day average.
-3. **Breakout entry** (weekend orders): a tight base (≤ 12% deep over 15 sessions) right
-   under a pivot near the high. Buy-stop-limit above the pivot, valid 5 sessions. Stop
-   under the last 7 lows, risk 3%-8% (and at least 1 ATR).
-4. **Exits**: sell 1/3 at +2R and move the stop to entry; then every weekend raise the
-   stop to 1% under the 20-day EMA. No fixed upper target. Close a trade still under +1R
-   after 15 sessions.
-5. **RSI(2) pullback** (Connors) in leaders is a second, daily-check setup: buy-limit at
-   the close for the next session, exit at the next open after a close above the 5-day
-   average or after 7 sessions. It is listed but kept out of the weekend Action Plan
-   (`PULLBACK_IN_ACTION_PLAN = False`) because it needs a check after every US close.
+1. **Market score 0-100, daily** (`market.py`): trend of SPY / QQQ / IWM (30), breadth of
+   your stocks (35: % above 50 / 200-day, net new highs, A/D line, % in full uptrends),
+   stress (20: VIX, distribution days), risk appetite (15: XLY/XLP, HYG/IEF, IWM/SPY).
+   Levels and scaling factor: ≥ 75 bullish ×1 (4 positions), ≥ 60 constructive ×0.75 (3),
+   ≥ 45 neutral ×0.5 (2), ≥ 30 cautious ×0.25 (1), < 30 bearish ×0 (cash).
+2. **Sector and industry leadership** (`groups.py`): 11 sector SPDRs and 25 industry /
+   theme ETFs (semis, software, cybersecurity, biotech, regional banks, homebuilders,
+   uranium, gold miners, ...) plus your own stocks grouped by Yahoo sector and industry,
+   each with breadth and its 3 leading stocks.
+3. **Swing candidates** (all must pass): price ≥ $10, ≥ $50M a day, cap ≥ $1B; Minervini's
+   trend template; relative strength ≥ 70; top 30% of the 52-week range; industry (or
+   sector) in the stronger half of groups. Ranked by a swing score: RS 35, group 20,
+   growth 20 (your CANSLIM C / A: sales ≥ 25% quarter and TTM, acceleration, EPS), near
+   the high 15, tightness 10.
+4. **Buy point: breakout from a tight base** (kept): base ≤ 12% deep, close within 5% under
+   a pivot near the high, RS ≥ 80; buy-stop-limit above the pivot; stop 3-8%; sell 1/3 at
+   +2R, trail the 20-day EMA, time exit after 15 sessions under +1R.
+5. **Action Plan**: breakouts in candidates only, capped by the market score, ranked by
+   swing score, max 2 per sector / 1 per industry, no earnings within ~3 weeks.
+
+Changes to your Dec 15 spec, and why: the 2M-share minimum is off (dollar volume is the
+real liquidity test; the share rule only removes high-priced stocks; set `min_avg_vol`
+to restore it); $ volume ≥ $50M instead of $100M (ample for $500 positions, keeps good
+mid-caps); sales growth is a score component, not a gate (growth alone has a poor record;
+growth plus price leadership is what works).
+
+**Positional page additions**: quality stocks (financially solid, quality ≥ 50) within
+−3% / +5% of their 50, 100 or 200-day, with a 0-100 health score from price action
+(average rising, structure, holding, calm approach, range contraction, up/down volume,
+strength vs SPY, proven support). HOLDING ≥ 70 (and ≤ 2 closes below the average in 10
+sessions), TESTING 50-69, WEAK < 50. A backtest on your stocks shows whether HOLDING
+names actually did better than WEAK ones.
 
 **The evidence gate** (`backtest.py`): every week the scan replays both setups on your own
 stocks over ~4 years of real daily bars, point-in-time, after 0.1% cost per side, with the
 same simulator the live log uses. A setup feeds the Action Plan only if it has ≥ 30
-trades, ≥ +0.15R per trade, profit factor ≥ 1.3, beats random entries from the same
-universe by ≥ 0.1R **and** beats the luckiest 10% of 20 random runs, and is still positive
-over the last 12 months. If nothing passes, the Action Plan stays empty: that is the
+trades, ≥ +0.15R per trade, an average at least 2 standard errors above zero ("not luck"),
+profit factor ≥ 1.3, beats random entries from the same universe by ≥ 0.1R **and** beats
+the luckiest 10% of 20 random runs, and is still positive over the last 12 months. The
+50/100-day pullback must also be robust: at least 3 of 4 neighbouring settings positive.
+Tested on 9 random-walk universes: 0 of 27 setups passed (before the "not luck" check, 2
+did); planted momentum and planted short-term reversal edges still pass. If nothing passes, the Action Plan stays empty: that is the
 honest answer. (`REQUIRE_BACKTEST_PASS = False` turns the gate off.)
 
 **Positional: quality + value + momentum, 3-12 months** (`positional.py`, `positional.html`)

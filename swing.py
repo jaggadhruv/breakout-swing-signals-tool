@@ -32,6 +32,18 @@ import numpy as np
 import pandas as pd
 
 CFG = {
+    # universe filters (Dec 15 review): $ volume is the liquidity test that matters; a
+    # share-count minimum only removes high-priced stocks (a $400 stock trading 1M shares
+    # is $400M a day), so it is off (set min_avg_vol to 2_000_000 to restore it)
+    "min_avg_vol": 0,            # 50-day average volume, shares (0 = off)
+    "min_dollar_vol": 50e6,      # 50-day average daily $ volume
+    "min_mcap": 1e9,             # live only (no free market-cap history for the backtest)
+    "growth_min": 0.25,          # CANSLIM growth: sales growth, latest quarter YoY and TTM
+    "mom_range_min": 0.70,       # close in the top 30% of its 52-week range
+    # swing candidates = leaders in leading groups (trend template + RS + group + range)
+    "cand_rs_min": 70.0,
+    "cand_group_min": 50.0,      # stock's industry (or sector) in the stronger half of groups
+    "mom_top": 25,
     # market switch
     "switch_caps": {"ON": 4, "CAUTION": 2, "OFF": 0},
     # leader screen
@@ -62,6 +74,16 @@ CFG = {
     "pb_stop_atr": 2.5,
     "pb_stop_max_pct": 10.0,
     "pb_max_hold": 7,
+    # pullback to the 50 / 100-day average in a quality uptrend (weekend orders, same exits as breakouts)
+    "mp_rs_min": 60.0,           # upper 40% of relative strength: strong, not necessarily a top leader
+    "mp_mas": (50, 100, 200),    # averages that count as the buy zone (deepest touched one is used)
+    "mp_touch_tol": 1.0,         # "touched" = a low within 1% of the average ...
+    "mp_lookback": 5,            # ... in the last 5 sessions
+    "mp_min_depth": 5.0,         # a real pullback: >= 5% from the 20-day high to the 10-day low
+    "mp_max_gap": 5.0,           # story check: no gap-down > 5% in the last 20 sessions
+    "mp_confirm": True,          # buy only after a close back above the average and above the prior high
+    "mp_stop_atr_nc": 1.5,       # unconfirmed (limit-at-the-average) variant: stop 1.5 ATR under
+    "mp_watch_above": 4.0,       # watch list: within 4% above the average, not confirmed yet
     # costs: slippage + fees per side, % of price
     "cost_pct": 0.10,
 }
@@ -111,6 +133,26 @@ def features(df: pd.DataFrame, cfg: dict = CFG) -> pd.DataFrame:
     f["mom"] = mom
     f["ret_12_1"] = c.shift(21) / c.shift(252) - 1
     f["vol63"] = c.pct_change().rolling(63).std() * math.sqrt(252)
+    f["sma100"] = c.rolling(100).mean()
+    f["sma150"] = c.rolling(150).mean()
+    v = df["Volume"] if "Volume" in df else pd.Series(np.nan, index=df.index)
+    f["avg_vol50"] = v.rolling(50).mean()
+    f["dvol50"] = (c * v).rolling(50).mean()
+    f["low252"] = l.rolling(252, min_periods=200).min()
+    f["range_pos"] = (c - f["low252"]) / (f["hi252"] - f["low252"])
+    # Minervini's trend template: close > 50 > 150 > 200, 200 rising, >= 30% above the
+    # 52-week low, within 25% of the 52-week high
+    f["trend_template"] = ((c > f["sma50"]) & (f["sma50"] > f["sma150"]) & (f["sma150"] > f["sma200"])
+                           & (f["sma200"] > f["sma200_prev"]) & (c >= 1.30 * f["low252"]) & (c >= 0.75 * f["hi252"]))
+    lb = cfg["mp_lookback"]
+    f["touch50"] = (l / f["sma50"]).rolling(lb).min()
+    f["touch100"] = (l / f["sma100"]).rolling(lb).min()
+    f["touch200"] = (l / f["sma200"]).rolling(lb).min()
+    f["hi20"] = h.rolling(20).max()
+    f["low10"] = l.rolling(10).min()
+    f["low5"] = l.rolling(5).min()
+    f["prev_high"] = h.shift(1)
+    f["gap20"] = (df["Open"] / c.shift(1) - 1).rolling(20).min()
     return f
 
 
@@ -220,6 +262,163 @@ def pullback_setup(row: pd.Series, rs_pct: float, cfg: dict = CFG) -> dict | Non
     return {"entry_type": "buy_limit", "entry": round(entry, 2), "limit": None, "stop": round(stop, 2),
             "tp1": None, "tp2": None, "risk_pct": round((entry - stop) / entry * 100, 2), "expiry_sessions": 1,
             "rsi2": round(float(row["rsi2"]), 1), "sma5": round(float(row["sma5"]), 2)}
+
+
+def liquidity_ok(row: pd.Series, cfg: dict = CFG) -> bool:
+    """Price >= $10, 50-day average volume >= 2M shares and >= $100M a day."""
+    try:
+        return bool(row["close"] >= cfg["min_price"] and row["avg_vol50"] >= cfg["min_avg_vol"]
+                    and row["dvol50"] >= cfg["min_dollar_vol"])
+    except (TypeError, KeyError):
+        return False
+
+
+def candidate_checks(row: pd.Series, rs_pct: float, group_pct: float | None, cfg: dict = CFG) -> dict:
+    """Each swing-candidate rule with pass / fail, so the page can say why a stock is out."""
+    gp = group_pct if group_pct is not None and group_pct == group_pct else None
+    return {
+        "liquid": liquidity_ok(row, cfg),
+        "trend template": bool(row.get("trend_template", False)),
+        f"RS >= {cfg['cand_rs_min']:.0f}": rs_pct >= cfg["cand_rs_min"],
+        "top 30% of 52w range": bool(row["range_pos"] >= cfg["mom_range_min"]) if row["range_pos"] == row["range_pos"] else False,
+        "group in stronger half": True if gp is None else gp >= cfg["cand_group_min"],
+    }
+
+
+def candidate_ok(row: pd.Series, rs_pct: float, group_pct: float | None, cfg: dict = CFG) -> bool:
+    return all(candidate_checks(row, rs_pct, group_pct, cfg).values())
+
+
+def growth_points(g: dict | None, cfg: dict = CFG) -> tuple[float | None, list[str]]:
+    """0-100 growth score from fundamentals (live only): sales growth this quarter (40),
+    TTM / fiscal year (30), accelerating vs the previous quarter (15), EPS growth this
+    quarter >= 25% (15). None when nothing is known."""
+    if not g or all(g.get(k) is None for k in ("rev_q", "rev_ttm", "eps_q")):
+        return None, []
+    m, why = 0.0, []
+    lim = cfg["growth_min"]
+    if g.get("rev_q") is not None and g["rev_q"] >= lim:
+        m += 40; why.append("C: sales +{:.0f}% this quarter".format(g["rev_q"] * 100))
+    if g.get("rev_ttm") is not None and g["rev_ttm"] >= lim:
+        m += 30; why.append("A: sales +{:.0f}% {}".format(g["rev_ttm"] * 100, g.get("rev_basis") or "TTM"))
+    if g.get("rev_q") is not None and g.get("rev_q_prev") is not None and g["rev_q"] > g["rev_q_prev"]:
+        m += 15; why.append("sales growth accelerating")
+    if g.get("eps_q") is not None and g["eps_q"] >= lim:
+        m += 15; why.append("EPS +{:.0f}% this quarter".format(g["eps_q"] * 100))
+    return m, why
+
+
+def swing_score(rec: dict, growth: float | None) -> float:
+    """0-100: relative strength 35, group strength 20, growth 20 (neutral 50 if unknown),
+    closeness to the 52-week high 15, tightness of the last 15 sessions 10."""
+    gp = rec.get("group_pct")
+    near = max(0.0, 1 - (rec.get("from_high_pct") or 25) / 25) * 100
+    tight = max(0.0, min(1.0, 1 - (rec.get("depth15") or 20) / 20)) * 100
+    return round(0.35 * rec["rs_pct"] + 0.20 * (50 if gp is None else gp) + 0.20 * (50 if growth is None else growth)
+                 + 0.15 * near + 0.10 * tight, 1)
+
+
+def momentum_ok(row: pd.Series, cfg: dict = CFG) -> bool:
+    """Momentum section filter: liquid, above the 50-day, top 30% of the 52-week range."""
+    try:
+        return bool(liquidity_ok(row, cfg) and row["close"] > row["sma50"] and row["range_pos"] >= cfg["mom_range_min"])
+    except (TypeError, KeyError):
+        return False
+
+
+def _mp_trend(row: pd.Series, rs_pct: float, cfg: dict) -> bool:
+    try:
+        return bool(row["close"] >= cfg["min_price"] and rs_pct >= cfg["mp_rs_min"]
+                    and row["sma200"] > row["sma200_prev"] and row["sma50"] > row["sma200"] and row["close"] > row["sma200"])
+    except (TypeError, KeyError):
+        return False
+
+
+def _mp_story(row: pd.Series, cfg: dict) -> tuple[bool, float]:
+    """Price part of the story check (backtestable): pullback deep enough, no big gap-down."""
+    depth = (row["hi20"] - row["low10"]) / row["hi20"] * 100
+    return bool(depth >= cfg["mp_min_depth"] and row["gap20"] >= -cfg["mp_max_gap"] / 100), depth
+
+
+def ma_pullback_setup(row: pd.Series, rs_pct: float, cfg: dict = CFG) -> dict | None:
+    """Pullback to the 50 or 100-day average in an uptrend.
+    Confirmed (default): the stock touched the average in the last 5 sessions, then closed
+    back above it and above the previous day's high. Order: buy-stop above that day's high,
+    valid 5 sessions; stop under the 5-day low (3%-8%, >= 1 ATR). Same exits as breakouts.
+    Unconfirmed variant (mp_confirm False, for the backtest comparison): buy-limit at the
+    average while the stock is approaching it, stop 1.5 ATR under."""
+    if not _mp_trend(row, rs_pct, cfg):
+        return None
+    need = ("sma100", "touch50", "touch100", "hi20", "low10", "low5", "prev_high", "gap20", "atr")
+    if any(row[k] != row[k] for k in need):
+        return None
+    ok, depth = _mp_story(row, cfg)
+    if not ok:
+        return None
+    tol = 1 + cfg["mp_touch_tol"] / 100
+    close, a = float(row["close"]), float(row["atr"])
+    use100 = 100 in cfg["mp_mas"] and row["sma100"] > row["sma200"]
+    use200 = 200 in cfg["mp_mas"] and row["touch200"] == row["touch200"]
+    if cfg["mp_confirm"]:
+        if use200 and row["touch200"] <= tol:
+            n, ma = 200, row["sma200"]
+        elif use100 and row["touch100"] <= tol:
+            n, ma = 100, row["sma100"]
+        elif 50 in cfg["mp_mas"] and row["touch50"] <= tol:
+            n, ma = 50, row["sma50"]
+        else:
+            return None
+        if not (close > ma and close > row["prev_high"]):
+            return None
+        entry = math.ceil(row["high"] * 1.001 * 100) / 100
+        stop = max(row["low5"] * 0.995, entry * (1 - cfg["stop_max_pct"] / 100))
+        et, limit = "buy_stop", round(entry * (1 + cfg["stop_limit_pct"] / 100), 2)
+    else:
+        if 50 in cfg["mp_mas"] and close > row["sma50"]:
+            n, ma = 50, row["sma50"]
+        elif use100 and close > row["sma100"]:
+            n, ma = 100, row["sma100"]
+        elif 200 in cfg["mp_mas"] and close > row["sma200"]:
+            n, ma = 200, row["sma200"]
+        else:
+            return None
+        if close > ma * (1 + cfg["mp_watch_above"] / 100):
+            return None
+        entry = round(min(ma * tol, close), 2)
+        stop = entry - cfg["mp_stop_atr_nc"] * a
+        stop = max(stop, entry * (1 - cfg["stop_max_pct"] / 100))
+        et, limit = "buy_limit", None
+    stop = min(stop, entry - cfg["stop_min_atr"] * a, entry * (1 - cfg["stop_min_pct"] / 100))
+    risk_pct = (entry - stop) / entry * 100
+    if stop <= 0 or risk_pct > cfg["stop_max_pct"] + 1e-9:
+        return None
+    return {"entry_type": et, "entry": round(entry, 2), "limit": limit, "stop": round(stop, 2),
+            "tp1": round(entry + cfg["partial_r"] * (entry - stop), 2), "tp2": None, "risk_pct": round(risk_pct, 2),
+            "expiry_sessions": cfg["order_sessions"], "ma": n, "ma_level": round(float(ma), 2), "depth": round(depth, 1),
+            "gap20": round(float(row["gap20"]) * 100, 1), "above_ma_pct": round((close / ma - 1) * 100, 1)}
+
+
+def ma_watch(row: pd.Series, rs_pct: float, cfg: dict = CFG) -> dict | None:
+    """Approaching the zone: uptrend, story OK, pulled back, within 4% above the 50-day
+    (or the 100-day if it already lost the 50). Not an order: set an alert at the average."""
+    if not _mp_trend(row, rs_pct, cfg) or any(row[k] != row[k] for k in ("sma100", "hi20", "low10", "gap20")):
+        return None
+    ok, depth = _mp_story(row, cfg)
+    if not ok:
+        return None
+    close = float(row["close"])
+    if close > row["sma50"]:
+        n, ma = 50, row["sma50"]
+    elif 100 in cfg["mp_mas"] and row["sma100"] > row["sma200"] and close > row["sma100"]:
+        n, ma = 100, row["sma100"]
+    elif 200 in cfg["mp_mas"] and close > row["sma200"]:
+        n, ma = 200, row["sma200"]
+    else:
+        return None
+    above = (close / ma - 1) * 100
+    if above > cfg["mp_watch_above"]:
+        return None
+    return {"ma": n, "ma_level": round(float(ma), 2), "above_ma_pct": round(above, 1), "depth": round(depth, 1)}
 
 
 # ---------------------------------------------------------------- trade simulation
@@ -378,10 +577,13 @@ def _r(fill, risk, partial_px, frac, exit_px, cfg) -> float:
 
 # ---------------------------------------------------------------- live scan
 
-def scan_today(feats: dict[str, pd.DataFrame], rs: pd.DataFrame, cfg: dict = CFG) -> dict:
-    """Today's leaders, breakout orders and pullback orders (last bar of each frame)."""
-    out = {"leaders": [], "breakouts": [], "pullbacks": []}
+def scan_today(feats: dict[str, pd.DataFrame], rs: pd.DataFrame, gp: pd.DataFrame | None = None,
+               cfg: dict = CFG) -> dict:
+    """Last bar of each frame. 'universe' = one record per liquid ticker with its
+    candidate checks; 'breakouts' = tight-base breakout orders in swing candidates only."""
+    out = {"universe": [], "candidates": [], "breakouts": [], "illiquid": 0}
     last_rs = rs.ffill().iloc[-1] if len(rs) else pd.Series(dtype=float)
+    last_gp = gp.ffill().iloc[-1] if gp is not None and len(gp) else pd.Series(dtype=float)
     for t, f in feats.items():
         if len(f) < 210:
             continue
@@ -389,17 +591,31 @@ def scan_today(feats: dict[str, pd.DataFrame], rs: pd.DataFrame, cfg: dict = CFG
         p = float(last_rs.get(t, np.nan))
         if p != p:
             continue
-        base = {"ticker": t, "rs_pct": round(p, 1), "close": round(float(row["close"]), 2),
-                "from_high_pct": round((1 - row["close"] / row["hi252"]) * 100, 1) if row["hi252"] == row["hi252"] else None,
-                "mom_3m": round(float(row["close"] / f["close"].iloc[-64] - 1) * 100, 1) if len(f) > 64 else None}
-        if is_leader(row, p, cfg):
-            out["leaders"].append(base)
-        b = breakout_setup(row, p, cfg)
-        if b:
-            out["breakouts"].append({**base, "plan": b, "score": round(p, 1)})
-        pb = pullback_setup(row, p, cfg)
-        if pb:
-            out["pullbacks"].append({**base, "plan": pb, "score": round(p, 1)})
-    for k in out:
+        if not liquidity_ok(row, cfg):
+            out["illiquid"] += 1
+            continue
+        g = last_gp.get(t, np.nan)
+        g = None if g != g else float(g)
+        c = f["close"]
+        ret = lambda n: round(float(c.iloc[-1] / c.iloc[-1 - n] - 1) * 100, 1) if len(c) > n else None
+        checks = candidate_checks(row, p, g, cfg)
+        rec = {"ticker": t, "rs_pct": round(p, 1), "close": round(float(row["close"]), 2),
+               "from_high_pct": round((1 - row["close"] / row["hi252"]) * 100, 1) if row["hi252"] == row["hi252"] else None,
+               "mom_1m": ret(21), "mom_3m": ret(63), "mom_6m": ret(126), "mom_12m": ret(252),
+               "range_pos": round(float(row["range_pos"]) * 100, 0) if row["range_pos"] == row["range_pos"] else None,
+               "avg_vol_m": round(float(row["avg_vol50"]) / 1e6, 1), "dvol_m": round(float(row["dvol50"]) / 1e6, 0),
+               "above50_pct": round((row["close"] / row["sma50"] - 1) * 100, 1),
+               "sma50": round(float(row["sma50"]), 2), "sma200": round(float(row["sma200"]), 2),
+               "depth15": round(float((row["pivot"] - row["base_low"]) / row["pivot"] * 100), 1) if row["pivot"] == row["pivot"] else None,
+               "trend_template": bool(row["trend_template"]), "group_pct": None if g is None else round(g, 0),
+               "checks": checks, "candidate": all(checks.values())}
+        if rec["candidate"]:
+            b = breakout_setup(row, p, cfg)
+            if b:
+                rec["breakout"] = b
+                out["breakouts"].append({**rec, "plan": b, "score": round(p, 1)})
+            out["candidates"].append(rec)
+        out["universe"].append(rec)
+    for k in ("universe", "candidates", "breakouts"):
         out[k].sort(key=lambda r: -r["rs_pct"])
     return out
