@@ -7954,7 +7954,7 @@
    "ticker": "RTX",
    "sector": "Industrials",
    "sector_rank": null,
-   "score": 72.3,
+   "score": 69.3,
    "close": 205.13,
    "level": 205.13,
    "stop": 189.44,
@@ -7969,7 +7969,7 @@
     "risk_pct": 7.65,
     "expiry_sessions": 5
    },
-   "shown": true
+   "shown": false
   },
   {
    "date": "2026-12-15",
@@ -8142,7 +8142,7 @@
    "ticker": "BR",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 53.0,
+   "score": 50.0,
    "close": 193.83,
    "level": 193.83,
    "stop": null,
@@ -8157,7 +8157,7 @@
     "risk_pct": 8.21,
     "expiry_sessions": 5
    },
-   "shown": true,
+   "shown": false,
    "value_type": "Fair value"
   },
   {
@@ -8238,7 +8238,7 @@
    "ticker": "CVX",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 55.0,
+   "score": 59.0,
    "close": 196.88,
    "level": 196.88,
    "stop": null,
@@ -8478,7 +8478,7 @@
    "ticker": "UNP",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 40.0,
+   "score": 42.0,
    "close": 284.2,
    "level": 284.2,
    "stop": null,
@@ -8550,7 +8550,7 @@
    "ticker": "ACN",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 51.0,
+   "score": 46.0,
    "close": 233.94,
    "level": 233.94,
    "stop": null,
@@ -8574,7 +8574,7 @@
    "ticker": "ESTC",
    "sector": "Unknown",
    "sector_rank": null,
-   "score": 48.0,
+   "score": 43.0,
    "close": 76.44,
    "level": 76.44,
    "stop": null,
