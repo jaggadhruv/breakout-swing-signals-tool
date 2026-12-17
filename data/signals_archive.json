@@ -1,33 +1,6 @@
 {
   "signals": [
     {
-      "date": "2026-12-09",
-      "ticker": "VRSK",
-      "name": "VRSK",
-      "sector": "Unknown",
-      "score": 72.8,
-      "pattern_labels": [
-        "Resistance Break"
-      ],
-      "entry": 210.9,
-      "stop": 194.98,
-      "tp1": 242.73,
-      "tp2": 258.65,
-      "piotroski": null,
-      "days_on_report": 7,
-      "volume_multiple": 4.43,
-      "plan": {
-        "entry": 210.9,
-        "stop": 194.98,
-        "tp1": 242.74,
-        "tp2": 258.65,
-        "entry_type": "buy_limit",
-        "risk_pct": 7.55,
-        "expiry_sessions": 5
-      },
-      "shown": false
-    },
-    {
       "date": "2026-12-10",
       "ticker": "BR",
       "name": "BR",
