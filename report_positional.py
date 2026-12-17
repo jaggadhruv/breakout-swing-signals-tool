@@ -160,6 +160,38 @@ def _evidence(bt: dict | None) -> str:
             'included), and prices are not dividend-adjusted.</p>')
 
 
+HEALTH_PARTS = [  # key, label, max points, colour (same order as the bar)
+    ("slope", "Average rising", 15, "#1F3A5F"),
+    ("structure", "50 > 100 > 200 structure", 10, "#2E6B5E"),
+    ("holding", "Holding (few closes below)", 15, "#52A36B"),
+    ("approach", "Calm approach (no slide)", 10, "#3D7EA6"),
+    ("contraction", "Range contracting", 15, "#7A3E9D"),
+    ("volume", "Up-day volume > down-day", 15, "#C8961E"),
+    ("rel_strength", "Stronger than SPY", 10, "#D35400"),
+    ("support", "Average held before", 10, "#6B7280"),
+]
+PX = 2.8   # pixels per point
+
+
+def _health_bar(parts: dict) -> str:
+    segs = []
+    for k, label, mx, col in HEALTH_PARTS:
+        v = float(parts.get(k, 0) or 0)
+        segs.append(f'<span title="{label}: {v:.0f} of {mx}" style="display:inline-block;position:relative;height:9px;width:{mx * PX:.0f}px;'
+                    f'background:#E5E7EB;margin-right:2px;border-radius:2px;vertical-align:middle">'
+                    f'<span style="position:absolute;left:0;top:0;bottom:0;width:{v * PX:.0f}px;background:{col};border-radius:2px"></span></span>')
+    return '<div style="white-space:nowrap;margin-top:3px">' + "".join(segs) + "</div>"
+
+
+def _health_legend() -> str:
+    items = "".join(f'<span style="display:inline-flex;align-items:center;margin:2px 12px 2px 0;white-space:nowrap">'
+                    f'<span style="display:inline-block;width:{mx * PX:.0f}px;height:9px;background:{col};border-radius:2px;margin-right:5px"></span>'
+                    f'{label} <span class="dim">&nbsp;({mx})</span></span>' for _, label, mx, col in HEALTH_PARTS)
+    return (f'<div style="font-size:12px;margin:4px 0 10px"><b>How to read the bar under each verdict:</b> eight slots, one per part of the '
+            f'health score, left to right. Each slot\'s width is that part\'s maximum points; the coloured fill shows how many it earned '
+            f'(grey = points missing). A fully coloured bar = 100.<div style="margin-top:4px">{items}</div></div>')
+
+
 def _near_ma(pos: dict) -> str:
     rows = pos.get("near_ma") or []
     if not rows:
@@ -172,9 +204,7 @@ def _near_ma(pos: dict) -> str:
         act = {"HOLDING": f'Buy in the zone (≤ {r["ma_level"] * 1.02:.2f}); stop {r["stop"]:.2f} (−{r["risk_pct"]:.1f}%), ≈ ${r["size_usd"]:.0f}',
                "TESTING": f'Wait for a close back above the {r["ma"]}-day with a higher high; then stop {r["stop"]:.2f}',
                "WEAK": "Avoid for now: price action says it may break the average"}[r["label"]]
-        parts = r["parts"]
-        bar = "".join(f'<span title="{k}: {v:.0f}" style="display:inline-block;height:8px;width:{v * 1.6:.0f}px;background:{c};margin-right:1px"></span>'
-                      for (k, v), c in zip(parts.items(), ("#1F3A5F", "#2E6B5E", "#52A36B", "#3D7EA6", "#7A3E9D", "#C8961E", "#D35400", "#888")))
+        bar = _health_bar(r["parts"])
         est = r.get("est_change")
         est_txt = ("" if est is None else f'<br><span class="{"neg" if est <= -3 else "dim"}">EPS estimate {est:+.1f}% since {escape(r.get("est_since") or "")}</span>')
         out.append(
@@ -274,7 +304,8 @@ def render(*, date_str: str, generated_at_utc: str, pos: dict, backtest: dict | 
   (10) · holding: few closes below it, no deep undercut (15) · calm approach: drifted in, not slid more than 6% in 10 sessions (10) · range
   contracting (15) · up-day volume beating down-day volume (15) · stronger than SPY over 20 sessions (10) · the same average held before
   in the past year (10). <b>≥ 70 HOLDING</b>, 50-69 TESTING, &lt; 50 WEAK.
-  The coloured bar shows the seven parts. Stop: 1.5 ATR under the average (5-12%); size so the stop costs ≤ $50.</p>
+  Stop: 1.5 ATR under the average (5-12%); size so the stop costs ≤ $50.</p>
+  {_health_legend()}
   {_near_ma(pos)}
   <h3 class="subsection">Does the health score work? (backtest on your stocks)</h3>{_health_evidence(ma_health)}
   </div></details>

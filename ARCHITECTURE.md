@@ -942,3 +942,19 @@ not dividend-adjusted, fundamentals not point-in-time (positional backtest is pr
 - Validation: random walks fail the breakout gate and the health test; planted momentum
   passes the breakout gate (+0.37R, t 2.5); planted short-term reversal makes the health
   score useful (HOLDING +6.2% vs WEAK +1.1% over 3 months).
+
+
+### 11e. Dec 17: data guard, theme leadership, readable chips
+
+- `fetch_prices`: future rows and unfinished-session rows dropped (attrs `expected_cut`);
+  finished sessions with missing volume kept with the previous volume (`volume_filled`);
+  bad prices dropped (`repaired_bars`, `dropped_dates`). `_bad_prices` replaces `_bad_bar`
+  in the cleaner. `nyse_holidays`, `is_trading_day`, `expected_last_session`.
+- `main()`: one retry pass (`RETRY_MIN_TICKERS`, `RETRY_WAIT_SECONDS`) for broken / behind
+  tickers and SPY / QQQ. `assess_fetch_health(..., expected_date)` adds `behind`,
+  `volume_filled`, `info`.
+- `groups.THEMES` (Yahoo industries + pure-play tickers per industry ETF), `SECTOR_ETF`,
+  `theme_table`, `sector_table` (ordered by ETF rank, only groups with your stocks),
+  `uncovered_industries`. Report: `_chips`, `_CHIP_LEGEND`, new `.lc` chip styles (the old
+  `.cf2` chips shaded whole rows lavender).
+- Positional: `HEALTH_PARTS`, `_health_bar` (fixed slots per part), `_health_legend`.

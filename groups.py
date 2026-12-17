@@ -144,3 +144,118 @@ def universe_groups(records: list[dict], feats: dict[str, pd.DataFrame], info: d
         g["rank"] = i
         g["pct"] = round(100 * (len(out) - i) / max(len(out) - 1, 1))
     return out
+
+
+# ---------------------------------------------------------------- themes: ETF leadership -> your stocks
+# Yahoo has no "Cybersecurity", "Cloud" or "AI" industry (CrowdStrike, Palo Alto and Zscaler are
+# all "Software - Infrastructure"), so each industry ETF is matched to your stocks by Yahoo
+# industry AND by a list of well-known pure plays. A stock can belong to several themes
+# (CrowdStrike is software, cybersecurity and cloud).
+THEMES = {
+    "SMH": {"industries": ["Semiconductors", "Semiconductor Equipment & Materials"], "tickers": []},
+    "IGV": {"industries": ["Software - Application", "Software - Infrastructure"], "tickers": []},
+    "CIBR": {"industries": [], "tickers": ["CRWD", "PANW", "FTNT", "ZS", "NET", "OKTA", "S", "CYBR", "CHKP", "QLYS", "TENB",
+                                          "RPD", "VRNS", "GEN", "AKAM", "FFIV", "RBRK", "SAIL", "ATEN", "NTCT", "CSCO", "LDOS", "BAH"]},
+    "SKYY": {"industries": [], "tickers": ["SNOW", "DDOG", "MDB", "NET", "ZS", "CRWD", "NOW", "CRM", "WDAY", "TEAM", "HUBS", "TWLO",
+                                          "DOCU", "OKTA", "ESTC", "CFLT", "GTLB", "SHOP", "AMZN", "MSFT", "GOOGL", "GOOG", "ORCL",
+                                          "NTNX", "DBX", "BOX", "ZM", "APPN", "PATH", "FSLY", "AKAM", "IBM", "ADBE", "INTU", "PLTR"]},
+    "BOTZ": {"industries": [], "tickers": ["NVDA", "PLTR", "AI", "SOUN", "ISRG", "TER", "ROK", "CGNX", "SYM", "PATH", "ABBNY",
+                                          "ZBRA", "UPST", "TSLA", "AVAV", "KTOS", "SERV", "RR", "PRCT"]},
+    "XBI": {"industries": ["Biotechnology"], "tickers": []},
+    "IHI": {"industries": ["Medical Devices", "Medical Instruments & Supplies"], "tickers": []},
+    "KRE": {"industries": ["Banks - Regional"], "tickers": []},
+    "KBE": {"industries": ["Banks - Regional", "Banks - Diversified"], "tickers": []},
+    "IAI": {"industries": ["Capital Markets", "Financial Data & Stock Exchanges"], "tickers": []},
+    "KIE": {"industries": ["Insurance - Property & Casualty", "Insurance - Life", "Insurance - Diversified",
+                           "Insurance - Specialty", "Insurance Brokers", "Insurance - Reinsurance"], "tickers": []},
+    "ITA": {"industries": ["Aerospace & Defense"], "tickers": []},
+    "IYT": {"industries": ["Railroads", "Trucking", "Integrated Freight & Logistics", "Airlines", "Marine Shipping"], "tickers": []},
+    "JETS": {"industries": ["Airlines"], "tickers": []},
+    "PAVE": {"industries": ["Engineering & Construction", "Building Materials", "Farm & Heavy Construction Machinery",
+                            "Infrastructure Operations"], "tickers": ["PWR", "ETN", "VMC", "MLM", "URI", "EME", "FIX", "NUE", "STLD"]},
+    "XHB": {"industries": ["Residential Construction", "Building Products & Equipment", "Home Improvement Retail",
+                           "Furnishings, Fixtures & Appliances"], "tickers": []},
+    "XRT": {"industries": ["Specialty Retail", "Apparel Retail", "Internet Retail", "Department Stores", "Discount Stores",
+                           "Home Improvement Retail", "Grocery Stores", "Auto Parts", "Luxury Goods"], "tickers": []},
+    "KWEB": {"industries": [], "tickers": ["BABA", "PDD", "JD", "BIDU", "NTES", "TCOM", "BILI", "TME", "BEKE", "FUTU", "YMM",
+                                          "VIPS", "ZTO", "LI", "NIO", "XPEV"]},
+    "XOP": {"industries": ["Oil & Gas E&P", "Oil & Gas Integrated", "Oil & Gas Refining & Marketing"], "tickers": []},
+    "OIH": {"industries": ["Oil & Gas Equipment & Services", "Oil & Gas Drilling"], "tickers": []},
+    "TAN": {"industries": ["Solar"], "tickers": ["FSLR", "ENPH", "SEDG", "RUN", "NXT", "ARRY", "SHLS", "CSIQ", "JKS"]},
+    "URA": {"industries": ["Uranium"], "tickers": ["CCJ", "LEU", "UEC", "NXE", "UUUU", "DNN", "BWXT", "OKLO", "SMR"]},
+    "GDX": {"industries": ["Gold"], "tickers": ["NEM", "AEM", "GOLD", "B", "KGC", "AU", "WPM", "FNV", "RGLD", "GFI"]},
+    "XME": {"industries": ["Steel", "Aluminum", "Copper", "Other Industrial Metals & Mining", "Gold", "Silver",
+                           "Coking Coal", "Thermal Coal", "Other Precious Metals & Mining"], "tickers": []},
+    "COPX": {"industries": ["Copper"], "tickers": ["FCX", "SCCO", "TECK", "HBM", "ERO"]},
+}
+
+# Yahoo sector name -> SPDR sector ETF
+SECTOR_ETF = {"Technology": "XLK", "Healthcare": "XLV", "Health Care": "XLV", "Financial Services": "XLF", "Financials": "XLF",
+              "Consumer Cyclical": "XLY", "Consumer Discretionary": "XLY", "Consumer Defensive": "XLP", "Consumer Staples": "XLP",
+              "Industrials": "XLI", "Energy": "XLE", "Utilities": "XLU", "Basic Materials": "XLB", "Materials": "XLB",
+              "Real Estate": "XLRE", "Communication Services": "XLC"}
+
+
+def _member_view(m: dict) -> dict:
+    return {"ticker": m["ticker"], "rs": m["rs_pct"], "template": bool(m.get("trend_template")),
+            "candidate": bool(m.get("candidate")), "breakout": bool(m.get("breakout")),
+            "from_high": m.get("from_high_pct"), "m3": m.get("mom_3m")}
+
+
+def _pool_stats(mem: list[dict]) -> dict:
+    n = len(mem)
+    ordered = sorted(mem, key=lambda m: (not m.get("candidate"), not m.get("trend_template"), -m["rs_pct"]))
+    return {"n": n, "pct_above50": round(100 * sum(1 for m in mem if m["above50_pct"] > 0) / n),
+            "pct_template": round(100 * sum(1 for m in mem if m.get("trend_template")) / n),
+            "n_candidates": sum(1 for m in mem if m.get("candidate")),
+            "avg_rs": round(sum(m["rs_pct"] for m in mem) / n),
+            "stocks": [_member_view(m) for m in ordered]}
+
+
+def theme_table(records: list[dict], info: dict[str, tuple[str, str]], etf_rows: list[dict]) -> list[dict]:
+    """Industry ETFs in order of their leadership (whole market), each with YOUR stocks in
+    that theme. Themes with none of your stocks are left out."""
+    out = []
+    by_etf = {r["ticker"]: r for r in etf_rows}
+    ranked = sorted((r for r in etf_rows if r["kind"] == "Industry"), key=lambda r: r["rank"])
+    for e in ranked:
+        th = THEMES.get(e["ticker"])
+        if not th:
+            continue
+        inds, names = set(th["industries"]), set(th["tickers"])
+        mem = [m for m in records if m["ticker"] in names or info.get(m["ticker"], ("", ""))[1] in inds]
+        if not mem:
+            continue
+        out.append({"etf": e["ticker"], "name": e["name"], "parent": e["parent"], "rank": e["rank"], "of": len(ranked),
+                    "m1": e["m1"], "m3": e["m3"], "m6": e["m6"], "vs_spy_3m": e["vs_spy_3m"],
+                    "above50": e["above50"], "above200": e["above200"], **_pool_stats(mem)})
+    return out
+
+
+def sector_table(records: list[dict], info: dict[str, tuple[str, str]], etf_rows: list[dict]) -> list[dict]:
+    """SPDR sectors in order of their leadership, each with your stocks in that sector."""
+    ranked = sorted((r for r in etf_rows if r["kind"] == "Sector"), key=lambda r: r["rank"])
+    out = []
+    for e in ranked:
+        mem = [m for m in records if SECTOR_ETF.get(info.get(m["ticker"], ("", ""))[0]) == e["ticker"]]
+        if not mem:
+            continue
+        out.append({"etf": e["ticker"], "name": e["name"], "rank": e["rank"], "of": len(ranked), "m1": e["m1"], "m3": e["m3"],
+                    "m6": e["m6"], "vs_spy_3m": e["vs_spy_3m"], "above50": e["above50"], "above200": e["above200"],
+                    **_pool_stats(mem)})
+    return out
+
+
+def uncovered_industries(records: list[dict], info: dict[str, tuple[str, str]]) -> list[dict]:
+    """Yahoo industries in your pool that no theme ETF covers, strongest first (by the
+    average relative strength of your stocks in them)."""
+    covered = set(i for th in THEMES.values() for i in th["industries"])
+    tick_cov = set(t for th in THEMES.values() for t in th["tickers"])
+    by = {}
+    for m in records:
+        ind = info.get(m["ticker"], ("", ""))[1]
+        if ind and ind not in covered and m["ticker"] not in tick_cov:
+            by.setdefault(ind, []).append(m)
+    out = [{"group": g, "sector": info.get(mem[0]["ticker"], ("", ""))[0], **_pool_stats(mem)} for g, mem in by.items()]
+    out.sort(key=lambda g: -g["avg_rs"])
+    return out

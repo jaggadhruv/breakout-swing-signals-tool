@@ -349,6 +349,8 @@ POSITIONAL_TYPES  = {"positional", "golden_cross", "golden_cross_50", "fair_valu
 SUPPORT_CONFIRM_EXPIRY = 5  # confirmation buy-stops stay valid a full week (you review weekly)
 # Partial-bar guard: a bar dated today (New York) is only used once the session is over.
 US_CLOSE_SETTLE = (16, 20)  # 16:20 New York
+RETRY_MIN_TICKERS = 10        # retry the download once if this many stocks came back broken / behind
+RETRY_WAIT_SECONDS = 60
 
 # ----------------------------------------------------------------------------
 # Monthly leaders: the strongest stocks of the month for swing trading (leaders.py)
@@ -608,41 +610,107 @@ def load_eligible_universe() -> dict:
     return json.loads(ELIGIBLE_UNIVERSE_PATH.read_text())
 
 
+def _ny_now() -> datetime:
+    return datetime.now(ZoneInfo("America/New_York"))
+
+
+def nyse_holidays(year: int) -> set:
+    """NYSE full-day holidays (weekend dates moved to the observed weekday)."""
+    from datetime import date as _d
+    def nth(month, weekday, n):            # n-th weekday of month (n = -1: last)
+        if n > 0:
+            d = _d(year, month, 1)
+            d += timedelta(days=(weekday - d.weekday()) % 7)
+            return d + timedelta(weeks=n - 1)
+        d = _d(year, month + 1, 1) - timedelta(days=1) if month < 12 else _d(year, 12, 31)
+        return d - timedelta(days=(d.weekday() - weekday) % 7)
+    def observed(d):
+        return d - timedelta(days=1) if d.weekday() == 5 else d + timedelta(days=1) if d.weekday() == 6 else d
+    # Easter Sunday (anonymous Gregorian algorithm); Good Friday is two days earlier
+    a = year % 19; b, c = divmod(year, 100); d, e = divmod(b, 4)
+    f = (b + 8) // 25; g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    easter = _d(year, (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1)
+    hol = {observed(_d(year, 1, 1)), nth(1, 0, 3), nth(2, 0, 3), easter - timedelta(days=2), nth(5, 0, -1),
+           observed(_d(year, 6, 19)), observed(_d(year, 7, 4)), nth(9, 0, 1), nth(11, 3, 4), observed(_d(year, 12, 25))}
+    return hol
+
+
+def is_trading_day(d) -> bool:
+    return d.weekday() < 5 and d not in nyse_holidays(d.year)
+
+
+def expected_last_session(now_ny: datetime | None = None):
+    """The most recent US session that should be complete and published by now."""
+    now_ny = now_ny or _ny_now()
+    d = now_ny.date()
+    if not (is_trading_day(d) and (now_ny.hour, now_ny.minute) >= US_CLOSE_SETTLE):
+        d -= timedelta(days=1)
+        while not is_trading_day(d):
+            d -= timedelta(days=1)
+    return d
+
+
 def fetch_prices(ticker: str, period: str = PRICE_HISTORY_PERIOD) -> pd.DataFrame | None:
-    """Fetch OHLCV. Drops the last bar if its volume looks incomplete
-    (protects against manual runs during US trading hours — the intraday
-    bar has ~10-30% of normal volume and would break the pattern-detection
-    volume filter otherwise)."""
+    """Fetch daily OHLCV and clean the last rows. Yahoo's last row comes in four kinds:
+      * a row dated after today (an announced dividend / event)  -> dropped, harmless
+      * today's bar while the session is unfinished (manual run during or before US
+        hours: a pre-market placeholder or a midday 'close')       -> dropped, harmless
+      * a finished session whose volume is missing or zero         -> KEPT, previous
+        day's volume filled in and flagged (dropping it would put the whole report a
+        session behind for no reason)
+      * a finished session with impossible prices (NaN, zero, close outside the
+        day's range)                                               -> dropped, counted
+    attrs: repaired_bars (genuinely broken), dropped_dates, volume_filled, expected_cut."""
     try:
         hist = yf.Ticker(ticker).history(period=period, auto_adjust=False)
         if hist is None or hist.empty or len(hist) < 60:
             return None
-        # Bad-bar repair: Yahoo occasionally returns a final row with missing or
-        # impossible prices (NaN, zero, close outside the day's range), typically
-        # outside market hours. Using it silently breaks every "close vs average"
-        # test, so drop up to 3 such trailing rows and record how many.
-        repaired = 0
-        while repaired < 3 and len(hist) > 60 and _bad_bar(hist.iloc[-1]):
+        today_ny = _ny_now().date()
+        expected_cut = 0
+        while len(hist) > 60 and pd.Timestamp(hist.index[-1]).date() > today_ny:
             hist = hist.iloc[:-1]
-            repaired += 1
-        if _bad_bar(hist.iloc[-1]):
+            expected_cut += 1
+        if len(hist) > 60 and _session_unfinished(hist.index[-1]):
+            hist = hist.iloc[:-1]
+            expected_cut += 1
+        repaired, dropped = 0, []
+        volume_filled = False
+        while repaired < 3 and len(hist) > 60:
+            row = hist.iloc[-1]
+            if _bad_prices(row):
+                dropped.append(str(pd.Timestamp(hist.index[-1]).date()))
+                hist = hist.iloc[:-1]
+                repaired += 1
+                continue
+            v = row.get("Volume")
+            if v is None or pd.isna(v) or v <= 0:
+                prev = hist["Volume"].iloc[-2]
+                if pd.notna(prev) and prev > 0:
+                    hist = hist.copy()
+                    hist.iloc[-1, hist.columns.get_loc("Volume")] = prev
+                    volume_filled = True
+                else:
+                    dropped.append(str(pd.Timestamp(hist.index[-1]).date()))
+                    hist = hist.iloc[:-1]
+                    repaired += 1
+                    continue
+            break
+        if len(hist) < 60 or _bad_prices(hist.iloc[-1]):
             return None
-        # In-session guard: while the US session is still open (or has just closed),
-        # a bar dated today is a partial bar. A midday "close" creates crosses,
-        # breakouts and RSI bounces that do not exist at the real close, so drop it.
-        if _session_unfinished(hist.index[-1]):
-            hist = hist.iloc[:-1]
-        # Partial-day guard: if the most recent bar has less than 30% of the
-        # prior 20-day average volume, treat it as an incomplete session and
-        # drop it. Scan will then use the last complete trading day.
-        if len(hist) >= 22:
+        # Partial-day guard for runs shortly after the close: a bar dated today with
+        # under 30% of normal volume is still filling in; use the previous session.
+        if len(hist) >= 22 and pd.Timestamp(hist.index[-1]).date() == today_ny and not volume_filled:
             avg_vol_20d = float(hist["Volume"].iloc[-21:-1].mean())
             last_vol = float(hist["Volume"].iloc[-1])
             if avg_vol_20d > 0 and last_vol < avg_vol_20d * 0.30:
                 hist = hist.iloc[:-1]
-        if len(hist) < 60:
-            return None
-        hist.attrs["repaired_bars"] = repaired
+                expected_cut += 1
+        hist.attrs.update(repaired_bars=repaired, dropped_dates=dropped, volume_filled=volume_filled,
+                          expected_cut=expected_cut)
         return hist
     except Exception:
         return None
@@ -651,7 +719,7 @@ def fetch_prices(ticker: str, period: str = PRICE_HISTORY_PERIOD) -> pd.DataFram
 def _session_unfinished(last_ts) -> bool:
     """True when `last_ts` is today's (New York) bar and the session has not settled yet."""
     try:
-        now_ny = datetime.now(ZoneInfo("America/New_York"))
+        now_ny = _ny_now()
         bar_day = pd.Timestamp(last_ts).date()
     except Exception:
         return False
@@ -659,45 +727,59 @@ def _session_unfinished(last_ts) -> bool:
     return bar_day == now_ny.date() and not settled
 
 
-def _bad_bar(row: pd.Series) -> bool:
+def _bad_prices(row: pd.Series) -> bool:
     """True if a daily bar has missing/non-positive prices or a close outside its range."""
     o, h, l, c = (row.get(k) for k in ("Open", "High", "Low", "Close"))
-    vals = [o, h, l, c]
-    if any(v is None or pd.isna(v) or v <= 0 for v in vals):
-        return True
-    if pd.isna(row.get("Volume")):
+    if any(v is None or pd.isna(v) or v <= 0 for v in (o, h, l, c)):
         return True
     return c > h * 1.02 or c < l * 0.98 or h < l
 
 
+def _bad_bar(row: pd.Series) -> bool:
+    """Kept for older callers: bad prices or missing volume."""
+    return _bad_prices(row) or pd.isna(row.get("Volume"))
+
+
 def assess_fetch_health(eligible_n: int, fetched: dict, no_data: list[str],
-                        reference_date) -> dict:
-    """Run-level data checks after downloading. Returns level ok/warn/fail + reasons."""
+                        reference_date, expected_date=None) -> dict:
+    """Run-level data checks after downloading. Returns level ok/warn/fail + reasons.
+    reference_date = SPY's latest bar; expected_date = the session that should be
+    complete by the clock (US holidays included)."""
     got = len(fetched)
     rate = got / eligible_n if eligible_n else 0.0
     stale = sorted(t for t, df in fetched.items() if df.index[-1].date() < reference_date)
     repaired = sorted(t for t, df in fetched.items() if df.attrs.get("repaired_bars", 0) > 0)
+    vol_filled = sorted(t for t, df in fetched.items() if df.attrs.get("volume_filled"))
     stale_share = len(stale) / got if got else 1.0
     rep_share = len(repaired) / got if got else 0.0
-    fail, warn = [], []
+    behind = expected_date is not None and reference_date < expected_date
+    fail, warn, info = [], [], []
     if rate < HEALTH_FAIL_FETCH_RATE:
         fail.append(f"only {got}/{eligible_n} tickers downloaded ({rate:.0%}); Yahoo is likely throttling or down")
     elif rate < HEALTH_WARN_FETCH_RATE:
         warn.append(f"{eligible_n - got} of {eligible_n} tickers returned no data ({1 - rate:.0%})")
+    if behind:
+        warn.append(f"this report is one session behind: Yahoo had not published the {expected_date} session when the scan "
+                    f"ran, so everything uses the {reference_date} close. Weekend orders stay valid; re-run the workflow later "
+                    f"for fresh numbers")
     if stale_share > HEALTH_FAIL_STALE_SHARE:
         fail.append(f"{len(stale)}/{got} tickers' latest bar is older than SPY's ({reference_date}); prices are stale")
     elif stale_share > HEALTH_WARN_STALE_SHARE:
         warn.append(f"{len(stale)} tickers have no bar for {reference_date} yet (scored on their previous session)")
     if rep_share > HEALTH_WARN_REPAIRED_SHARE:
-        warn.append(f"{len(repaired)} tickers had a broken latest bar from Yahoo (removed; previous session used)")
+        warn.append(f"{len(repaired)} tickers had a broken bar for a finished session (impossible prices; removed, previous "
+                    f"session used for those stocks only)")
+    if vol_filled:
+        info.append(f"{len(vol_filled)} tickers came without the latest session's volume; prices are current, the previous "
+                    f"day's volume was used for that one day (no effect on the signals)")
     return {
         "level": "fail" if fail else ("warn" if warn else "ok"),
-        "fail": fail, "warn": warn,
+        "fail": fail, "warn": warn, "info": info,
         "eligible": eligible_n, "fetched": got, "fetch_rate": round(rate * 100, 1),
-        "no_data": sorted(no_data), "stale": stale, "repaired": repaired,
-        "reference_date": str(reference_date),
+        "no_data": sorted(no_data), "stale": stale, "repaired": repaired, "volume_filled": vol_filled,
+        "reference_date": str(reference_date), "expected_date": None if expected_date is None else str(expected_date),
+        "behind": bool(behind),
     }
-
 
 def assess_breadth_plausibility(breadth: dict) -> list[str]:
     """Catch internally contradictory breadth (a sign of broken price data)."""
@@ -3029,12 +3111,15 @@ def build_swing_view(strat: dict, fundamentals: dict) -> dict:
     sectors = groups.universe_groups(td["universe"], strat["feats"], strat["info"], strat["spy"], "sector")
     industries = groups.universe_groups(td["universe"], strat["feats"], strat["info"], strat["spy"], "industry")
     etf_rows = groups.etf_table(strat["etfs"], strat["spy"])
+    themes = groups.theme_table(td["universe"], strat["info"], etf_rows)
+    sector_rows = groups.sector_table(td["universe"], strat["info"], etf_rows)
+    other_ind = groups.uncovered_industries(td["universe"], strat["info"])
     near = [r for r in td["universe"] if not r["candidate"] and r["trend_template"] and r["mcap_ok"]]
     near.sort(key=lambda r: -r["score"])
     log(f"Swing view: {len(cands)} candidates, {len(td['breakouts'])} breakouts; {len(sectors)} sectors, "
         f"{len(industries)} industries (>= 3 stocks), {len(etf_rows)} ETFs.")
     return {"candidates": cands[:30], "n_candidates": len(cands), "sectors": sectors, "industries": industries,
-            "etfs": etf_rows, "almost": near[:15], "n_liquid": len(td["universe"]), "illiquid": td["illiquid"]}
+            "themes": themes, "sector_rows": sector_rows, "other_industries": other_ind, "etfs": etf_rows, "almost": near[:15], "n_liquid": len(td["universe"]), "illiquid": td["illiquid"]}
 
 def strategy_allowed(strat: dict, kind: str) -> tuple[bool, str]:
     v = strat["verdict"].get(kind)
@@ -3811,11 +3896,45 @@ def main() -> None:
         f"{pattern_pass} patterns → {len(raw_candidates)} breakouts, "
         f"{len(raw_watchlist)} watchlist, {len(raw_supertrend)} supertrend.")
 
+    # ---- One retry for stocks (and SPY / QQQ) that came back broken or a session behind ----
+    expected = expected_last_session()
+    retry = [t for t, df in price_cache.items()
+             if df.attrs.get("repaired_bars", 0) > 0 or df.index[-1].date() < expected]
+    idx_behind = spy.index[-1].date() < expected
+    if len(retry) >= RETRY_MIN_TICKERS or idx_behind:
+        log(f"Retry: {len(retry)} tickers broken or behind the {expected} session"
+            f"{' (SPY too)' if idx_behind else ''}; waiting {RETRY_WAIT_SECONDS}s and downloading them again...")
+        time.sleep(RETRY_WAIT_SECONDS)
+        fixed = 0
+        for t in ([SPY_SYMBOL, QQQ_SYMBOL] if idx_behind else []) + retry:
+            again = fetch_prices(t)
+            time.sleep(YFINANCE_DELAY_SECONDS)
+            if again is None:
+                continue
+            old = spy if t == SPY_SYMBOL else qqq if t == QQQ_SYMBOL else price_cache.get(t)
+            better = old is None or again.index[-1] > old.index[-1] or (
+                again.index[-1] == old.index[-1] and again.attrs.get("repaired_bars", 0) < old.attrs.get("repaired_bars", 0))
+            if not better:
+                continue
+            fixed += 1
+            if t == SPY_SYMBOL:
+                spy = again
+            elif t == QQQ_SYMBOL:
+                qqq = again
+            else:
+                price_cache[t] = again
+                liq_ok, liq_ctx = passes_liquidity(again)
+                liquidity_info[t] = liquidity_profile(liq_ctx)
+                (illiquid.discard if liq_ok else illiquid.add)(t)
+        log(f"Retry: {fixed} improved.")
+
     # ---- Data-health check on what was downloaded ----
-    health = assess_fetch_health(len(eligible), price_cache, no_data_tickers, spy.index[-1].date())
+    health = assess_fetch_health(len(eligible), price_cache, no_data_tickers, spy.index[-1].date(), expected)
     log(f"Data health: {health['level'].upper()} — {health['fetched']}/{health['eligible']} downloaded "
         f"({health['fetch_rate']}%), {len(health['stale'])} stale vs SPY {health['reference_date']}, "
-        f"{len(health['repaired'])} broken latest bars repaired, no data: {', '.join(health['no_data']) or 'none'}")
+        f"{len(health['repaired'])} broken bars removed, {len(health['volume_filled'])} volume filled, "
+        f"expected session {health['expected_date']}{' (REPORT IS A SESSION BEHIND)' if health['behind'] else ''}, "
+        f"no data: {', '.join(health['no_data']) or 'none'}")
     if health["level"] == "fail":
         abort_unhealthy(health["fail"])
 

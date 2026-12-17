@@ -289,9 +289,21 @@ For personal research. All signals require your own judgment. Backtest before
 sizing up. The scoring rubric is opinionated and unbacktested — treat the
 score as a heuristic ranking, not a probability.
 
+## Data guard (Dec 17)
+
+Yahoo's last daily row comes in four kinds, and the scan treats them differently:
+- dated after today (announced dividend) or today's unfinished session (run before or
+  during US hours): dropped quietly, nothing lost;
+- a finished session with missing / zero volume: kept, the previous day's volume used for
+  that one day and noted ("volume filled");
+- a finished session with impossible prices: dropped and counted.
+The scan knows which session should be complete (US holidays included). If even SPY lacks
+it, the report says "this report is a session behind" and the download is retried once.
+
 ## Tests
 
 ```bash
+python tests/test_data_guard.py .     # last-bar cleaning, holidays, "session behind" detection
 python tests/test_rules.py .          # fills, stops, partials, trailing, time exits, costs, switch, positional rules
 python tests/test_no_lookahead.py .   # live signals == backtest signals on the same day
 python tests/backtest_sanity.py . rw  # random walks: both setups must FAIL the evidence gate

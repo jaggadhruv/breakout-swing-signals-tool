@@ -2842,15 +2842,19 @@ def _render_health(h: dict | None) -> str:
     if not h:
         return ""
     nd = ", ".join(h.get("no_data", [])) or "none"
+    exp = h.get("expected_date")
     line = (f'<div class="health">Data: <span class="{"ok" if h["level"] == "ok" else ""}">'
             f'{"OK" if h["level"] == "ok" else "Partial"}</span> · {h["fetched"]}/{h["eligible"]} tickers downloaded '
-            f'({h["fetch_rate"]}%) · latest market bar {escape(h["reference_date"])} · '
-            f'{len(h.get("stale", []))} stale · {len(h.get("repaired", []))} repaired · no data: {escape(nd)}</div>')
+            f'({h["fetch_rate"]}%) · latest market bar {escape(h["reference_date"])}'
+            + (f' (expected {escape(exp)})' if exp and exp != h["reference_date"] else "")
+            + f' · {len(h.get("stale", []))} stale · {len(h.get("repaired", []))} broken bars removed'
+            + f' · {len(h.get("volume_filled", []))} volume filled · no data: {escape(nd)}</div>')
+    info = "".join(f'<div class="health" style="opacity:.8">ℹ {escape(i)}</div>' for i in h.get("info", []))
     if h["level"] != "warn":
-        return line
+        return line + info
     items = "".join(f"<li>{escape(w)}</li>" for w in h.get("warn", []))
-    return (f'<div class="health-banner"><b>⚠ Partial data in this run.</b> The report is usable, but some '
-            f'tickers may be missing or scored on the previous session:<ul>{items}</ul></div>{line}')
+    head = ("⚠ This report is a session behind." if h.get("behind") else "⚠ Partial data in this run.")
+    return (f'<div class="health-banner"><b>{head}</b> The report is usable; details:<ul>{items}</ul></div>{line}{info}')
 
 
 _ORDER_LABEL = {"market": "Market", "buy_stop": "Buy-stop ↑", "buy_limit": "Buy-limit ↓"}
@@ -3459,6 +3463,15 @@ CSS_V5 = """
 .spark { display: block; margin-top: 6px; }
 .chk { font-size: 11px; white-space: nowrap; }
 .heat { display: inline-block; min-width: 34px; text-align: right; padding: 1px 4px; border-radius: 3px; }
+.lc { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 7px; border-radius: 4px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid; line-height: 1.5; white-space: nowrap; }
+.lc.cand { background: #1E6B3A; border-color: #1E6B3A; color: #FFFFFF; }
+.lc.up { background: #E6F4EA; border-color: #7BB68E; color: #14532D; }
+.lc.oth { background: #F3F4F6; border-color: #D1D5DB; color: #374151; font-weight: 600; }
+.lc .rs { font-weight: 500; opacity: .8; margin-left: 3px; }
+.lc-legend { font-size: 12px; margin: 4px 0 8px; color: var(--ink); }
+.lc-legend .lc { margin-right: 2px; }
+table.lead td { vertical-align: top; }
 """
 
 
@@ -3517,6 +3530,27 @@ def _render_market(m: dict | None, link: bool = True) -> str:
 </section>"""
 
 
+def _chips(stocks: list[dict], limit: int = 12) -> str:
+    out = []
+    for m in stocks[:limit]:
+        cls = "cand" if m["candidate"] else "up" if m["template"] else "oth"
+        tip = ("swing candidate (passes every rule)" if m["candidate"] else "full uptrend, misses a swing rule"
+               if m["template"] else "not in a full uptrend") + (" · breakout setup" if m["breakout"] else "")
+        out.append(f'<span class="lc {cls}" title="{escape(m["ticker"])}: {tip}, RS {m["rs"]:.0f}">{escape(m["ticker"])}'
+                   f'{" ▲" if m["breakout"] else ""}<span class="rs">{m["rs"]:.0f}</span></span>')
+    if len(stocks) > limit:
+        rest = ", ".join(m["ticker"] for m in stocks[limit:])
+        out.append(f'<span class="dim" style="font-size:11px" title="{escape(rest)}">+{len(stocks) - limit} more</span>')
+    return "".join(out)
+
+
+_CHIP_LEGEND = ('<div class="lc-legend">Your stocks, strongest first: '
+                '<span class="lc cand">ABC<span class="rs">92</span></span> swing candidate (passes every swing rule) · '
+                '<span class="lc up">ABC<span class="rs">85</span></span> full uptrend (trend template) but misses another rule · '
+                '<span class="lc oth">ABC<span class="rs">40</span></span> not in a full uptrend · '
+                '▲ breakout from a tight base set up this week · the small number = relative strength (0-100).</div>')
+
+
 def _render_sectors(v: dict) -> str:
     def etf_rows(kind):
         rows = [r for r in v["etfs"] if r["kind"] == kind]
@@ -3528,43 +3562,51 @@ def _render_sectors(v: dict) -> str:
             f'<td>{"✓" if r["above50"] else "✗"} / {"✓" if r["above200"] else "✗"}</td></tr>' for r in rows)
     eh = ('<table class="ap-table"><thead><tr><th class="num">#</th><th>ETF</th><th>Group</th><th></th><th class="num">1w</th><th class="num">1m</th>'
           '<th class="num">3m</th><th class="num">6m</th><th class="num">vs SPY 3m</th><th>&gt; 50d / 200d</th></tr></thead><tbody>')
-
-    def uni_rows(rows, show_sector):
-        out = []
-        for g in rows:
-            lead = " ".join(f'<span class="cf {"cf2" if l["template"] else ""}" title="RS {l["rs"]:.0f}{" · breakout setup" if l["breakout"] else ""}">'
-                            f'{escape(l["ticker"])}{" ▲" if l["breakout"] else ""}</span>' for l in g["leaders"])
-            out.append(f'<tr><td class="num mono">{g["rank"]}</td><td><b>{escape(g["group"])}</b>'
-                       + (f'<br><span class="dim" style="font-size:11px">{escape(g["sector"])}</span>' if show_sector else "")
-                       + f'</td><td class="num mono">{g["n"]}</td><td class="num mono">{_heat(g["w1"], 4)}</td><td class="num mono">{_heat(g["m1"], 8)}</td>'
-                       f'<td class="num mono">{_heat(g["m3"], 15)}</td><td class="num mono">{_heat(g["m6"], 25)}</td><td class="num mono">{_heat(g["vs_spy_3m"], 10)}</td>'
-                       f'<td class="num mono">{g["pct_above50"]}%</td><td class="num mono">{g["pct_template"]}%</td><td class="num mono">{g["pct_near_high"]}%</td>'
-                       f'<td>{lead}</td></tr>')
-        return "".join(out)
-    uh = ('<table class="ap-table"><thead><tr><th class="num">#</th><th>Group</th><th class="num">Stocks</th><th class="num">1w</th><th class="num">1m</th>'
-          '<th class="num">3m</th><th class="num">6m</th><th class="num">vs SPY 3m</th><th class="num">&gt; 50d</th><th class="num">Uptrend</th>'
-          '<th class="num">Near high</th><th>Leading stocks (purple = full uptrend, ▲ = breakout setup)</th></tr></thead><tbody>')
-    ind = v["industries"]
-    ind_html = (uh + uni_rows(ind[:15], True) + "</tbody></table>"
-                + (f'<details style="margin-top:6px"><summary class="dim" style="cursor:pointer;font-size:12px">{len(ind) - 15} weaker industries</summary>'
-                   + uh + uni_rows(ind[15:], True) + "</tbody></table></details>" if len(ind) > 15 else "")) if ind else \
-        '<div class="empty">Industry data arrives with the fundamentals (120 stocks per run).</div>'
-    sec_html = uh + uni_rows(v["sectors"], False) + "</tbody></table>" if v["sectors"] else '<div class="empty">No sector data yet.</div>'
     etf_html = (f'<div class="ev-grid"><div><h4 style="margin:4px 0">Sectors (SPDR ETFs)</h4>{eh}{etf_rows("Sector")}</tbody></table></div>'
                 f'<div><h4 style="margin:4px 0">Industries &amp; themes (ETFs)</h4>{eh}{etf_rows("Industry")}</tbody></table></div></div>'
                 if v["etfs"] else '<div class="empty">Sector / industry ETFs not downloaded.</div>')
-    top = ", ".join(escape(g["group"]) for g in ind[:5]) or "—"
+
+    lh = ('<table class="ap-table lead"><thead><tr><th class="num">Rank</th><th>{label}</th><th class="num">1m</th><th class="num">3m</th>'
+          '<th class="num">6m</th><th class="num">vs SPY 3m</th><th class="num">Your stocks</th><th class="num">In uptrend</th>'
+          '<th class="num">Candidates</th><th>Your stocks in it, strongest first</th></tr></thead><tbody>')
+
+    def lead_rows(rows, label_fn):
+        return "".join(
+            f'<tr><td class="num mono"><b>{r["rank"]}</b><span class="dim"> / {r["of"]}</span></td><td>{label_fn(r)}</td>'
+            f'<td class="num mono">{_heat(r["m1"], 8)}</td><td class="num mono">{_heat(r["m3"], 15)}</td><td class="num mono">{_heat(r["m6"], 25)}</td>'
+            f'<td class="num mono">{_heat(r["vs_spy_3m"], 10)}</td><td class="num mono">{r["n"]}</td><td class="num mono">{r["pct_template"]}%</td>'
+            f'<td class="num mono">{r["n_candidates"]}</td><td>{_chips(r["stocks"])}</td></tr>' for r in rows)
+    themes = v.get("themes") or []
+    th_html = ((lh.format(label="Theme (ETF)") + lead_rows(themes, lambda r: f'<b>{escape(r["name"])}</b> <span class="dim">{escape(r["etf"])} · '
+                                                                         f'{escape(r["parent"])}</span>') + "</tbody></table>")
+               if themes else '<div class="empty">No theme matched your stocks yet (industries arrive with the fundamentals, 120 stocks per run).</div>')
+    secs = v.get("sector_rows") or []
+    sec_html = ((lh.format(label="Sector (ETF)") + lead_rows(secs, lambda r: f'<b>{escape(r["name"])}</b> <span class="dim">{escape(r["etf"])}</span>')
+                 + "</tbody></table>") if secs else '<div class="empty">No sector data yet.</div>')
+    oth = v.get("other_industries") or []
+    oth_rows = "".join(f'<tr><td><b>{escape(g["group"])}</b> <span class="dim">{escape(g["sector"])}</span></td><td class="num mono">{g["n"]}</td>'
+                       f'<td class="num mono">{g["avg_rs"]}</td><td class="num mono">{g["pct_template"]}%</td><td>{_chips(g["stocks"])}</td></tr>' for g in oth)
+    oth_html = (f'<details style="margin-top:8px"><summary class="dim" style="cursor:pointer;font-size:12px">{len(oth)} more industries in your list '
+                f'that no theme ETF covers (ranked by your stocks\' average relative strength)</summary>'
+                f'<table class="ap-table lead"><thead><tr><th>Industry</th><th class="num">Stocks</th><th class="num">Avg RS</th>'
+                f'<th class="num">In uptrend</th><th>Your stocks, strongest first</th></tr></thead><tbody>{oth_rows}</tbody></table></details>') if oth else ""
+    top = ", ".join(f'{escape(t["name"])} ({escape(t["etf"])})' for t in themes[:3]) or "—"
     return f"""
 <details class="panel" id="p-sectors" open style="--pc:#7A3E9D">
   <summary><span class="p-title">Sector &amp; industry leadership</span><span class="p-desc">Strongest groups first. Strength = 1-month 30% /
-  3-month 40% / 6-month 30% return. Leading industries in your list today: {top}.</span></summary>
+  3-month 40% / 6-month 30% return. Leading themes that contain your stocks: {top}.</span></summary>
   <div class="panel-body">
   <h3 class="subsection">Whole market: sector and industry ETFs</h3>{etf_html}
-  <h3 class="subsection">Your stocks by industry (≥ 3 stocks), with the leaders in each</h3>{ind_html}
-  <h3 class="subsection">Your stocks by sector</h3>{sec_html}
-  <p class="caveat">"Uptrend" = % of the group's stocks passing the trend template; "Near high" = % within 10% of their 52-week high.
-  Industry momentum is one of the best-documented effects in markets (Moskowitz &amp; Grinblatt 1999): most of a stock's swing comes from its
-  group, so swing candidates must sit in the stronger half of groups.</p>
+  <h3 class="subsection">Leading themes → your stocks in them</h3>
+  <p class="dim" style="font-size:12px;margin:2px 0 4px">In the order the whole market ranks the theme (the industry ETF table above). Only themes
+  with at least one of your stocks are shown. A stock can sit in several themes (CrowdStrike: software, cybersecurity and cloud): themes come
+  from Yahoo's industry plus a list of well-known pure plays, because Yahoo files cybersecurity, cloud and AI names under "Software".</p>
+  {_CHIP_LEGEND}{th_html}{oth_html}
+  <h3 class="subsection">Leading sectors → your stocks in them</h3>
+  <p class="dim" style="font-size:12px;margin:2px 0 4px">In the order of the sector ETF ranking; only sectors with your stocks.</p>
+  {sec_html}
+  <p class="caveat">"In uptrend" = % of your stocks in that group passing the trend template. Industry momentum is one of the best-documented
+  effects in markets (Moskowitz &amp; Grinblatt 1999): shortlist from the leading themes first. Only your liquid stocks are shown.</p>
   </div>
 </details>"""
 
