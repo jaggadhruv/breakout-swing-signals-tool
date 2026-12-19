@@ -1,60 +1,6 @@
 {
   "signals": [
     {
-      "date": "2026-12-11",
-      "ticker": "BR",
-      "name": "BR",
-      "sector": "Unknown",
-      "score": 40.5,
-      "pattern_labels": [
-        "Resistance Break"
-      ],
-      "entry": 194.54,
-      "stop": 180.88,
-      "tp1": 221.85,
-      "tp2": 235.5,
-      "piotroski": null,
-      "days_on_report": 3,
-      "volume_multiple": 2.03,
-      "plan": {
-        "entry": 194.54,
-        "stop": 180.88,
-        "tp1": 221.86,
-        "tp2": 235.5,
-        "entry_type": "buy_limit",
-        "risk_pct": 7.02,
-        "expiry_sessions": 5
-      },
-      "shown": false
-    },
-    {
-      "date": "2026-12-11",
-      "ticker": "VRSK",
-      "name": "VRSK",
-      "sector": "Unknown",
-      "score": 61.7,
-      "pattern_labels": [
-        "Resistance Break"
-      ],
-      "entry": 211.29,
-      "stop": 194.98,
-      "tp1": 243.9,
-      "tp2": 260.21,
-      "piotroski": null,
-      "days_on_report": 8,
-      "volume_multiple": 1.85,
-      "plan": {
-        "entry": 211.29,
-        "stop": 194.98,
-        "tp1": 243.91,
-        "tp2": 260.21,
-        "entry_type": "buy_limit",
-        "risk_pct": 7.72,
-        "expiry_sessions": 5
-      },
-      "shown": true
-    },
-    {
       "date": "2026-12-12",
       "ticker": "SHOP",
       "name": "SHOP",
@@ -104,6 +50,34 @@
         "tp2": 259.25,
         "entry_type": "buy_limit",
         "risk_pct": 7.61,
+        "expiry_sessions": 5
+      },
+      "shown": true
+    },
+    {
+      "date": "2026-12-19",
+      "ticker": "CSCO",
+      "name": "CSCO",
+      "sector": "Unknown",
+      "score": 93.3,
+      "pattern_labels": [
+        "55D High",
+        "Resistance Break"
+      ],
+      "entry": 125.22,
+      "stop": 115.78,
+      "tp1": 144.11,
+      "tp2": 153.55,
+      "piotroski": null,
+      "days_on_report": 3,
+      "volume_multiple": 1.73,
+      "plan": {
+        "entry": 125.22,
+        "stop": 115.78,
+        "tp1": 144.11,
+        "tp2": 153.55,
+        "entry_type": "buy_limit",
+        "risk_pct": 7.54,
         "expiry_sessions": 5
       },
       "shown": true
