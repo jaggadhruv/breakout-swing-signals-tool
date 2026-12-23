@@ -3,23 +3,40 @@
   "debt_to_equity": null,
   "earnings_growth": null,
   "ebitda": 3400999936.0,
-  "enterprise_value": 36897505280.0,
-  "eps_history": [],
+  "enterprise_value": 36440301568.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    0.19
+   ],
+   [
+    "2023-12-31",
+    1.21
+   ],
+   [
+    "2024-12-31",
+    1.24
+   ],
+   [
+    "2025-12-31",
+    0.17
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 1.11168,
-  "forward_pe": 11.442142,
+  "forward_pe": 10.821459,
   "free_cashflow": 29250000.0,
   "gross_margin": 0.2082,
   "industry": "Airlines",
-  "market_cap": 8428506624.0,
+  "market_cap": 7971299328.0,
   "operating_margin": 0.0184,
   "peg": null,
   "profit_margin": -0.00789,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1964,
+  "rev_q_yoy": 0.1931,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0018,
+  "rev_ttm_yoy": 0.0078,
   "revenue_growth": 0.193,
   "roa": 0.011030001,
   "roe": null,
@@ -170,21 +187,38 @@
   "debt_to_equity": 60.899,
   "earnings_growth": -0.436,
   "ebitda": 11457999872.0,
-  "enterprise_value": 207286386688.0,
-  "eps_history": [],
+  "enterprise_value": 211287162880.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.91
+   ],
+   [
+    "2023-12-31",
+    3.26
+   ],
+   [
+    "2024-12-31",
+    7.64
+   ],
+   [
+    "2025-12-31",
+    3.72
+   ]
+  ],
   "eps_q_yoy": -0.44,
-  "fetched": "2026-12-15",
-  "forward_eps": 5.93101,
-  "forward_pe": 17.479317,
+  "fetched": "2026-12-23",
+  "forward_eps": 5.93141,
+  "forward_pe": 17.86759,
   "free_cashflow": 6066999808.0,
   "gross_margin": 0.57171,
   "industry": "Medical Devices",
-  "market_cap": 179550388224.0,
+  "market_cap": 183551180800.0,
   "operating_margin": 0.15648,
-  "peg": 16.64,
+  "peg": 16.88,
   "profit_margin": 0.09747,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1679,
+  "rev_q_yoy": 0.1446,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0567,
   "revenue_growth": 0.145,
@@ -193,7 +227,7 @@
   "sector": "Healthcare",
   "total_revenue": 48228999168.0,
   "trailing_eps": 2.68,
-  "trailing_pe": 38.682835
+  "trailing_pe": 39.544777
  },
  "ACA": {
   "debt_to_equity": 50.578,
@@ -317,30 +351,47 @@
   "debt_to_equity": 34.796,
   "earnings_growth": 1.125,
   "ebitda": 7871700992.0,
-  "enterprise_value": 164346216448.0,
-  "eps_history": [],
+  "enterprise_value": 178710675456.0,
+  "eps_history": [
+   [
+    "2023-10-31",
+    6.55
+   ],
+   [
+    "2024-10-31",
+    3.28
+   ],
+   [
+    "2025-10-31",
+    4.56
+   ],
+   [
+    "2026-10-31",
+    10.21
+   ]
+  ],
   "eps_q_yoy": 1.095,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 19.79483,
-  "forward_pe": 16.510876,
+  "forward_pe": 18.0143,
   "free_cashflow": 4429537280.0,
   "gross_margin": 0.67363,
   "industry": "Semiconductors",
-  "market_cap": 157753131008.0,
+  "market_cap": 172117573632.0,
   "operating_margin": 0.38714,
-  "peg": 1.37,
+  "peg": 1.49,
   "profit_margin": 0.32923,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.3963,
+  "rev_q_yoy": 0.4217,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.1689,
+  "rev_ttm_yoy": 0.3774,
   "revenue_growth": 0.422,
   "roa": 0.07381,
   "roe": 0.14758,
   "sector": "Technology",
   "total_revenue": 15179046912.0,
   "trailing_eps": 10.21,
-  "trailing_pe": 32.010773
+  "trailing_pe": 34.925564
  },
  "ADP": {
   "debt_to_equity": 109.764,
@@ -392,30 +443,47 @@
   "debt_to_equity": 123.147,
   "earnings_growth": 0.675,
   "ebitda": 2379000064.0,
-  "enterprise_value": 49958481920.0,
-  "eps_history": [],
+  "enterprise_value": 48774959104.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    3.78
+   ],
+   [
+    "2024-01-31",
+    4.19
+   ],
+   [
+    "2025-01-31",
+    5.12
+   ],
+   [
+    "2026-01-31",
+    5.23
+   ]
+  ],
   "eps_q_yoy": 0.641,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 14.26543,
-  "forward_pe": 15.829175,
+  "forward_pe": 15.430308,
   "free_cashflow": 3178249984.0,
   "gross_margin": 0.92503,
   "industry": "Software - Application",
-  "market_cap": 46968479744.0,
+  "market_cap": 45784961024.0,
   "operating_margin": 0.27973,
-  "peg": 3.19,
+  "peg": 3.0,
   "profit_margin": 0.22996001,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.171,
+  "rev_q_yoy": 0.1657,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.1768,
+  "rev_ttm_yoy": 0.1753,
   "revenue_growth": 0.166,
   "roa": 0.110010006,
   "roe": 0.55483,
   "sector": "Technology",
   "total_revenue": 8096999936.0,
   "trailing_eps": 8.8,
-  "trailing_pe": 25.660227
+  "trailing_pe": 25.013636
  },
  "AJG": {
   "debt_to_equity": 56.038,
@@ -526,30 +594,47 @@
   "debt_to_equity": 27.99,
   "earnings_growth": 0.433,
   "ebitda": 11918999552.0,
-  "enterprise_value": 231957413888.0,
-  "eps_history": [],
+  "enterprise_value": 234062987264.0,
+  "eps_history": [
+   [
+    "2023-10-31",
+    8.11
+   ],
+   [
+    "2024-10-31",
+    8.61
+   ],
+   [
+    "2025-10-31",
+    8.66
+   ],
+   [
+    "2026-10-31",
+    12.62
+   ]
+  ],
   "eps_q_yoy": 0.433,
-  "fetched": "2026-12-15",
-  "forward_eps": 24.89535,
-  "forward_pe": 11.9407835,
+  "fetched": "2026-12-23",
+  "forward_eps": 24.79535,
+  "forward_pe": 12.096826,
   "free_cashflow": 2394249984.0,
   "gross_margin": 0.49988,
   "industry": "Semiconductor Equipment & Materials",
-  "market_cap": 235912708096.0,
+  "market_cap": 236094980096.0,
   "operating_margin": 0.32944,
-  "peg": 1.69,
+  "peg": 1.73,
   "profit_margin": 0.29286,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.2483,
+  "rev_q_yoy": 0.5307,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0439,
+  "rev_ttm_yoy": 0.2143,
   "revenue_growth": 0.531,
   "roa": 0.17363001,
   "roe": 0.4337,
   "sector": "Technology",
   "total_revenue": 34446000128.0,
-  "trailing_eps": 12.11,
-  "trailing_pe": 24.547482
+  "trailing_eps": 12.62,
+  "trailing_pe": 23.767433
  },
  "AMD": {
   "debt_to_equity": 13.469,
@@ -798,30 +883,47 @@
   "debt_to_equity": 283.332,
   "earnings_growth": 0.057,
   "ebitda": 5970999808.0,
-  "enterprise_value": 81362010112.0,
-  "eps_history": [],
+  "enterprise_value": 82458861568.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    12.14
+   ],
+   [
+    "2023-12-31",
+    12.51
+   ],
+   [
+    "2024-12-31",
+    12.49
+   ],
+   [
+    "2025-12-31",
+    17.02
+   ]
+  ],
   "eps_q_yoy": 0.039,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 20.22219,
-  "forward_pe": 15.721344,
+  "forward_pe": 15.977003,
   "free_cashflow": 4397250048.0,
   "gross_margin": 0.48402,
   "industry": "Insurance Brokers",
-  "market_cap": 67449016320.0,
+  "market_cap": 68545863680.0,
   "operating_margin": 0.28805,
   "peg": 0.49,
   "profit_margin": 0.22239,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.026,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0935,
+  "rev_ttm_yoy": 0.0945,
   "revenue_growth": 0.026,
   "roa": 0.05452,
   "roe": 0.43375,
   "sector": "Financial Services",
   "total_revenue": 17681000448.0,
   "trailing_eps": 18.27,
-  "trailing_pe": 17.401205
+  "trailing_pe": 17.684181
  },
  "APP": {
   "debt_to_equity": 106.592,
@@ -886,18 +988,35 @@
   "debt_to_equity": 5.502,
   "earnings_growth": -0.455,
   "ebitda": 1127699968.0,
-  "enterprise_value": 159411994624.0,
-  "eps_history": [],
+  "enterprise_value": 197108105216.0,
+  "eps_history": [
+   [
+    "2023-03-31",
+    0.5107
+   ],
+   [
+    "2024-03-31",
+    0.29
+   ],
+   [
+    "2025-03-31",
+    0.75
+   ],
+   [
+    "2026-03-31",
+    0.85
+   ]
+  ],
   "eps_q_yoy": -0.454,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 3.09429,
-  "forward_pe": 49.09042,
+  "forward_pe": 60.47591,
   "free_cashflow": 1137250048.0,
   "gross_margin": 0.97438,
   "industry": "Semiconductors",
-  "market_cap": 162532999168.0,
+  "market_cap": 200229109760.0,
   "operating_margin": 0.1702,
-  "peg": 18.22,
+  "peg": 22.9,
   "profit_margin": 0.1713,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2714,
@@ -909,7 +1028,7 @@
   "sector": "Technology",
   "total_revenue": 5464000000.0,
   "trailing_eps": 0.87,
-  "trailing_pe": 174.59769
+  "trailing_pe": 215.09196
  },
  "ASC": {
   "debt_to_equity": 4.997,
@@ -928,18 +1047,35 @@
   "debt_to_equity": 8.897,
   "earnings_growth": 1.359,
   "ebitda": 16181000192.0,
-  "enterprise_value": 27052476465152.0,
-  "eps_history": [],
+  "enterprise_value": 28721727668224.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    14.13
+   ],
+   [
+    "2023-12-31",
+    19.89
+   ],
+   [
+    "2024-12-31",
+    19.24
+   ],
+   [
+    "2025-12-31",
+    24.71
+   ]
+  ],
   "eps_q_yoy": 1.335,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 64.01427,
-  "forward_pe": 19.863852,
+  "forward_pe": 21.089048,
   "free_cashflow": 10374124544.0,
   "gross_margin": 0.54337,
   "industry": "Semiconductor Equipment & Materials",
-  "market_cap": 490085613568.0,
+  "market_cap": 520313929728.0,
   "operating_margin": 0.38551998,
-  "peg": 1.5,
+  "peg": 1.61,
   "profit_margin": 0.34135,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.5516,
@@ -951,7 +1087,7 @@
   "sector": "Technology",
   "total_revenue": 39473500160.0,
   "trailing_eps": 40.52,
-  "trailing_pe": 31.381292
+  "trailing_pe": 33.31688
  },
  "ASO": {
   "debt_to_equity": 90.381,
@@ -1094,18 +1230,35 @@
   "debt_to_equity": 79.409,
   "earnings_growth": null,
   "ebitda": 175544000.0,
-  "enterprise_value": 33261914112.0,
-  "eps_history": [],
+  "enterprise_value": 36511080448.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    2.03
+   ],
+   [
+    "2023-12-31",
+    2.33
+   ],
+   [
+    "2024-12-31",
+    4.8
+   ],
+   [
+    "2025-12-31",
+    1.51
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 9.33045,
-  "forward_pe": 42.022625,
+  "forward_pe": 46.298946,
   "free_cashflow": 66092000.0,
   "gross_margin": 0.57255,
   "industry": "Aerospace & Defense",
-  "market_cap": 31928950784.0,
+  "market_cap": 35178115072.0,
   "operating_margin": 0.01538,
-  "peg": 7.8,
+  "peg": 8.82,
   "profit_margin": 0.07565,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2785,
@@ -1116,23 +1269,40 @@
   "roe": 0.07613,
   "sector": "Industrials",
   "total_revenue": 3417011968.0,
-  "trailing_eps": 3.11,
-  "trailing_pe": 126.07396
+  "trailing_eps": 3.31,
+  "trailing_pe": 130.51057
  },
  "AXP": {
   "debt_to_equity": 167.573,
   "earnings_growth": 0.309,
   "ebitda": null,
-  "enterprise_value": 217762365440.0,
-  "eps_history": [],
+  "enterprise_value": 217883066368.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    9.85
+   ],
+   [
+    "2023-12-31",
+    11.21
+   ],
+   [
+    "2024-12-31",
+    14.01
+   ],
+   [
+    "2025-12-31",
+    15.38
+   ]
+  ],
   "eps_q_yoy": 0.279,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 20.20501,
-  "forward_pe": 14.853247,
+  "forward_pe": 14.862156,
   "free_cashflow": null,
   "gross_margin": 0.61954,
   "industry": "Credit Services",
-  "market_cap": 201239347200.0,
+  "market_cap": 201360064512.0,
   "operating_margin": 0.19356,
   "peg": 1.29,
   "profit_margin": 0.16823,
@@ -1146,7 +1316,7 @@
   "sector": "Financial Services",
   "total_revenue": 72851996672.0,
   "trailing_eps": 17.75,
-  "trailing_pe": 16.907604
+  "trailing_pe": 16.917747
  },
  "AYA": {
   "debt_to_equity": 17.248,
@@ -1211,30 +1381,47 @@
   "debt_to_equity": 21.571,
   "earnings_growth": 1.965,
   "ebitda": 128329998336.0,
-  "enterprise_value": 107773181952.0,
-  "eps_history": [],
+  "enterprise_value": 106099572736.0,
+  "eps_history": [
+   [
+    "2023-03-31",
+    27.44
+   ],
+   [
+    "2024-03-31",
+    31.28
+   ],
+   [
+    "2025-03-31",
+    53.6
+   ],
+   [
+    "2026-03-31",
+    44.0
+   ]
+  ],
   "eps_q_yoy": 2.072,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 9.073028,
-  "forward_pe": 9.407003,
+  "forward_pe": 9.329852,
   "free_cashflow": -79205498880.0,
   "gross_margin": 0.37915,
   "industry": "Internet Retail",
-  "market_cap": 212480540672.0,
+  "market_cap": 210737889280.0,
   "operating_margin": 0.06678,
-  "peg": 26.45,
+  "peg": 25.69,
   "profit_margin": 0.109589994,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0957,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0352,
+  "rev_ttm_yoy": 0.0274,
   "revenue_growth": 0.096,
   "roa": 0.02219,
   "roe": 0.096999995,
   "sector": "Consumer Cyclical",
   "total_revenue": 1068695027712.0,
   "trailing_eps": 6.73,
-  "trailing_pe": 12.68202
+  "trailing_pe": 12.578009
  },
  "BAC": {
   "debt_to_equity": null,
@@ -1345,18 +1532,35 @@
   "debt_to_equity": null,
   "earnings_growth": 0.068,
   "ebitda": 9831999488.0,
-  "enterprise_value": 117586370560.0,
-  "eps_history": [],
+  "enterprise_value": 118649864192.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.054
+   ],
+   [
+    "2023-12-31",
+    4.696
+   ],
+   [
+    "2024-12-31",
+    6.9076
+   ],
+   [
+    "2025-12-31",
+    6.6228
+   ]
+  ],
   "eps_q_yoy": -0.011,
-  "fetched": "2026-12-15",
-  "forward_eps": 12.2517,
-  "forward_pe": 12.357468,
+  "fetched": "2026-12-23",
+  "forward_eps": 12.2317,
+  "forward_pe": 12.494584,
   "free_cashflow": 7609124864.0,
   "gross_margin": 0.87179,
   "industry": "Travel Services",
-  "market_cap": 112596361216.0,
+  "market_cap": 113659863040.0,
   "operating_margin": 0.32845002,
-  "peg": 0.19,
+  "peg": 0.18,
   "profit_margin": 0.25521,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": -0.0128,
@@ -1368,7 +1572,7 @@
   "sector": "Consumer Cyclical",
   "total_revenue": 28125999104.0,
   "trailing_eps": 9.22,
-  "trailing_pe": 16.420824
+  "trailing_pe": 16.575922
  },
  "BLK": {
   "debt_to_equity": 22.11,
@@ -1525,18 +1729,35 @@
   "debt_to_equity": 46.199,
   "earnings_growth": -0.215,
   "ebitda": 5569999872.0,
-  "enterprise_value": 77045211136.0,
-  "eps_history": [],
+  "enterprise_value": 78045347840.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    0.45
+   ],
+   [
+    "2023-12-31",
+    1.07
+   ],
+   [
+    "2024-12-31",
+    1.25
+   ],
+   [
+    "2025-12-31",
+    1.94
+   ]
+  ],
   "eps_q_yoy": -0.229,
-  "fetched": "2026-12-15",
-  "forward_eps": 3.12951,
-  "forward_pe": 14.430374,
+  "fetched": "2026-12-23",
+  "forward_eps": 3.13167,
+  "forward_pe": 14.64075,
   "free_cashflow": 2491875072.0,
   "gross_margin": 0.67977995,
   "industry": "Medical Devices",
-  "market_cap": 65458212864.0,
+  "market_cap": 66458349568.0,
   "operating_margin": 0.19639,
-  "peg": 0.74,
+  "peg": 0.76,
   "profit_margin": 0.16621,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0144,
@@ -1547,8 +1768,8 @@
   "roe": 0.14116,
   "sector": "Healthcare",
   "total_revenue": 21070000128.0,
-  "trailing_eps": 2.37,
-  "trailing_pe": 19.054853
+  "trailing_eps": 2.35,
+  "trailing_pe": 19.51064
  },
  "BTI": {
   "debt_to_equity": 72.154,
@@ -1580,30 +1801,47 @@
   "debt_to_equity": null,
   "earnings_growth": 0.534,
   "ebitda": null,
-  "enterprise_value": -87537655808.0,
-  "eps_history": [],
+  "enterprise_value": -80734765056.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    7.0
+   ],
+   [
+    "2023-12-31",
+    4.04
+   ],
+   [
+    "2024-12-31",
+    5.94
+   ],
+   [
+    "2025-12-31",
+    6.99
+   ]
+  ],
   "eps_q_yoy": 0.398,
-  "fetched": "2026-12-15",
-  "forward_eps": 13.15543,
-  "forward_pe": 8.081834,
+  "fetched": "2026-12-23",
+  "forward_eps": 13.1285,
+  "forward_pe": 8.411471,
   "free_cashflow": null,
   "gross_margin": 0.0,
   "industry": "Banks - Diversified",
-  "market_cap": 175981346816.0,
+  "market_cap": 182784229376.0,
   "operating_margin": 0.3199,
-  "peg": 5.04,
+  "peg": 5.18,
   "profit_margin": 0.23208,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0789,
+  "rev_q_yoy": 0.0794,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0563,
+  "rev_ttm_yoy": 0.0558,
   "revenue_growth": 0.08,
   "roa": 0.00713,
   "roe": 0.09353,
   "sector": "Financial Services",
   "total_revenue": 83299000320.0,
-  "trailing_eps": 10.26,
-  "trailing_pe": 10.362573
+  "trailing_eps": 10.47,
+  "trailing_pe": 10.547277
  },
  "CART": {
   "debt_to_equity": 1.348,
@@ -1622,18 +1860,35 @@
   "debt_to_equity": 210.413,
   "earnings_growth": 0.461,
   "ebitda": 16949999616.0,
-  "enterprise_value": 281629622272.0,
-  "eps_history": [],
+  "enterprise_value": 300903497728.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    12.64
+   ],
+   [
+    "2023-12-31",
+    20.12
+   ],
+   [
+    "2024-12-31",
+    22.05
+   ],
+   [
+    "2025-12-31",
+    18.81
+   ]
+  ],
   "eps_q_yoy": 0.429,
-  "fetched": "2026-12-15",
-  "forward_eps": 32.10511,
-  "forward_pe": 16.576801,
+  "fetched": "2026-12-23",
+  "forward_eps": 32.18986,
+  "forward_pe": 17.841642,
   "free_cashflow": 3973250048.0,
   "gross_margin": 0.29542,
   "industry": "Farm & Heavy Construction Machinery",
-  "market_cap": 243531628544.0,
+  "market_cap": 262805487616.0,
   "operating_margin": 0.18761,
-  "peg": 0.94,
+  "peg": 1.03,
   "profit_margin": 0.15212,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1726,
@@ -1645,7 +1900,7 @@
   "sector": "Industrials",
   "total_revenue": 77772996608.0,
   "trailing_eps": 25.48,
-  "trailing_pe": 20.88697
+  "trailing_pe": 22.540031
  },
  "CB": {
   "debt_to_equity": 32.945,
@@ -1697,18 +1952,35 @@
   "debt_to_equity": 112.726,
   "earnings_growth": 0.256,
   "ebitda": 2200000000.0,
-  "enterprise_value": 47800795136.0,
-  "eps_history": [],
+  "enterprise_value": 49123614720.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    4.29
+   ],
+   [
+    "2023-12-31",
+    3.15
+   ],
+   [
+    "2024-12-31",
+    3.14
+   ],
+   [
+    "2025-12-31",
+    3.85
+   ]
+  ],
   "eps_q_yoy": 0.22,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 8.88431,
-  "forward_pe": 14.839644,
+  "forward_pe": 15.356285,
   "free_cashflow": 1273624960.0,
   "gross_margin": 0.18502001,
   "industry": "Real Estate Services",
-  "market_cap": 37995794432.0,
+  "market_cap": 39318614016.0,
   "operating_margin": 0.02557,
-  "peg": 16.89,
+  "peg": 16.93,
   "profit_margin": 0.03068,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1268,
@@ -1720,24 +1992,41 @@
   "sector": "Real Estate",
   "total_revenue": 45006999552.0,
   "trailing_eps": 4.67,
-  "trailing_pe": 28.231262
+  "trailing_pe": 29.21413
  },
  "CDNS": {
   "debt_to_equity": 40.908,
   "earnings_growth": 0.0,
   "ebitda": 2220476928.0,
-  "enterprise_value": 85157937152.0,
-  "eps_history": [],
+  "enterprise_value": 77467099136.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.09
+   ],
+   [
+    "2023-12-31",
+    3.82
+   ],
+   [
+    "2024-12-31",
+    3.85
+   ],
+   [
+    "2025-12-31",
+    4.06
+   ]
+  ],
   "eps_q_yoy": 0.009,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 9.85887,
-  "forward_pe": 31.011667,
+  "forward_pe": 28.168543,
   "free_cashflow": 1746447872.0,
   "gross_margin": 0.85678,
   "industry": "Software - Application",
-  "market_cap": 83888635904.0,
+  "market_cap": 76197789696.0,
   "operating_margin": 0.29937,
-  "peg": 3.93,
+  "peg": 4.22,
   "profit_margin": 0.22514999,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2199,
@@ -1749,7 +2038,7 @@
   "sector": "Technology",
   "total_revenue": 6132096000.0,
   "trailing_eps": 5.03,
-  "trailing_pe": 60.783295
+  "trailing_pe": 55.21073
  },
  "CF": {
   "debt_to_equity": 40.504,
@@ -1991,18 +2280,35 @@
   "debt_to_equity": 4623.14,
   "earnings_growth": 1.138,
   "ebitda": 1296999936.0,
-  "enterprise_value": 19039166464.0,
-  "eps_history": [],
+  "enterprise_value": 18250498048.0,
+  "eps_history": [
+   [
+    "2023-06-30",
+    1.2
+   ],
+   [
+    "2024-06-30",
+    2.25
+   ],
+   [
+    "2025-06-30",
+    6.52
+   ],
+   [
+    "2026-06-30",
+    4.81
+   ]
+  ],
   "eps_q_yoy": 1.125,
-  "fetched": "2026-12-15",
-  "forward_eps": 6.1684,
-  "forward_pe": 18.024124,
+  "fetched": "2026-12-23",
+  "forward_eps": 6.18314,
+  "forward_pe": 16.928293,
   "free_cashflow": 207124992.0,
   "gross_margin": 0.41939998,
   "industry": "Household & Personal Products",
-  "market_cap": 13469166592.0,
+  "market_cap": 12680497152.0,
   "operating_margin": 0.14286,
-  "peg": 2.08,
+  "peg": 1.91,
   "profit_margin": 0.09408,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.3331,
@@ -2013,8 +2319,8 @@
   "roe": 5.34363,
   "sector": "Consumer Defensive",
   "total_revenue": 7196000256.0,
-  "trailing_eps": 5.42,
-  "trailing_pe": 20.512915
+  "trailing_eps": 5.56,
+  "trailing_pe": 18.825539
  },
  "CMCSA": {
   "debt_to_equity": 94.28,
@@ -2125,18 +2431,35 @@
   "debt_to_equity": 37.276,
   "earnings_growth": 0.601,
   "ebitda": 1662311040.0,
-  "enterprise_value": 52580986880.0,
-  "eps_history": [],
+  "enterprise_value": 51893600256.0,
+  "eps_history": [
+   [
+    "2023-06-30",
+    -2.93
+   ],
+   [
+    "2024-06-30",
+    -1.84
+   ],
+   [
+    "2025-06-30",
+    -0.52
+   ],
+   [
+    "2026-06-30",
+    4.12
+   ]
+  ],
   "eps_q_yoy": 0.699,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 15.78813,
-  "forward_pe": 15.968959,
+  "forward_pe": 15.747908,
   "free_cashflow": -1684611840.0,
   "gross_margin": 0.38162997,
   "industry": "Scientific & Technical Instruments",
-  "market_cap": 49657221120.0,
+  "market_cap": 48969834496.0,
   "operating_margin": 0.14109999,
-  "peg": 3.71,
+  "peg": 4.13,
   "profit_margin": 0.121829994,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.4989,
@@ -2148,29 +2471,46 @@
   "sector": "Technology",
   "total_revenue": 7907126784.0,
   "trailing_eps": 4.83,
-  "trailing_pe": 52.198757
+  "trailing_pe": 51.476192
  },
  "COIN": {
   "debt_to_equity": 49.395,
   "earnings_growth": 0.674,
   "ebitda": 271502016.0,
-  "enterprise_value": 23135250432.0,
-  "eps_history": [],
+  "enterprise_value": 23768035328.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -11.83
+   ],
+   [
+    "2023-12-31",
+    0.37
+   ],
+   [
+    "2024-12-31",
+    9.48
+   ],
+   [
+    "2025-12-31",
+    4.45
+   ]
+  ],
   "eps_q_yoy": 0.662,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 2.4906,
-  "forward_pe": 38.01895,
+  "forward_pe": 38.978558,
   "free_cashflow": 3681990144.0,
   "gross_margin": 0.85321,
   "industry": "Financial Data & Stock Exchanges",
-  "market_cap": 25070448640.0,
+  "market_cap": 25703233536.0,
   "operating_margin": 0.00124,
   "peg": null,
   "profit_margin": -0.12894,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": -0.3417,
+  "rev_q_yoy": -0.3495,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0938,
+  "rev_ttm_yoy": 0.094,
   "revenue_growth": -0.342,
   "roa": 0.00014,
   "roe": -0.046830002,
@@ -2229,30 +2569,47 @@
   "debt_to_equity": 365.664,
   "earnings_growth": null,
   "ebitda": 5734837760.0,
-  "enterprise_value": 76881362944.0,
-  "eps_history": [],
+  "enterprise_value": 77208813568.0,
+  "eps_history": [
+   [
+    "2023-09-30",
+    8.53
+   ],
+   [
+    "2024-09-30",
+    7.53
+   ],
+   [
+    "2025-09-30",
+    7.96
+   ],
+   [
+    "2026-09-30",
+    17.95
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
-  "forward_eps": 21.69326,
-  "forward_pe": 16.490835,
+  "fetched": "2026-12-23",
+  "forward_eps": 21.70326,
+  "forward_pe": 16.562489,
   "free_cashflow": 1613417472.0,
   "gross_margin": 0.04089,
   "industry": "Medical Distribution",
-  "market_cap": 68106461184.0,
+  "market_cap": 68433911808.0,
   "operating_margin": 0.01385,
-  "peg": 1.04,
+  "peg": 1.0,
   "profit_margin": 0.01033,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0507,
+  "rev_q_yoy": 0.0552,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0931,
+  "rev_ttm_yoy": 0.05,
   "revenue_growth": 0.055,
   "roa": 0.03568,
   "roe": 1.2900599,
   "sector": "Healthcare",
   "total_revenue": 337397284864.0,
   "trailing_eps": 17.95,
-  "trailing_pe": 19.929804
+  "trailing_pe": 20.025625
  },
  "COST": {
   "debt_to_equity": 35.62,
@@ -2317,21 +2674,38 @@
   "debt_to_equity": 1.539,
   "earnings_growth": -0.146,
   "ebitda": 1824035968.0,
-  "enterprise_value": 26438711296.0,
-  "eps_history": [],
+  "enterprise_value": 27188856832.0,
+  "eps_history": [
+   [
+    "2023-07-31",
+    1.28
+   ],
+   [
+    "2024-07-31",
+    1.4
+   ],
+   [
+    "2025-07-31",
+    1.59
+   ],
+   [
+    "2026-07-31",
+    1.55
+   ]
+  ],
   "eps_q_yoy": -0.19,
-  "fetched": "2026-12-15",
-  "forward_eps": 1.7676,
-  "forward_pe": 18.510975,
+  "fetched": "2026-12-23",
+  "forward_eps": 1.75635,
+  "forward_pe": 19.119196,
   "free_cashflow": 773815488.0,
   "gross_margin": 0.44013,
   "industry": "Specialty Business Services",
-  "market_cap": 28540428288.0,
+  "market_cap": 29290575872.0,
   "operating_margin": 0.3396,
-  "peg": 2.82,
+  "peg": 2.95,
   "profit_margin": 0.29808,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0243,
+  "rev_q_yoy": 0.0484,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0041,
   "revenue_growth": 0.048,
@@ -2340,27 +2714,44 @@
   "sector": "Industrials",
   "total_revenue": 4722122752.0,
   "trailing_eps": 1.49,
-  "trailing_pe": 21.959732
+  "trailing_pe": 22.536913
  },
  "CRM": {
   "debt_to_equity": 103.174,
   "earnings_growth": 0.128,
   "ebitda": 13093999616.0,
-  "enterprise_value": 165879005184.0,
-  "eps_history": [],
+  "enterprise_value": 158070243328.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    0.21
+   ],
+   [
+    "2024-01-31",
+    4.2
+   ],
+   [
+    "2025-01-31",
+    6.36
+   ],
+   [
+    "2026-01-31",
+    7.8
+   ]
+  ],
   "eps_q_yoy": -0.025,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 16.0997,
-  "forward_pe": 10.217581,
+  "forward_pe": 9.6082535,
   "free_cashflow": 17157874688.0,
   "gross_margin": 0.7725,
   "industry": "Software - Application",
-  "market_cap": 130942001152.0,
+  "market_cap": 123133239296.0,
   "operating_margin": 0.21486,
-  "peg": 0.33,
+  "peg": 0.31,
   "profit_margin": 0.21209998,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1083,
+  "rev_q_yoy": 0.1336,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0958,
   "revenue_growth": 0.134,
@@ -2369,7 +2760,7 @@
   "sector": "Technology",
   "total_revenue": 45309001728.0,
   "trailing_eps": 11.22,
-  "trailing_pe": 14.661319
+  "trailing_pe": 13.786987
  },
  "CRSR": {
   "debt_to_equity": 27.173,
@@ -2480,16 +2871,33 @@
   "debt_to_equity": 14.665,
   "earnings_growth": null,
   "ebitda": 558000000.0,
-  "enterprise_value": 13217784832.0,
-  "eps_history": [],
+  "enterprise_value": 13624144896.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    0.93
+   ],
+   [
+    "2023-12-31",
+    0.92
+   ],
+   [
+    "2024-12-31",
+    0.34
+   ],
+   [
+    "2025-12-31",
+    0.02
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 1.76577,
-  "forward_pe": 17.635366,
+  "forward_pe": 18.207355,
   "free_cashflow": 442449984.0,
   "gross_margin": 0.78306997,
   "industry": "Real Estate Services",
-  "market_cap": 12528784384.0,
+  "market_cap": 12935146496.0,
   "operating_margin": 0.0577,
   "peg": 0.12,
   "profit_margin": 0.048720002,
@@ -2503,7 +2911,7 @@
   "sector": "Real Estate",
   "total_revenue": 3673999872.0,
   "trailing_eps": 0.43,
-  "trailing_pe": 72.4186
+  "trailing_pe": 74.76744
  },
  "CSX": {
   "debt_to_equity": 135.169,
@@ -2745,18 +3153,35 @@
   "debt_to_equity": 27.72,
   "earnings_growth": 2.316,
   "ebitda": 170272992.0,
-  "enterprise_value": 59617136640.0,
-  "eps_history": [],
+  "enterprise_value": 67000455168.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -0.16
+   ],
+   [
+    "2023-12-31",
+    0.14
+   ],
+   [
+    "2024-12-31",
+    0.52
+   ],
+   [
+    "2025-12-31",
+    0.31
+   ]
+  ],
   "eps_q_yoy": 2.492,
-  "fetched": "2026-12-15",
-  "forward_eps": 3.1829,
-  "forward_pe": 55.295486,
+  "fetched": "2026-12-23",
+  "forward_eps": 3.19801,
+  "forward_pe": 61.428825,
   "free_cashflow": 1066487872.0,
   "gross_margin": 0.79609,
   "industry": "Software - Application",
-  "market_cap": 63543492608.0,
+  "market_cap": 70926811136.0,
   "operating_margin": 0.02358,
-  "peg": 5.21,
+  "peg": 6.44,
   "profit_margin": 0.061240003,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.3516,
@@ -2767,8 +3192,8 @@
   "roe": 0.06426,
   "sector": "Technology",
   "total_revenue": 4278163968.0,
-  "trailing_eps": 0.72,
-  "trailing_pe": 244.44443
+  "trailing_eps": 0.73,
+  "trailing_pe": 269.1096
  },
  "DE": {
   "debt_to_equity": 220.156,
@@ -2820,16 +3245,33 @@
   "debt_to_equity": 23.24,
   "earnings_growth": 0.27,
   "ebitda": 1388444032.0,
-  "enterprise_value": 9482286080.0,
-  "eps_history": [],
+  "enterprise_value": 9372831744.0,
+  "eps_history": [
+   [
+    "2023-03-31",
+    3.23
+   ],
+   [
+    "2024-03-31",
+    4.86
+   ],
+   [
+    "2025-03-31",
+    6.33
+   ],
+   [
+    "2026-03-31",
+    7.02
+   ]
+  ],
   "eps_q_yoy": 0.168,
-  "fetched": "2026-12-15",
-  "forward_eps": 8.18306,
-  "forward_pe": 9.294811,
+  "fetched": "2026-12-23",
+  "forward_eps": 8.16806,
+  "forward_pe": 9.211489,
   "free_cashflow": 815705728.0,
   "gross_margin": 0.58924997,
   "industry": "Footwear & Accessories",
-  "market_cap": 10152486912.0,
+  "market_cap": 10043033600.0,
   "operating_margin": 0.23593001,
   "peg": 0.42,
   "profit_margin": 0.19003001,
@@ -2842,8 +3284,8 @@
   "roe": 0.44274,
   "sector": "Consumer Cyclical",
   "total_revenue": 5577003008.0,
-  "trailing_eps": 7.55,
-  "trailing_pe": 10.074172
+  "trailing_eps": 7.68,
+  "trailing_pe": 9.796875
  },
  "DHR": {
   "debt_to_equity": 51.8,
@@ -3042,7 +3484,7 @@
   "enterprise_value": null,
   "eps_history": [],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": null,
   "forward_pe": null,
   "free_cashflow": null,
@@ -3062,7 +3504,7 @@
   "sector": null,
   "total_revenue": null,
   "trailing_eps": null,
-  "trailing_pe": 6.234209
+  "trailing_pe": 6.3703203
  },
  "DRI": {
   "debt_to_equity": 431.467,
@@ -3409,18 +3851,35 @@
   "debt_to_equity": 4.071,
   "earnings_growth": 0.325,
   "ebitda": 772881024.0,
-  "enterprise_value": 6956673024.0,
-  "eps_history": [],
+  "enterprise_value": 7203115520.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    7.09
+   ],
+   [
+    "2023-12-31",
+    7.06
+   ],
+   [
+    "2024-12-31",
+    7.84
+   ],
+   [
+    "2025-12-31",
+    6.72
+   ]
+  ],
   "eps_q_yoy": 0.22,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 14.31934,
-  "forward_pe": 10.641552,
+  "forward_pe": 10.978859,
   "free_cashflow": 621603776.0,
   "gross_margin": 0.29896998,
   "industry": "Information Technology Services",
-  "market_cap": 7774936064.0,
+  "market_cap": 8021379072.0,
   "operating_margin": 0.114379995,
-  "peg": 9.61,
+  "peg": 9.67,
   "profit_margin": 0.07527,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.023,
@@ -3432,7 +3891,7 @@
   "sector": "Technology",
   "total_revenue": 5648805888.0,
   "trailing_eps": 7.97,
-  "trailing_pe": 19.119198
+  "trailing_pe": 19.725222
  },
  "EQIX": {
   "debt_to_equity": 181.481,
@@ -3510,21 +3969,38 @@
   "debt_to_equity": 44.498,
   "earnings_growth": null,
   "ebitda": 11367000.0,
-  "enterprise_value": 7254963712.0,
-  "eps_history": [],
+  "enterprise_value": 7506527744.0,
+  "eps_history": [
+   [
+    "2023-04-30",
+    -2.47
+   ],
+   [
+    "2024-04-30",
+    0.59
+   ],
+   [
+    "2025-04-30",
+    -1.04
+   ],
+   [
+    "2026-04-30",
+    3.43
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 3.9788,
-  "forward_pe": 19.211823,
+  "forward_pe": 19.809992,
   "free_cashflow": 498364992.0,
   "gross_margin": 0.75619006,
   "industry": "Software - Application",
-  "market_cap": 8079654912.0,
+  "market_cap": 8331218944.0,
   "operating_margin": 0.0044299997,
   "peg": null,
   "profit_margin": 0.22783001,
-  "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1711,
+  "rev_q_prev_yoy": 0.1513,
+  "rev_q_yoy": 0.171,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.1726,
   "revenue_growth": 0.171,
@@ -3533,24 +4009,41 @@
   "sector": "Technology",
   "total_revenue": 1874621952.0,
   "trailing_eps": 3.98,
-  "trailing_pe": 19.20603
+  "trailing_pe": 19.80402
  },
  "ETN": {
   "debt_to_equity": 99.52,
   "earnings_growth": 0.07,
   "ebitda": 7057999872.0,
-  "enterprise_value": 143480324096.0,
-  "eps_history": [],
+  "enterprise_value": 148138442752.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    6.14
+   ],
+   [
+    "2023-12-31",
+    8.02
+   ],
+   [
+    "2024-12-31",
+    9.5
+   ],
+   [
+    "2025-12-31",
+    10.45
+   ]
+  ],
   "eps_q_yoy": 0.067,
-  "fetched": "2026-12-15",
-  "forward_eps": 16.41149,
-  "forward_pe": 19.343157,
+  "fetched": "2026-12-23",
+  "forward_eps": 16.36016,
+  "forward_pe": 20.13672,
   "free_cashflow": 3034749952.0,
   "gross_margin": 0.35154998,
   "industry": "Specialty Industrial Machinery",
-  "market_cap": 123329331200.0,
+  "market_cap": 127987441664.0,
   "operating_margin": 0.17721,
-  "peg": 2.25,
+  "peg": 2.37,
   "profit_margin": 0.12184,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2803,
@@ -3562,7 +4055,7 @@
   "sector": "Industrials",
   "total_revenue": 31984001024.0,
   "trailing_eps": 10.01,
-  "trailing_pe": 31.713287
+  "trailing_pe": 32.911087
  },
  "EW": {
   "debt_to_equity": 6.427,
@@ -3870,18 +4363,35 @@
   "debt_to_equity": null,
   "earnings_growth": 0.265,
   "ebitda": 1309704960.0,
-  "enterprise_value": 18399137792.0,
-  "eps_history": [],
+  "enterprise_value": 18473756672.0,
+  "eps_history": [
+   [
+    "2023-09-30",
+    16.93
+   ],
+   [
+    "2024-09-30",
+    20.45
+   ],
+   [
+    "2025-09-30",
+    26.54
+   ],
+   [
+    "2026-09-30",
+    36.32
+   ]
+  ],
   "eps_q_yoy": 0.129,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 50.94805,
-  "forward_pe": 12.23403,
+  "forward_pe": 12.302531,
   "free_cashflow": 843796608.0,
   "gross_margin": 0.86134005,
   "industry": "Software - Application",
-  "market_cap": 13326732288.0,
+  "market_cap": 13401351168.0,
   "operating_margin": 0.51008,
-  "peg": 0.76,
+  "peg": 0.77,
   "profit_margin": 0.32939,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.274,
@@ -3893,7 +4403,7 @@
   "sector": "Technology",
   "total_revenue": 2534873088.0,
   "trailing_eps": 36.32,
-  "trailing_pe": 17.161343
+  "trailing_pe": 17.257433
  },
  "FIGS": {
   "debt_to_equity": 13.036,
@@ -4128,18 +4638,35 @@
   "debt_to_equity": 29.893,
   "earnings_growth": 1.933,
   "ebitda": 5047000064.0,
-  "enterprise_value": 174761492480.0,
-  "eps_history": [],
+  "enterprise_value": 200069906432.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -10.0557
+   ],
+   [
+    "2023-12-31",
+    -1.98
+   ],
+   [
+    "2024-12-31",
+    5.58
+   ],
+   [
+    "2025-12-31",
+    17.69
+   ]
+  ],
   "eps_q_yoy": 1.856,
-  "fetched": "2026-12-15",
-  "forward_eps": 26.52442,
-  "forward_pe": 26.525745,
+  "fetched": "2026-12-23",
+  "forward_eps": 26.42527,
+  "forward_pe": 30.243778,
   "free_cashflow": 22098874368.0,
   "gross_margin": 0.21787001,
   "industry": "Specialty Industrial Machinery",
-  "market_cap": 186221494272.0,
+  "market_cap": 211529924608.0,
   "operating_margin": 0.08218,
-  "peg": 0.03,
+  "peg": 0.04,
   "profit_margin": 0.23542,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2681,
@@ -4151,7 +4678,7 @@
   "sector": "Industrials",
   "total_revenue": 44039999488.0,
   "trailing_eps": 38.09,
-  "trailing_pe": 18.471516
+  "trailing_pe": 20.981886
  },
  "GILD": {
   "debt_to_equity": 202.462,
@@ -4275,18 +4802,35 @@
   "debt_to_equity": 47.187,
   "earnings_growth": 0.634,
   "ebitda": 621225024.0,
-  "enterprise_value": 13068010496.0,
-  "eps_history": [],
+  "enterprise_value": 14092649472.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    5.42
+   ],
+   [
+    "2023-12-31",
+    3.27
+   ],
+   [
+    "2024-12-31",
+    5.39
+   ],
+   [
+    "2025-12-31",
+    2.69
+   ]
+  ],
   "eps_q_yoy": 0.651,
-  "fetched": "2026-12-15",
-  "forward_eps": 14.11066,
-  "forward_pe": 14.468494,
+  "fetched": "2026-12-23",
+  "forward_eps": 14.11466,
+  "forward_pe": 15.695028,
   "free_cashflow": 335098368.0,
   "gross_margin": 0.38179,
   "industry": "Specialty Industrial Machinery",
-  "market_cap": 12043191296.0,
+  "market_cap": 13067829248.0,
   "operating_margin": 0.08625,
-  "peg": 15.9,
+  "peg": 17.67,
   "profit_margin": 0.06522,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1619,
@@ -4297,8 +4841,8 @@
   "roe": 0.10637,
   "sector": "Industrials",
   "total_revenue": 4619158016.0,
-  "trailing_eps": 5.07,
-  "trailing_pe": 40.268246
+  "trailing_eps": 5.18,
+  "trailing_pe": 42.76641
  },
  "GOOG": {
   "debt_to_equity": 22.187,
@@ -4363,18 +4907,35 @@
   "debt_to_equity": 756.014,
   "earnings_growth": 0.388,
   "ebitda": null,
-  "enterprise_value": 35462172672.0,
-  "eps_history": [],
+  "enterprise_value": 45411115008.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    30.06
+   ],
+   [
+    "2023-12-31",
+    22.87
+   ],
+   [
+    "2024-12-31",
+    40.54
+   ],
+   [
+    "2025-12-31",
+    51.32
+   ]
+  ],
   "eps_q_yoy": 0.292,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 74.35648,
-  "forward_pe": 10.467413,
+  "forward_pe": 10.913372,
   "free_cashflow": null,
   "gross_margin": 0.81287,
   "industry": "Capital Markets",
-  "market_cap": 224494419968.0,
+  "market_cap": 234058891264.0,
   "operating_margin": 0.39498,
-  "peg": 4.12,
+  "peg": 4.27,
   "profit_margin": 0.31208,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2302,
@@ -4386,7 +4947,7 @@
   "sector": "Financial Services",
   "total_revenue": 71036002304.0,
   "trailing_eps": 69.55,
-  "trailing_pe": 11.190798
+  "trailing_pe": 11.667577
  },
  "GTES": {
   "debt_to_equity": 60.695,
@@ -4418,18 +4979,35 @@
   "debt_to_equity": 341.739,
   "earnings_growth": 0.028,
   "ebitda": 24768999424.0,
-  "enterprise_value": 398903574528.0,
-  "eps_history": [],
+  "enterprise_value": 389733285888.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    16.69
+   ],
+   [
+    "2024-01-31",
+    15.11
+   ],
+   [
+    "2025-01-31",
+    14.91
+   ],
+   [
+    "2026-01-31",
+    14.23
+   ]
+  ],
   "eps_q_yoy": 0.031,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 15.68439,
-  "forward_pe": 21.654015,
+  "forward_pe": 21.06808,
   "free_cashflow": 11576625152.0,
   "gross_margin": 0.32614,
   "industry": "Home Improvement Retail",
-  "market_cap": 338900549632.0,
+  "market_cap": 329730293760.0,
   "operating_margin": 0.11919,
-  "peg": 244.45,
+  "peg": 231.41,
   "profit_margin": 0.08375,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0495,
@@ -4441,24 +5019,41 @@
   "sector": "Consumer Cyclical",
   "total_revenue": 171222007808.0,
   "trailing_eps": 14.25,
-  "trailing_pe": 23.833685
+  "trailing_pe": 23.188772
  },
  "HON": {
   "debt_to_equity": 76.101,
   "earnings_growth": -0.636,
   "ebitda": 9018000384.0,
-  "enterprise_value": 82433261568.0,
-  "eps_history": [],
+  "enterprise_value": 84001013760.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    14.54
+   ],
+   [
+    "2023-12-31",
+    16.94
+   ],
+   [
+    "2024-12-31",
+    17.42
+   ],
+   [
+    "2025-12-31",
+    14.72
+   ]
+  ],
   "eps_q_yoy": -0.636,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 9.87451,
-  "forward_pe": 22.701887,
+  "forward_pe": 23.202164,
   "free_cashflow": 7022000128.0,
   "gross_margin": 0.3721,
   "industry": "Conglomerates",
-  "market_cap": 71142260736.0,
+  "market_cap": 72710012928.0,
   "operating_margin": 0.20263,
-  "peg": 2.11,
+  "peg": 2.13,
   "profit_margin": 0.18684,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0132,
@@ -4469,112 +5064,180 @@
   "roe": 0.44387,
   "sector": "Industrials",
   "total_revenue": 37743001600.0,
-  "trailing_eps": 20.17,
-  "trailing_pe": 11.114031
+  "trailing_eps": 20.75,
+  "trailing_pe": 11.041446
  },
  "HOOD": {
   "debt_to_equity": 223.775,
   "earnings_growth": -0.164,
   "ebitda": null,
-  "enterprise_value": 58087890944.0,
-  "eps_history": [],
+  "enterprise_value": 65615998976.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -1.17
+   ],
+   [
+    "2023-12-31",
+    -0.61
+   ],
+   [
+    "2024-12-31",
+    1.56
+   ],
+   [
+    "2025-12-31",
+    2.05
+   ]
+  ],
   "eps_q_yoy": -0.158,
-  "fetched": "2026-12-15",
-  "forward_eps": 3.4095,
-  "forward_pe": 19.63631,
+  "fetched": "2026-12-23",
+  "forward_eps": 3.23453,
+  "forward_pe": 23.283134,
   "free_cashflow": null,
   "gross_margin": 0.90988,
   "industry": "Capital Markets",
-  "market_cap": 60287889408.0,
+  "market_cap": 67815993344.0,
   "operating_margin": 0.45651,
-  "peg": 0.36,
+  "peg": 0.4,
   "profit_margin": 0.39040002,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0809,
+  "rev_q_yoy": 0.1177,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.5029,
+  "rev_ttm_yoy": 0.5158,
   "revenue_growth": 0.118,
   "roa": 0.040110003,
   "roe": 0.21452999,
   "sector": "Financial Services",
   "total_revenue": 5081999872.0,
   "trailing_eps": 2.17,
-  "trailing_pe": 30.852531
+  "trailing_pe": 34.705067
  },
  "HPE": {
-  "debt_to_equity": 67.503,
+  "debt_to_equity": 74.443,
   "earnings_growth": 10.472,
-  "ebitda": 8400000000.0,
-  "enterprise_value": 67505201152.0,
-  "eps_history": [],
+  "ebitda": 8631000064.0,
+  "enterprise_value": 78621884416.0,
+  "eps_history": [
+   [
+    "2023-10-31",
+    1.54
+   ],
+   [
+    "2024-10-31",
+    1.93
+   ],
+   [
+    "2025-10-31",
+    -0.04
+   ],
+   [
+    "2026-10-31",
+    3.07
+   ]
+  ],
   "eps_q_yoy": 9.383,
-  "fetched": "2026-12-15",
-  "forward_eps": 5.94401,
-  "forward_pe": 6.9734073,
-  "free_cashflow": 4289999872.0,
+  "fetched": "2026-12-23",
+  "forward_eps": 5.97674,
+  "forward_pe": 8.119811,
+  "free_cashflow": 3741125120.0,
   "gross_margin": 0.37962002,
   "industry": "Communication Equipment",
-  "market_cap": 54548201472.0,
-  "operating_margin": 0.10578,
-  "peg": 3.88,
+  "market_cap": 63747883008.0,
+  "operating_margin": 0.11071999,
+  "peg": 4.46,
   "profit_margin": 0.094849996,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.3368,
+  "rev_q_yoy": 0.5029,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.1384,
+  "rev_ttm_yoy": 0.3628,
   "revenue_growth": 0.503,
-  "roa": 0.0376,
+  "roa": 0.03935,
   "roe": 0.16928,
   "sector": "Technology",
   "total_revenue": 46739001344.0,
   "trailing_eps": 3.07,
-  "trailing_pe": 13.501629
+  "trailing_pe": 15.807817
  },
  "HRL": {
   "debt_to_equity": 37.915,
   "earnings_growth": null,
   "ebitda": 1281673984.0,
-  "enterprise_value": 12331413504.0,
-  "eps_history": [],
+  "enterprise_value": 12028704768.0,
+  "eps_history": [
+   [
+    "2023-10-31",
+    1.45
+   ],
+   [
+    "2024-10-31",
+    1.47
+   ],
+   [
+    "2025-10-31",
+    0.87
+   ],
+   [
+    "2026-10-31",
+    0.92
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 1.57325,
-  "forward_pe": 11.9561405,
+  "forward_pe": 11.606546,
   "free_cashflow": 632518016.0,
   "gross_margin": 0.15987,
   "industry": "Packaged Foods",
-  "market_cap": 10352649216.0,
+  "market_cap": 10049940480.0,
   "operating_margin": 0.083850004,
-  "peg": 3.52,
+  "peg": 3.48,
   "profit_margin": 0.04192,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": -0.0236,
+  "rev_q_yoy": -0.0263,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0155,
+  "rev_ttm_yoy": -0.0035,
   "revenue_growth": -0.026,
   "roa": 0.04723,
   "roe": 0.06387,
   "sector": "Consumer Defensive",
   "total_revenue": 12063194112.0,
   "trailing_eps": 0.62,
-  "trailing_pe": 30.338709
+  "trailing_pe": 29.451612
  },
  "HSY": {
   "debt_to_equity": 111.37,
   "earnings_growth": 1.118,
   "ebitda": 3136112896.0,
-  "enterprise_value": 40586207232.0,
-  "eps_history": [],
+  "enterprise_value": 38912040960.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    7.96
+   ],
+   [
+    "2023-12-31",
+    9.06
+   ],
+   [
+    "2024-12-31",
+    10.92
+   ],
+   [
+    "2025-12-31",
+    4.34
+   ]
+  ],
   "eps_q_yoy": 1.102,
-  "fetched": "2026-12-15",
-  "forward_eps": 9.44978,
-  "forward_pe": 18.867104,
+  "fetched": "2026-12-23",
+  "forward_eps": 9.44716,
+  "forward_pe": 17.990593,
   "free_cashflow": 1671246720.0,
   "gross_margin": 0.41949,
   "industry": "Confectioners",
-  "market_cap": 35832791040.0,
+  "market_cap": 34158626816.0,
   "operating_margin": 0.21195999,
-  "peg": 3.98,
+  "peg": 3.72,
   "profit_margin": 0.14632,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0296,
@@ -4586,24 +5249,41 @@
   "sector": "Consumer Defensive",
   "total_revenue": 12258003968.0,
   "trailing_eps": 8.84,
-  "trailing_pe": 20.16855
+  "trailing_pe": 19.226244
  },
  "HUBB": {
   "debt_to_equity": 128.87,
   "earnings_growth": 0.036,
   "ebitda": 1603299968.0,
-  "enterprise_value": 27353174016.0,
-  "eps_history": [],
+  "enterprise_value": 27804913664.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    10.07
+   ],
+   [
+    "2023-12-31",
+    13.89
+   ],
+   [
+    "2024-12-31",
+    14.39
+   ],
+   [
+    "2025-12-31",
+    16.54
+   ]
+  ],
   "eps_q_yoy": 0.027,
-  "fetched": "2026-12-15",
-  "forward_eps": 23.02415,
-  "forward_pe": 18.405022,
+  "fetched": "2026-12-23",
+  "forward_eps": 23.0621,
+  "forward_pe": 18.745474,
   "free_cashflow": 552825024.0,
   "gross_margin": 0.35015,
   "industry": "Electrical Equipment & Parts",
-  "market_cap": 22389374976.0,
+  "market_cap": 22841114624.0,
   "operating_margin": 0.20103,
-  "peg": 1.14,
+  "peg": 1.17,
   "profit_margin": 0.13784,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2463,
@@ -4615,7 +5295,7 @@
   "sector": "Industrials",
   "total_revenue": 6593699840.0,
   "trailing_eps": 17.05,
-  "trailing_pe": 24.85396
+  "trailing_pe": 25.355427
  },
  "HUBS": {
   "debt_to_equity": 13.765,
@@ -4667,18 +5347,35 @@
   "debt_to_equity": 80.198,
   "earnings_growth": 0.495,
   "ebitda": 3056999936.0,
-  "enterprise_value": 98602106880.0,
-  "eps_history": [],
+  "enterprise_value": 101099413504.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.11
+   ],
+   [
+    "2023-12-31",
+    1.83
+   ],
+   [
+    "2024-12-31",
+    2.81
+   ],
+   [
+    "2025-12-31",
+    3.71
+   ]
+  ],
   "eps_q_yoy": 0.473,
-  "fetched": "2026-12-15",
-  "forward_eps": 6.6468,
-  "forward_pe": 35.748028,
+  "fetched": "2026-12-23",
+  "forward_eps": 6.66252,
+  "forward_pe": 36.60627,
   "free_cashflow": 1291250048.0,
   "gross_margin": 0.36625,
   "industry": "Aerospace & Defense",
-  "market_cap": 94488109056.0,
+  "market_cap": 96985415680.0,
   "operating_margin": 0.28085,
-  "peg": 0.9,
+  "peg": 0.95,
   "profit_margin": 0.21098,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2939,
@@ -4689,25 +5386,42 @@
   "roe": 0.37652,
   "sector": "Industrials",
   "total_revenue": 9731000320.0,
-  "trailing_eps": 5.19,
-  "trailing_pe": 45.782272
+  "trailing_eps": 5.09,
+  "trailing_pe": 47.91552
  },
  "IBKR": {
   "debt_to_equity": 154.307,
   "earnings_growth": 0.169,
   "ebitda": null,
-  "enterprise_value": -41750495232.0,
-  "eps_history": [],
+  "enterprise_value": -39924490240.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    0.9375
+   ],
+   [
+    "2023-12-31",
+    1.42
+   ],
+   [
+    "2024-12-31",
+    1.73
+   ],
+   [
+    "2025-12-31",
+    2.22
+   ]
+  ],
   "eps_q_yoy": 0.194,
-  "fetched": "2026-12-15",
-  "forward_eps": 3.30467,
-  "forward_pe": 23.593884,
+  "fetched": "2026-12-23",
+  "forward_eps": 3.26762,
+  "forward_pe": 25.094717,
   "free_cashflow": null,
   "gross_margin": 0.92661005,
   "industry": "Capital Markets",
-  "market_cap": 132848500736.0,
+  "market_cap": 139714969600.0,
   "operating_margin": 0.77586,
-  "peg": 1.17,
+  "peg": 1.26,
   "profit_margin": 0.16676001,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1505,
@@ -4718,8 +5432,8 @@
   "roe": 0.23674,
   "sector": "Financial Services",
   "total_revenue": 7057999872.0,
-  "trailing_eps": 2.62,
-  "trailing_pe": 29.759544
+  "trailing_eps": 2.66,
+  "trailing_pe": 30.827066
  },
  "IDXX": {
   "debt_to_equity": 52.053,
@@ -4869,16 +5583,33 @@
   "debt_to_equity": 38.108,
   "earnings_growth": -0.327,
   "ebitda": 19135000576.0,
-  "enterprise_value": 288406896640.0,
-  "eps_history": [],
+  "enterprise_value": 315035058176.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.94
+   ],
+   [
+    "2023-12-31",
+    0.4
+   ],
+   [
+    "2024-12-31",
+    -4.38
+   ],
+   [
+    "2025-12-31",
+    -0.06
+   ]
+  ],
   "eps_q_yoy": -0.183,
-  "fetched": "2026-12-15",
-  "forward_eps": 1.79134,
-  "forward_pe": 28.950396,
+  "fetched": "2026-12-23",
+  "forward_eps": 1.79401,
+  "forward_pe": 31.699934,
   "free_cashflow": 806499968.0,
   "gross_margin": 0.40152,
   "industry": "Semiconductors",
-  "market_cap": 275635896320.0,
+  "market_cap": 302264025088.0,
   "operating_margin": 0.10317001,
   "peg": null,
   "profit_margin": -0.20089,
@@ -4891,23 +5622,40 @@
   "roe": -0.0962,
   "sector": "Technology",
   "total_revenue": 59891998720.0,
-  "trailing_eps": -2.35,
+  "trailing_eps": -2.36,
   "trailing_pe": null
  },
  "INTU": {
   "debt_to_equity": 42.287,
   "earnings_growth": 0.629,
   "ebitda": 7197000192.0,
-  "enterprise_value": 75273977856.0,
-  "eps_history": [],
+  "enterprise_value": 75791450112.0,
+  "eps_history": [
+   [
+    "2023-07-31",
+    8.42
+   ],
+   [
+    "2024-07-31",
+    10.43
+   ],
+   [
+    "2025-07-31",
+    13.67
+   ],
+   [
+    "2026-07-31",
+    16.46
+   ]
+  ],
   "eps_q_yoy": 0.558,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 25.90136,
-  "forward_pe": 10.658128,
+  "forward_pe": 10.733799,
   "free_cashflow": 6919499776.0,
   "gross_margin": 0.80627,
   "industry": "Software - Application",
-  "market_cap": 72733351936.0,
+  "market_cap": 73249751040.0,
   "operating_margin": 0.29758,
   "peg": 0.86,
   "profit_margin": 0.21969,
@@ -4921,7 +5669,7 @@
   "sector": "Technology",
   "total_revenue": 21916999680.0,
   "trailing_eps": 17.57,
-  "trailing_pe": 15.712009
+  "trailing_pe": 15.823563
  },
  "INVX": {
   "debt_to_equity": 7.043,
@@ -4940,47 +5688,81 @@
   "debt_to_equity": 3.864,
   "earnings_growth": 8.001,
   "ebitda": 79188000.0,
-  "enterprise_value": 23194011648.0,
-  "eps_history": [],
+  "enterprise_value": 24703887360.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    -0.48
+   ],
+   [
+    "2024-01-31",
+    -0.54
+   ],
+   [
+    "2025-01-31",
+    -0.28
+   ],
+   [
+    "2026-01-31",
+    -0.02
+   ]
+  ],
   "eps_q_yoy": 5.929,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 0.92808,
-  "forward_pe": 43.82165,
+  "forward_pe": 46.590813,
   "free_cashflow": 274848992.0,
   "gross_margin": 0.76678,
   "industry": "Software - Infrastructure",
-  "market_cap": 23893614592.0,
+  "market_cap": 25403490304.0,
   "operating_margin": 0.03359,
   "peg": null,
   "profit_margin": 0.06924,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.3018,
+  "rev_q_yoy": 0.301,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.2958,
+  "rev_ttm_yoy": 0.2957,
   "revenue_growth": 0.301,
   "roa": 0.01581,
   "roe": 0.090950005,
   "sector": "Technology",
   "total_revenue": 1972740992.0,
   "trailing_eps": 0.22,
-  "trailing_pe": 184.86363
+  "trailing_pe": 196.54546
  },
  "ISRG": {
   "debt_to_equity": null,
   "earnings_growth": -0.236,
   "ebitda": 4470700032.0,
-  "enterprise_value": 138334355456.0,
-  "eps_history": [],
+  "enterprise_value": 145742118912.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.65
+   ],
+   [
+    "2023-12-31",
+    5.03
+   ],
+   [
+    "2024-12-31",
+    6.42
+   ],
+   [
+    "2025-12-31",
+    7.87
+   ]
+  ],
   "eps_q_yoy": -0.258,
-  "fetched": "2026-12-15",
-  "forward_eps": 12.46953,
-  "forward_pe": 32.90822,
+  "fetched": "2026-12-23",
+  "forward_eps": 12.47606,
+  "forward_pe": 34.603874,
   "free_cashflow": 3434800128.0,
   "gross_margin": 0.66642,
   "industry": "Medical Instruments & Supplies",
-  "market_cap": 142245249024.0,
+  "market_cap": 149653028864.0,
   "operating_margin": 0.31702,
-  "peg": 3.97,
+  "peg": 4.24,
   "profit_margin": 0.25542,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.217,
@@ -4992,7 +5774,7 @@
   "sector": "Healthcare",
   "total_revenue": 11578000384.0,
   "trailing_eps": 8.27,
-  "trailing_pe": 49.619102
+  "trailing_pe": 52.20314
  },
  "ITT": {
   "debt_to_equity": 79.73,
@@ -5011,16 +5793,33 @@
   "debt_to_equity": 298.281,
   "earnings_growth": 0.068,
   "ebitda": 4871000064.0,
-  "enterprise_value": 85604933632.0,
-  "eps_history": [],
+  "enterprise_value": 86940672000.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    9.77
+   ],
+   [
+    "2023-12-31",
+    9.74
+   ],
+   [
+    "2024-12-31",
+    11.71
+   ],
+   [
+    "2025-12-31",
+    10.49
+   ]
+  ],
   "eps_q_yoy": 0.041,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 12.33694,
-  "forward_pe": 21.973034,
+  "forward_pe": 22.354004,
   "free_cashflow": 2306625024.0,
   "gross_margin": 0.44317,
   "industry": "Specialty Industrial Machinery",
-  "market_cap": 77040934912.0,
+  "market_cap": 78376673280.0,
   "operating_margin": 0.26859,
   "peg": 4.5,
   "profit_margin": 0.19392,
@@ -5034,7 +5833,7 @@
   "sector": "Industrials",
   "total_revenue": 16645999616.0,
   "trailing_eps": 11.21,
-  "trailing_pe": 24.181978
+  "trailing_pe": 24.601248
  },
  "JCI": {
   "debt_to_equity": 67.983,
@@ -5217,18 +6016,35 @@
   "debt_to_equity": 91.864,
   "earnings_growth": 0.388,
   "ebitda": 6579658752.0,
-  "enterprise_value": 177542266880.0,
-  "eps_history": [],
+  "enterprise_value": 181574942720.0,
+  "eps_history": [
+   [
+    "2023-06-30",
+    2.415
+   ],
+   [
+    "2024-06-30",
+    2.03
+   ],
+   [
+    "2025-06-30",
+    3.04
+   ],
+   [
+    "2026-06-30",
+    3.66
+   ]
+  ],
   "eps_q_yoy": 0.381,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 7.11015,
-  "forward_pe": 19.029135,
+  "forward_pe": 19.464428,
   "free_cashflow": 2816840192.0,
   "gross_margin": 0.61465,
   "industry": "Semiconductor Equipment & Materials",
-  "market_cap": 176290824192.0,
+  "market_cap": 180323483648.0,
   "operating_margin": 0.4264,
-  "peg": 2.01,
+  "peg": 2.07,
   "profit_margin": 0.3625,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2886,
@@ -5240,24 +6056,41 @@
   "sector": "Technology",
   "total_revenue": 14505794560.0,
   "trailing_eps": 3.98,
-  "trailing_pe": 33.994976
+  "trailing_pe": 34.772614
  },
  "KMB": {
   "debt_to_equity": 211.874,
   "earnings_growth": 3.007,
   "ebitda": 3532999936.0,
-  "enterprise_value": 39529234432.0,
-  "eps_history": [],
+  "enterprise_value": 38441586688.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    5.72
+   ],
+   [
+    "2023-12-31",
+    5.21
+   ],
+   [
+    "2024-12-31",
+    7.55
+   ],
+   [
+    "2025-12-31",
+    6.07
+   ]
+  ],
   "eps_q_yoy": 3.02,
-  "fetched": "2026-12-15",
-  "forward_eps": 7.11396,
-  "forward_pe": 14.685211,
+  "fetched": "2026-12-23",
+  "forward_eps": 7.1076,
+  "forward_pe": 14.238279,
   "free_cashflow": 1602125056.0,
   "gross_margin": 0.37305,
   "industry": "Household & Personal Products",
-  "market_cap": 64110661632.0,
+  "market_cap": 62103941120.0,
   "operating_margin": 0.17337,
-  "peg": 78.07,
+  "peg": 76.54,
   "profit_margin": 0.19931999,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": -0.0039,
@@ -5269,36 +6102,53 @@
   "sector": "Consumer Defensive",
   "total_revenue": 16565999616.0,
   "trailing_eps": 5.24,
-  "trailing_pe": 19.937023
+  "trailing_pe": 19.312977
  },
  "KMI": {
   "debt_to_equity": 101.736,
   "earnings_growth": 0.216,
   "ebitda": 7680000000.0,
-  "enterprise_value": 102835003392.0,
-  "eps_history": [],
+  "enterprise_value": 107802812416.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.12
+   ],
+   [
+    "2023-12-31",
+    1.06
+   ],
+   [
+    "2024-12-31",
+    1.17
+   ],
+   [
+    "2025-12-31",
+    1.37
+   ]
+  ],
   "eps_q_yoy": 0.217,
-  "fetched": "2026-12-15",
-  "forward_eps": 1.51835,
-  "forward_pe": 20.436659,
+  "fetched": "2026-12-23",
+  "forward_eps": 1.51183,
+  "forward_pe": 21.999826,
   "free_cashflow": 1578499968.0,
   "gross_margin": 0.48648,
   "industry": "Oil & Gas Midstream",
-  "market_cap": 69126004736.0,
+  "market_cap": 74093805568.0,
   "operating_margin": 0.28582,
-  "peg": 1.19,
+  "peg": 1.27,
   "profit_margin": 0.19641,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0935,
+  "rev_q_yoy": 0.0929,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.1259,
+  "rev_ttm_yoy": 0.1217,
   "revenue_growth": 0.093,
   "roa": 0.04437,
   "roe": 0.11428001,
   "sector": "Energy",
   "total_revenue": 18343999488.0,
   "trailing_eps": 1.62,
-  "trailing_pe": 19.154322
+  "trailing_pe": 20.530863
  },
  "KN": {
   "debt_to_equity": 16.823,
@@ -5507,30 +6357,47 @@
   "debt_to_equity": null,
   "earnings_growth": 0.034,
   "ebitda": 12707000320.0,
-  "enterprise_value": 164563058688.0,
-  "eps_history": [],
+  "enterprise_value": 159833423872.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    10.17
+   ],
+   [
+    "2024-01-31",
+    13.2
+   ],
+   [
+    "2025-01-31",
+    12.23
+   ],
+   [
+    "2026-01-31",
+    11.85
+   ]
+  ],
   "eps_q_yoy": 0.035,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 12.61586,
-  "forward_pe": 17.840242,
-  "free_cashflow": 6567499776.0,
+  "forward_pe": 17.172035,
+  "free_cashflow": 6155500032.0,
   "gross_margin": 0.32441002,
   "industry": "Home Improvement Retail",
-  "market_cap": 126275059712.0,
+  "market_cap": 121545424896.0,
   "operating_margin": 0.10942,
-  "peg": 30.32,
+  "peg": 28.6,
   "profit_margin": 0.072519995,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0799,
+  "rev_q_yoy": 0.0934,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0294,
+  "rev_ttm_yoy": 0.0312,
   "revenue_growth": 0.093,
   "roa": 0.11477,
   "roe": null,
   "sector": "Consumer Cyclical",
   "total_revenue": 92374999040.0,
   "trailing_eps": 11.92,
-  "trailing_pe": 18.881712
+  "trailing_pe": 18.174496
  },
  "LPG": {
   "debt_to_equity": 52.263,
@@ -5549,18 +6416,35 @@
   "debt_to_equity": 26.857,
   "earnings_growth": 0.766,
   "ebitda": 10116395008.0,
-  "enterprise_value": 214265905152.0,
-  "eps_history": [],
+  "enterprise_value": 221248765952.0,
+  "eps_history": [
+   [
+    "2023-06-30",
+    3.32
+   ],
+   [
+    "2024-06-30",
+    2.9
+   ],
+   [
+    "2025-06-30",
+    4.15
+   ],
+   [
+    "2026-06-30",
+    5.76
+   ]
+  ],
   "eps_q_yoy": 0.755,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 12.2511,
-  "forward_pe": 14.242804,
+  "forward_pe": 14.699089,
   "free_cashflow": 4548759552.0,
   "gross_margin": 0.51054,
   "industry": "Semiconductor Equipment & Materials",
-  "market_cap": 217967837184.0,
+  "market_cap": 224950697984.0,
   "operating_margin": 0.36951,
-  "peg": 1.53,
+  "peg": 1.6,
   "profit_margin": 0.3234,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.5438,
@@ -5572,7 +6456,7 @@
   "sector": "Technology",
   "total_revenue": 26127935488.0,
   "trailing_eps": 6.71,
-  "trailing_pe": 26.00447
+  "trailing_pe": 26.837557
  },
  "LULU": {
   "debt_to_equity": 46.177,
@@ -5683,47 +6567,81 @@
   "debt_to_equity": null,
   "earnings_growth": 0.104,
   "ebitda": 15075000320.0,
-  "enterprise_value": 256277233664.0,
-  "eps_history": [],
+  "enterprise_value": 253729341440.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    8.33
+   ],
+   [
+    "2023-12-31",
+    11.56
+   ],
+   [
+    "2024-12-31",
+    11.39
+   ],
+   [
+    "2025-12-31",
+    11.95
+   ]
+  ],
   "eps_q_yoy": 0.091,
-  "fetched": "2026-12-15",
-  "forward_eps": 13.64694,
-  "forward_pe": 21.068459,
+  "fetched": "2026-12-23",
+  "forward_eps": 13.6238,
+  "forward_pe": 20.839266,
   "free_cashflow": 5669749760.0,
   "gross_margin": 0.5762,
   "industry": "Restaurants",
-  "market_cap": 202927226880.0,
+  "market_cap": 200379351040.0,
   "operating_margin": 0.46077,
-  "peg": 4.13,
+  "peg": 4.1,
   "profit_margin": 0.32377,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0059,
+  "rev_q_yoy": 0.0112,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0291,
+  "rev_ttm_yoy": 0.0372,
   "revenue_growth": 0.011,
   "roa": 0.13194999,
   "roe": null,
   "sector": "Consumer Cyclical",
   "total_revenue": 27782000640.0,
   "trailing_eps": 12.64,
-  "trailing_pe": 22.746834
+  "trailing_pe": 22.461233
  },
  "MCHP": {
   "debt_to_equity": 83.647,
   "earnings_growth": 25.418,
   "ebitda": 1866300032.0,
-  "enterprise_value": 35933511680.0,
-  "eps_history": [],
+  "enterprise_value": 41092751360.0,
+  "eps_history": [
+   [
+    "2023-03-31",
+    4.02
+   ],
+   [
+    "2024-03-31",
+    3.48
+   ],
+   [
+    "2025-03-31",
+    -0.01
+   ],
+   [
+    "2026-03-31",
+    0.22
+   ]
+  ],
   "eps_q_yoy": 8.626,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 4.4574,
-  "forward_pe": 12.711447,
+  "forward_pe": 14.838247,
   "free_cashflow": 1538937472.0,
   "gross_margin": 0.62701,
   "industry": "Semiconductors",
-  "market_cap": 30835709952.0,
+  "market_cap": 35994947584.0,
   "operating_margin": 0.21565,
-  "peg": 15.16,
+  "peg": 16.54,
   "profit_margin": 0.14957,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.4219,
@@ -5735,7 +6653,7 @@
   "sector": "Technology",
   "total_revenue": 5603400192.0,
   "trailing_eps": 1.38,
-  "trailing_pe": 41.057972
+  "trailing_pe": 47.927536
  },
  "MCK": {
   "debt_to_equity": null,
@@ -5833,21 +6751,38 @@
   "debt_to_equity": 1.707,
   "earnings_growth": null,
   "ebitda": 67079000.0,
-  "enterprise_value": 18387097600.0,
-  "eps_history": [],
+  "enterprise_value": 20414314496.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    -5.03
+   ],
+   [
+    "2024-01-31",
+    -2.48
+   ],
+   [
+    "2025-01-31",
+    -1.73
+   ],
+   [
+    "2026-01-31",
+    -0.88
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 8.17256,
-  "forward_pe": 31.491968,
+  "forward_pe": 34.57301,
   "free_cashflow": 629396224.0,
   "gross_margin": 0.72901,
   "industry": "Software - Infrastructure",
-  "market_cap": 20720588800.0,
+  "market_cap": 22747803648.0,
   "operating_margin": 0.01347,
   "peg": null,
   "profit_margin": 0.04151,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.305,
+  "rev_q_yoy": 0.2441,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.2279,
   "revenue_growth": 0.244,
@@ -5856,7 +6791,7 @@
   "sector": "Technology",
   "total_revenue": 2936163072.0,
   "trailing_eps": 1.49,
-  "trailing_pe": 172.73154
+  "trailing_pe": 189.63086
  },
  "MDLZ": {
   "debt_to_equity": 83.777,
@@ -5908,18 +6843,35 @@
   "debt_to_equity": 197.366,
   "earnings_growth": 0.063,
   "ebitda": 3940999936.0,
-  "enterprise_value": 80978247680.0,
-  "eps_history": [],
+  "enterprise_value": 85282406400.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    9.53
+   ],
+   [
+    "2023-12-31",
+    19.46
+   ],
+   [
+    "2024-12-31",
+    37.69
+   ],
+   [
+    "2025-12-31",
+    39.4
+   ]
+  ],
   "eps_q_yoy": 0.064,
-  "fetched": "2026-12-15",
-  "forward_eps": 52.96475,
-  "forward_pe": 26.885807,
+  "fetched": "2026-12-23",
+  "forward_eps": 52.63005,
+  "forward_pe": 28.669933,
   "free_cashflow": -2572999936.0,
   "gross_margin": 0.46658,
   "industry": "Internet Retail",
-  "market_cap": 72192245760.0,
+  "market_cap": 76496404480.0,
   "operating_margin": 0.07422,
-  "peg": 0.44,
+  "peg": 0.45,
   "profit_margin": 0.049060002,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.4509,
@@ -5930,8 +6882,8 @@
   "roe": 0.26217,
   "sector": "Consumer Cyclical",
   "total_revenue": 38522998784.0,
-  "trailing_eps": 37.59,
-  "trailing_pe": 37.882416
+  "trailing_eps": 37.9,
+  "trailing_pe": 39.812664
  },
  "META": {
   "debt_to_equity": 42.161,
@@ -6068,18 +7020,35 @@
   "debt_to_equity": 0.915,
   "earnings_growth": 0.08,
   "ebitda": 2978766080.0,
-  "enterprise_value": 80421797888.0,
-  "eps_history": [],
+  "enterprise_value": 83534241792.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    0.56
+   ],
+   [
+    "2023-12-31",
+    0.77
+   ],
+   [
+    "2024-12-31",
+    0.745
+   ],
+   [
+    "2025-12-31",
+    0.97
+   ]
+  ],
   "eps_q_yoy": 0.084,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 1.29933,
-  "forward_pe": 33.040104,
+  "forward_pe": 34.263813,
   "free_cashflow": 1450303616.0,
   "gross_margin": 0.55265,
   "industry": "Beverages - Non-Alcoholic",
-  "market_cap": 84035985408.0,
+  "market_cap": 87148429312.0,
   "operating_margin": 0.29802,
-  "peg": 4.32,
+  "peg": 4.4,
   "profit_margin": 0.22657,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1665,
@@ -6091,7 +7060,7 @@
   "sector": "Consumer Defensive",
   "total_revenue": 9584870400.0,
   "trailing_eps": 1.1,
-  "trailing_pe": 39.02727
+  "trailing_pe": 40.472725
  },
  "MOD": {
   "debt_to_equity": 69.998,
@@ -6281,21 +7250,38 @@
   "debt_to_equity": 27.78,
   "earnings_growth": -0.659,
   "ebitda": 3154099968.0,
-  "enterprise_value": 130917580800.0,
-  "eps_history": [],
+  "enterprise_value": 143229943808.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    -0.19
+   ],
+   [
+    "2024-01-31",
+    -1.08
+   ],
+   [
+    "2025-01-31",
+    -1.02
+   ],
+   [
+    "2026-01-31",
+    3.07
+   ]
+  ],
   "eps_q_yoy": -0.635,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 8.65334,
-  "forward_pe": 17.046597,
+  "forward_pe": 18.66678,
   "free_cashflow": 1574537472.0,
   "gross_margin": 0.52532,
   "industry": "Semiconductors",
-  "market_cap": 132755750912.0,
+  "market_cap": 145262116864.0,
   "operating_margin": 0.17999001,
-  "peg": 17.13,
+  "peg": 20.12,
   "profit_margin": 0.13595,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.3655,
+  "rev_q_yoy": 0.5209,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.4209,
   "revenue_growth": 0.521,
@@ -6304,36 +7290,53 @@
   "sector": "Technology",
   "total_revenue": 10531000320.0,
   "trailing_eps": 1.6,
-  "trailing_pe": 92.19375
+  "trailing_pe": 100.956245
  },
  "MS": {
   "debt_to_equity": 489.762,
   "earnings_growth": 0.082,
   "ebitda": null,
-  "enterprise_value": 73794125824.0,
-  "eps_history": [],
+  "enterprise_value": 84516610048.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    6.15
+   ],
+   [
+    "2023-12-31",
+    5.18
+   ],
+   [
+    "2024-12-31",
+    7.95
+   ],
+   [
+    "2025-12-31",
+    10.21
+   ]
+  ],
   "eps_q_yoy": 0.065,
-  "fetched": "2026-12-15",
-  "forward_eps": 13.63812,
-  "forward_pe": 11.763351,
+  "fetched": "2026-12-23",
+  "forward_eps": 13.59375,
+  "forward_pe": 12.306391,
   "free_cashflow": null,
   "gross_margin": 0.87307,
   "industry": "Capital Markets",
-  "market_cap": 250759118848.0,
+  "market_cap": 261481594880.0,
   "operating_margin": 0.40196,
-  "peg": 1.3,
+  "peg": 1.35,
   "profit_margin": 0.25634,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1047,
+  "rev_q_yoy": 0.116,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.1448,
+  "rev_ttm_yoy": 0.1438,
   "revenue_growth": 0.108,
   "roa": 0.01353,
   "roe": 0.18035,
   "sector": "Financial Services",
   "total_revenue": 79794003968.0,
-  "trailing_eps": 12.61,
-  "trailing_pe": 12.722443
+  "trailing_eps": 12.64,
+  "trailing_pe": 13.234967
  },
  "MSFT": {
   "debt_to_equity": 28.465,
@@ -6441,33 +7444,50 @@
   "trailing_pe": 29.160803
  },
  "MU": {
-  "debt_to_equity": 3.743,
-  "earnings_growth": 10.595,
-  "ebitda": 108842999808.0,
-  "enterprise_value": 798602166272.0,
-  "eps_history": [],
-  "eps_q_yoy": 10.778,
-  "fetched": "2026-12-15",
-  "forward_eps": 203.72305,
-  "forward_pe": 3.6306643,
-  "free_cashflow": 29140250624.0,
-  "gross_margin": 0.80716,
+  "debt_to_equity": 2.576,
+  "earnings_growth": 7.954,
+  "ebitda": 155852996608.0,
+  "enterprise_value": 804860919808.0,
+  "eps_history": [
+   [
+    "2023-08-31",
+    -5.34
+   ],
+   [
+    "2024-08-31",
+    0.7
+   ],
+   [
+    "2025-08-31",
+    7.59
+   ],
+   [
+    "2026-08-31",
+    74.33
+   ]
+  ],
+  "eps_q_yoy": 8.01,
+  "fetched": "2026-12-23",
+  "forward_eps": 206.31323,
+  "forward_pe": 3.751165,
+  "free_cashflow": 47328374784.0,
+  "gross_margin": 0.84639,
   "industry": "Semiconductors",
-  "market_cap": 839454162944.0,
-  "operating_margin": 0.74586,
-  "peg": 0.14,
-  "profit_margin": 0.63796,
+  "market_cap": 875030904832.0,
+  "operating_margin": 0.79695,
+  "peg": 0.09,
+  "profit_margin": 0.69306,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 3.7927,
+  "rev_q_yoy": 3.6627,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 2.5633,
-  "revenue_growth": 3.793,
-  "roa": 0.44557,
-  "roe": 0.8826,
+  "revenue_growth": 3.663,
+  "roa": 0.51945,
+  "roe": 1.04476,
   "sector": "Technology",
-  "total_revenue": 133188001792.0,
-  "trailing_eps": 74.33,
-  "trailing_pe": 9.950894
+  "total_revenue": 183157997568.0,
+  "trailing_eps": 110.86,
+  "trailing_pe": 6.981012
  },
  "MUR": {
   "debt_to_equity": 41.896,
@@ -6486,16 +7506,33 @@
   "debt_to_equity": 130.875,
   "earnings_growth": null,
   "ebitda": 612200000.0,
-  "enterprise_value": 33392963584.0,
-  "eps_history": [],
+  "enterprise_value": 35920711680.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.59
+   ],
+   [
+    "2023-12-31",
+    0.65
+   ],
+   [
+    "2024-12-31",
+    -2.28
+   ],
+   [
+    "2025-12-31",
+    0.33
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": -2.90634,
-  "forward_pe": -29.039963,
+  "forward_pe": -32.00933,
   "free_cashflow": -20390912000.0,
   "gross_margin": 0.75998,
   "industry": "Internet Content & Information",
-  "market_cap": 24720963584.0,
+  "market_cap": 27248709632.0,
   "operating_margin": -0.18667999,
   "peg": null,
   "profit_margin": 0.05685,
@@ -6574,18 +7611,35 @@
   "debt_to_equity": 59.857,
   "earnings_growth": 0.475,
   "ebitda": 15957057536.0,
-  "enterprise_value": 253263659008.0,
-  "eps_history": [],
+  "enterprise_value": 268826640384.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    0.995
+   ],
+   [
+    "2023-12-31",
+    1.2
+   ],
+   [
+    "2024-12-31",
+    1.98
+   ],
+   [
+    "2025-12-31",
+    2.53
+   ]
+  ],
   "eps_q_yoy": 0.439,
-  "fetched": "2026-12-15",
-  "forward_eps": 3.75863,
-  "forward_pe": 15.806291,
+  "fetched": "2026-12-23",
+  "forward_eps": 3.7584,
+  "forward_pe": 16.815666,
   "free_cashflow": 25475807232.0,
   "gross_margin": 0.50685,
   "industry": "Entertainment",
-  "market_cap": 243956826112.0,
+  "market_cap": 259519807488.0,
   "operating_margin": 0.31296,
-  "peg": 0.7,
+  "peg": 0.71,
   "profit_margin": 0.29691,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1185,
@@ -6597,36 +7651,53 @@
   "sector": "Communication Services",
   "total_revenue": 49734631424.0,
   "trailing_eps": 3.46,
-  "trailing_pe": 17.17052
+  "trailing_pe": 18.265896
  },
  "NKE": {
-  "debt_to_equity": 73.095,
-  "earnings_growth": -0.021,
-  "ebitda": 4893000192.0,
-  "enterprise_value": 54029860864.0,
-  "eps_history": [],
-  "eps_q_yoy": -0.021,
-  "fetched": "2026-12-15",
-  "forward_eps": 1.37011,
-  "forward_pe": 25.195057,
-  "free_cashflow": 1766875008.0,
-  "gross_margin": 0.43407002,
+  "debt_to_equity": 63.566,
+  "earnings_growth": -0.311,
+  "ebitda": 4720999936.0,
+  "enterprise_value": 51300417536.0,
+  "eps_history": [
+   [
+    "2023-05-31",
+    3.23
+   ],
+   [
+    "2024-05-31",
+    3.73
+   ],
+   [
+    "2025-05-31",
+    2.16
+   ],
+   [
+    "2026-05-31",
+    2.1
+   ]
+  ],
+  "eps_q_yoy": -0.314,
+  "fetched": "2026-12-23",
+  "forward_eps": 1.28187,
+  "forward_pe": 25.447197,
+  "free_cashflow": null,
+  "gross_margin": 0.4355,
   "industry": "Footwear & Accessories",
-  "market_cap": 51272859648.0,
-  "operating_margin": 0.09028,
-  "peg": 5.66,
-  "profit_margin": 0.0674,
+  "market_cap": 48450772992.0,
+  "operating_margin": 0.08895001,
+  "peg": 5.84,
+  "profit_margin": 0.063930005,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": -0.0433,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0019,
-  "revenue_growth": -0.043,
-  "roa": 0.06893,
-  "roe": 0.21563,
+  "revenue_growth": -0.113,
+  "roa": 0.06625,
+  "roe": 0.19188999,
   "sector": "Consumer Cyclical",
-  "total_revenue": 45890998272.0,
-  "trailing_eps": 2.08,
-  "trailing_pe": 16.596155
+  "total_revenue": 44487000064.0,
+  "trailing_eps": 1.78,
+  "trailing_pe": 18.325842
  },
  "NOC": {
   "debt_to_equity": 93.127,
@@ -6724,30 +7795,47 @@
   "debt_to_equity": null,
   "earnings_growth": 0.401,
   "ebitda": null,
-  "enterprise_value": 51355910144.0,
-  "eps_history": [],
+  "enterprise_value": 54162259968.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -0.078
+   ],
+   [
+    "2023-12-31",
+    0.2121
+   ],
+   [
+    "2024-12-31",
+    0.4034
+   ],
+   [
+    "2025-12-31",
+    0.5846
+   ]
+  ],
   "eps_q_yoy": 0.394,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 1.04835,
-  "forward_pe": 11.961655,
+  "forward_pe": 12.514905,
   "free_cashflow": null,
   "gross_margin": 0.0,
   "industry": "Banks - Regional",
-  "market_cap": 60675219456.0,
+  "market_cap": 63481569280.0,
   "operating_margin": 0.50896,
   "peg": 0.13,
   "profit_margin": 0.43014,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.4768,
+  "rev_q_yoy": 0.3949,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.285,
+  "rev_ttm_yoy": 0.3697,
   "revenue_growth": 0.344,
   "roa": 0.05031,
   "roe": 0.31479,
   "sector": "Financial Services",
   "total_revenue": 9102826496.0,
   "trailing_eps": 0.8,
-  "trailing_pe": 15.675
+  "trailing_pe": 16.4
  },
  "NUE": {
   "debt_to_equity": 29.443,
@@ -6812,30 +7900,47 @@
   "debt_to_equity": 61.744,
   "earnings_growth": -0.158,
   "ebitda": 181555003392.0,
-  "enterprise_value": 262337282048.0,
-  "eps_history": [],
+  "enterprise_value": 259074441216.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    12.22
+   ],
+   [
+    "2023-12-31",
+    18.62
+   ],
+   [
+    "2024-12-31",
+    22.63
+   ],
+   [
+    "2025-12-31",
+    23.03
+   ]
+  ],
   "eps_q_yoy": -0.163,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 3.512441,
-  "forward_pe": 11.248588,
+  "forward_pe": 11.037909,
   "free_cashflow": 32748875776.0,
   "gross_margin": 0.83333,
   "industry": "Drug Manufacturers - General",
-  "market_cap": 174003683328.0,
+  "market_cap": 170702258176.0,
   "operating_margin": 0.50778997,
-  "peg": 0.5,
+  "peg": 0.47,
   "profit_margin": 0.33921,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0563,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.0718,
+  "rev_ttm_yoy": 0.0643,
   "revenue_growth": 0.056,
   "roa": 0.19054002,
   "roe": 0.58384,
   "sector": "Healthcare",
   "total_revenue": 333650001920.0,
   "trailing_eps": 3.95,
-  "trailing_pe": 10.002531
+  "trailing_pe": 9.81519
  },
  "NWS": {
   "debt_to_equity": 31.561,
@@ -6867,21 +7972,38 @@
   "debt_to_equity": 88.071,
   "earnings_growth": 0.403,
   "ebitda": 5386999808.0,
-  "enterprise_value": 68043345920.0,
-  "eps_history": [],
+  "enterprise_value": 74216120320.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    10.55
+   ],
+   [
+    "2023-12-31",
+    10.7
+   ],
+   [
+    "2024-12-31",
+    9.73
+   ],
+   [
+    "2025-12-31",
+    7.95
+   ]
+  ],
   "eps_q_yoy": 0.401,
-  "fetched": "2026-12-15",
-  "forward_eps": 18.356,
-  "forward_pe": 13.104707,
+  "fetched": "2026-12-23",
+  "forward_eps": 18.34831,
+  "forward_pe": 14.444927,
   "free_cashflow": 4086625024.0,
   "gross_margin": 0.56457,
   "industry": "Semiconductors",
-  "market_cap": 60631347200.0,
+  "market_cap": 66804125696.0,
   "operating_margin": 0.33845,
-  "peg": 1.13,
+  "peg": 1.22,
   "profit_margin": 0.23395,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1936,
+  "rev_q_yoy": 0.1932,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": -0.0274,
   "revenue_growth": 0.193,
@@ -6889,28 +8011,45 @@
   "roe": 0.28674,
   "sector": "Technology",
   "total_revenue": 13797999616.0,
-  "trailing_eps": 12.71,
-  "trailing_pe": 18.926043
+  "trailing_eps": 12.77,
+  "trailing_pe": 20.754894
  },
  "ODFL": {
   "debt_to_equity": 0.428,
   "earnings_growth": 0.289,
   "ebitda": 1881671040.0,
-  "enterprise_value": 33776998400.0,
-  "eps_history": [],
+  "enterprise_value": 34506379264.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    6.09
+   ],
+   [
+    "2023-12-31",
+    5.63
+   ],
+   [
+    "2024-12-31",
+    5.48
+   ],
+   [
+    "2025-12-31",
+    4.84
+   ]
+  ],
   "eps_q_yoy": 0.269,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 6.77709,
-  "forward_pe": 24.509045,
+  "forward_pe": 25.031393,
   "free_cashflow": 997019136.0,
   "gross_margin": 0.39882,
   "industry": "Trucking",
-  "market_cap": 34223226880.0,
+  "market_cap": 34952605696.0,
   "operating_margin": 0.26173002,
   "peg": 4.6,
   "profit_margin": 0.20082001,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1307,
+  "rev_q_yoy": 0.131,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": -0.0548,
   "revenue_growth": 0.131,
@@ -6919,7 +8058,7 @@
   "sector": "Industrials",
   "total_revenue": 5786721792.0,
   "trailing_eps": 5.57,
-  "trailing_pe": 29.820467
+  "trailing_pe": 30.456013
  },
  "OKTA": {
   "debt_to_equity": 0.721,
@@ -6971,18 +8110,35 @@
   "debt_to_equity": 74.429,
   "earnings_growth": 0.667,
   "ebitda": 394230016.0,
-  "enterprise_value": 8353508352.0,
-  "eps_history": [],
+  "enterprise_value": 8516468224.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    4.49
+   ],
+   [
+    "2023-12-31",
+    2.46
+   ],
+   [
+    "2024-12-31",
+    4.06
+   ],
+   [
+    "2025-12-31",
+    2.78
+   ]
+  ],
   "eps_q_yoy": 0.66,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 12.86362,
-  "forward_pe": 12.878957,
+  "forward_pe": 13.137049,
   "free_cashflow": 163614880.0,
   "gross_margin": 0.5639,
   "industry": "Semiconductor Equipment & Materials",
-  "market_cap": 8131800576.0,
+  "market_cap": 8294760960.0,
   "operating_margin": 0.22701,
-  "peg": 10.38,
+  "peg": 11.07,
   "profit_margin": 0.11529,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.8779,
@@ -6993,57 +8149,91 @@
   "roe": 0.07597,
   "sector": "Technology",
   "total_revenue": 1311692032.0,
-  "trailing_eps": 3.05,
-  "trailing_pe": 54.31803
+  "trailing_eps": 3.03,
+  "trailing_pe": 55.772278
  },
  "ORCL": {
-  "debt_to_equity": 211.283,
-  "earnings_growth": -0.249,
-  "ebitda": 39308001280.0,
-  "enterprise_value": 440807194624.0,
-  "eps_history": [],
+  "debt_to_equity": 229.895,
+  "earnings_growth": -0.248,
+  "ebitda": 39654998016.0,
+  "enterprise_value": 529191108608.0,
+  "eps_history": [
+   [
+    "2023-05-31",
+    3.07
+   ],
+   [
+    "2024-05-31",
+    3.71
+   ],
+   [
+    "2025-05-31",
+    4.34
+   ],
+   [
+    "2026-05-31",
+    5.83
+   ]
+  ],
   "eps_q_yoy": -0.192,
-  "fetched": "2026-12-15",
-  "forward_eps": 10.89727,
-  "forward_pe": 9.048138,
-  "free_cashflow": -48371499008.0,
+  "fetched": "2026-12-23",
+  "forward_eps": 10.86842,
+  "forward_pe": 10.862664,
+  "free_cashflow": -53859749888.0,
   "gross_margin": 0.61937,
   "industry": "Software - Infrastructure",
-  "market_cap": 307406012416.0,
-  "operating_margin": 0.35181,
-  "peg": 2.42,
+  "market_cap": 370643107840.0,
+  "operating_margin": 0.35271,
+  "peg": 1.87,
   "profit_margin": 0.22804001,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.2961,
+  "rev_q_yoy": 0.3756,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.1735,
   "revenue_growth": 0.376,
-  "roa": 0.06283,
+  "roa": 0.062989995,
   "roe": 0.31636,
   "sector": "Technology",
   "total_revenue": 77808001024.0,
   "trailing_eps": 5.86,
-  "trailing_pe": 16.825937
+  "trailing_pe": 20.146757
  },
  "ORLY": {
   "debt_to_equity": null,
   "earnings_growth": 0.141,
   "ebitda": 4263847936.0,
-  "enterprise_value": 82262310912.0,
-  "eps_history": [],
+  "enterprise_value": 80786538496.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    2.2293
+   ],
+   [
+    "2023-12-31",
+    2.56
+   ],
+   [
+    "2024-12-31",
+    2.71
+   ],
+   [
+    "2025-12-31",
+    2.97
+   ]
+  ],
   "eps_q_yoy": 0.082,
-  "fetched": "2026-12-15",
-  "forward_eps": 3.66682,
-  "forward_pe": 24.536247,
+  "fetched": "2026-12-23",
+  "forward_eps": 3.66609,
+  "forward_pe": 24.039234,
   "free_cashflow": 1583734400.0,
   "gross_margin": 0.5158,
   "industry": "Auto Parts",
-  "market_cap": 72160321536.0,
+  "market_cap": 70684549120.0,
   "operating_margin": 0.19566,
-  "peg": 2.5,
+  "peg": 2.39,
   "profit_margin": 0.14273,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0947,
+  "rev_q_yoy": 0.0883,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0642,
   "revenue_growth": 0.088,
@@ -7052,7 +8242,7 @@
   "sector": "Consumer Cyclical",
   "total_revenue": 18988156928.0,
   "trailing_eps": 3.26,
-  "trailing_pe": 27.59816
+  "trailing_pe": 27.033741
  },
  "OSW": {
   "debt_to_equity": 15.605,
@@ -7084,30 +8274,47 @@
   "debt_to_equity": 28.803,
   "earnings_growth": 1.494,
   "ebitda": 14704000000.0,
-  "enterprise_value": 66783830016.0,
-  "eps_history": [],
+  "enterprise_value": 70023487488.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    12.4
+   ],
+   [
+    "2023-12-31",
+    3.9
+   ],
+   [
+    "2024-12-31",
+    2.44
+   ],
+   [
+    "2025-12-31",
+    1.61
+   ]
+  ],
   "eps_q_yoy": 1.176,
-  "fetched": "2026-12-15",
-  "forward_eps": 5.24534,
-  "forward_pe": 9.366409,
+  "fetched": "2026-12-23",
+  "forward_eps": 5.16764,
+  "forward_pe": 10.134219,
   "free_cashflow": 4909374976.0,
   "gross_margin": 0.74489,
   "industry": "Oil & Gas E&P",
-  "market_cap": 49124827136.0,
+  "market_cap": 52364484608.0,
   "operating_margin": 0.29314,
   "peg": 0.06,
   "profit_margin": 0.32953998,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.2691,
+  "rev_q_yoy": 0.1899,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": -0.0502,
+  "rev_ttm_yoy": -0.0193,
   "revenue_growth": 0.19,
   "roa": 0.05605,
   "roe": 0.13181,
   "sector": "Energy",
   "total_revenue": 24974000128.0,
   "trailing_eps": 4.49,
-  "trailing_pe": 10.942095
+  "trailing_pe": 11.663697
  },
  "P": {
   "debt_to_equity": 14.622,
@@ -7358,21 +8565,38 @@
   "debt_to_equity": 1.005,
   "earnings_growth": 0.016,
   "ebitda": 105212157952.0,
-  "enterprise_value": -329420865536.0,
-  "eps_history": [],
+  "enterprise_value": -324845699072.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    21.92
+   ],
+   [
+    "2023-12-31",
+    41.16
+   ],
+   [
+    "2024-12-31",
+    76.0
+   ],
+   [
+    "2025-12-31",
+    66.0
+   ]
+  ],
   "eps_q_yoy": 0.007,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 12.614209,
-  "forward_pe": 6.8240504,
+  "forward_pe": 7.0816965,
   "free_cashflow": 55053578240.0,
   "gross_margin": 0.56679,
   "industry": "Internet Retail",
-  "market_cap": 122525974528.0,
+  "market_cap": 127152013312.0,
   "operating_margin": 0.23221001,
-  "peg": 0.4,
+  "peg": 0.38,
   "profit_margin": 0.20471,
-  "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0006,
+  "rev_q_prev_yoy": 0.0805,
+  "rev_q_yoy": 0.001,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0965,
   "revenue_growth": 0.001,
@@ -7381,7 +8605,7 @@
   "sector": "Consumer Cyclical",
   "total_revenue": 450839707648.0,
   "trailing_eps": 9.07,
-  "trailing_pe": 9.490629
+  "trailing_pe": 9.848953
  },
  "PDFS": {
   "debt_to_equity": 19.21,
@@ -7413,18 +8637,35 @@
   "debt_to_equity": 230.716,
   "earnings_growth": 0.174,
   "ebitda": 19171000320.0,
-  "enterprise_value": 230075088896.0,
-  "eps_history": [],
+  "enterprise_value": 230620184576.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    6.42
+   ],
+   [
+    "2023-12-31",
+    6.56
+   ],
+   [
+    "2024-12-31",
+    6.95
+   ],
+   [
+    "2025-12-31",
+    6.0
+   ]
+  ],
   "eps_q_yoy": 0.171,
-  "fetched": "2026-12-15",
-  "forward_eps": 8.58822,
-  "forward_pe": 16.162838,
+  "fetched": "2026-12-23",
+  "forward_eps": 8.55469,
+  "forward_pe": 16.272945,
   "free_cashflow": 9044249600.0,
   "gross_margin": 0.54327,
   "industry": "Beverages - Non-Alcoholic",
-  "market_cap": 189162094592.0,
+  "market_cap": 189707206656.0,
   "operating_margin": 0.16046,
-  "peg": 2.69,
+  "peg": 2.75,
   "profit_margin": 0.11091,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0559,
@@ -7436,7 +8677,7 @@
   "sector": "Consumer Defensive",
   "total_revenue": 98241003520.0,
   "trailing_eps": 7.95,
-  "trailing_pe": 17.460377
+  "trailing_pe": 17.510693
  },
  "PG": {
   "debt_to_equity": 70.343,
@@ -7534,18 +8775,35 @@
   "debt_to_equity": 108.762,
   "earnings_growth": 0.1,
   "ebitda": 5964000256.0,
-  "enterprise_value": 134576578560.0,
-  "eps_history": [],
+  "enterprise_value": 135659749376.0,
+  "eps_history": [
+   [
+    "2023-06-30",
+    16.04
+   ],
+   [
+    "2024-06-30",
+    21.84
+   ],
+   [
+    "2025-06-30",
+    27.12
+   ],
+   [
+    "2026-06-30",
+    28.48
+   ]
+  ],
   "eps_q_yoy": 0.094,
-  "fetched": "2026-12-15",
-  "forward_eps": 41.34524,
-  "forward_pe": 22.577446,
+  "fetched": "2026-12-23",
+  "forward_eps": 41.34941,
+  "forward_pe": 22.782911,
   "free_cashflow": 2830374912.0,
   "gross_margin": 0.37698,
   "industry": "Specialty Industrial Machinery",
-  "market_cap": 117707571200.0,
+  "market_cap": 118790742016.0,
   "operating_margin": 0.22194,
-  "peg": 2.11,
+  "peg": 2.13,
   "profit_margin": 0.16620001,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1786,
@@ -7557,24 +8815,41 @@
   "sector": "Industrials",
   "total_revenue": 22407000064.0,
   "trailing_eps": 29.11,
-  "trailing_pe": 32.066986
+  "trailing_pe": 32.362076
  },
  "PINS": {
   "debt_to_equity": 38.538,
   "earnings_growth": -0.708,
   "ebitda": 296132000.0,
-  "enterprise_value": 10967065600.0,
-  "eps_history": [],
+  "enterprise_value": 11597924352.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -0.14
+   ],
+   [
+    "2023-12-31",
+    -0.05
+   ],
+   [
+    "2024-12-31",
+    2.67
+   ],
+   [
+    "2025-12-31",
+    0.61
+   ]
+  ],
   "eps_q_yoy": -0.766,
-  "fetched": "2026-12-15",
-  "forward_eps": 2.24469,
-  "forward_pe": 8.731718,
+  "fetched": "2026-12-23",
+  "forward_eps": 2.22969,
+  "forward_pe": 9.283802,
   "free_cashflow": 1207924608.0,
   "gross_margin": 0.78968,
   "industry": "Internet Content & Information",
-  "market_cap": 11240754176.0,
+  "market_cap": 11871612928.0,
   "operating_margin": 0.05588,
-  "peg": 15.5,
+  "peg": 15.47,
   "profit_margin": 0.0381,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1189,
@@ -7586,7 +8861,7 @@
   "sector": "Communication Services",
   "total_revenue": 4680443904.0,
   "trailing_eps": 0.24,
-  "trailing_pe": 81.66667
+  "trailing_pe": 86.25001
  },
  "PKG": {
   "debt_to_equity": 94.474,
@@ -7651,18 +8926,35 @@
   "debt_to_equity": 123.764,
   "earnings_growth": 0.0,
   "ebitda": 637894976.0,
-  "enterprise_value": 8814797824.0,
-  "eps_history": [],
+  "enterprise_value": 8462220800.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    18.7
+   ],
+   [
+    "2023-12-31",
+    13.35
+   ],
+   [
+    "2024-12-31",
+    11.3
+   ],
+   [
+    "2025-12-31",
+    10.85
+   ]
+  ],
   "eps_q_yoy": -0.031,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 11.4727,
-  "forward_pe": 18.070724,
+  "forward_pe": 17.21042,
   "free_cashflow": 360869120.0,
   "gross_margin": 0.29417,
   "industry": "Industrial Distribution",
-  "market_cap": 7405905920.0,
+  "market_cap": 7053328384.0,
   "operating_margin": 0.10702,
-  "peg": 41.83,
+  "peg": 39.38,
   "profit_margin": 0.072680004,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0371,
@@ -7674,7 +8966,7 @@
   "sector": "Industrials",
   "total_revenue": 5448117760.0,
   "trailing_eps": 10.9,
-  "trailing_pe": 19.020185
+  "trailing_pe": 18.11468
  },
  "PPG": {
   "debt_to_equity": 86.938,
@@ -7765,18 +9057,35 @@
   "debt_to_equity": 52.659,
   "earnings_growth": -0.5,
   "ebitda": 1043283968.0,
-  "enterprise_value": 22982074368.0,
-  "eps_history": [],
+  "enterprise_value": 22961360896.0,
+  "eps_history": [
+   [
+    "2023-09-30",
+    2.06
+   ],
+   [
+    "2024-09-30",
+    3.12
+   ],
+   [
+    "2025-09-30",
+    6.08
+   ],
+   [
+    "2026-09-30",
+    8.93
+   ]
+  ],
   "eps_q_yoy": -0.548,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 10.00308,
-  "forward_pe": 19.63895,
+  "forward_pe": 19.619955,
   "free_cashflow": 861373760.0,
   "gross_margin": 0.83288,
   "industry": "Software - Application",
-  "market_cap": 21418096640.0,
+  "market_cap": 21397381120.0,
   "operating_margin": 0.34562,
-  "peg": 1.27,
+  "peg": 1.28,
   "profit_margin": 0.37802,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": -0.2467,
@@ -7788,7 +9097,7 @@
   "sector": "Technology",
   "total_revenue": 2733431040.0,
   "trailing_eps": 8.93,
-  "trailing_pe": 21.998878
+  "trailing_pe": 21.977602
  },
  "PWR": {
   "debt_to_equity": 70.722,
@@ -7886,18 +9195,35 @@
   "debt_to_equity": 52.604,
   "earnings_growth": null,
   "ebitda": 10620000256.0,
-  "enterprise_value": 167045496832.0,
-  "eps_history": [],
+  "enterprise_value": 181426307072.0,
+  "eps_history": [
+   [
+    "2023-09-30",
+    6.42
+   ],
+   [
+    "2024-09-30",
+    8.97
+   ],
+   [
+    "2025-09-30",
+    5.01
+   ],
+   [
+    "2026-09-30",
+    12.7
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 12.14303,
-  "forward_pe": 12.216886,
+  "forward_pe": 13.323692,
   "free_cashflow": 9107125248.0,
   "gross_margin": 0.53103,
   "industry": "Semiconductors",
-  "market_cap": 158734499840.0,
+  "market_cap": 173115293696.0,
   "operating_margin": 0.20849001,
-  "peg": 1.22,
+  "peg": 1.29,
   "profit_margin": 0.31605,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": -0.0842,
@@ -7909,7 +9235,7 @@
   "sector": "Technology",
   "total_revenue": 43120001024.0,
   "trailing_eps": 12.7,
-  "trailing_pe": 11.681103
+  "trailing_pe": 12.739369
  },
  "QLYS": {
   "debt_to_equity": 9.498,
@@ -7954,30 +9280,47 @@
   "debt_to_equity": 0.877,
   "earnings_growth": 0.749,
   "ebitda": 924921024.0,
-  "enterprise_value": 15170027520.0,
-  "eps_history": [],
+  "enterprise_value": 19055073280.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -1.0728
+   ],
+   [
+    "2023-12-31",
+    -0.62
+   ],
+   [
+    "2024-12-31",
+    -3.33
+   ],
+   [
+    "2025-12-31",
+    2.62
+   ]
+  ],
   "eps_q_yoy": 0.741,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 9.10039,
-  "forward_pe": 10.341314,
+  "forward_pe": 12.552209,
   "free_cashflow": 811615232.0,
   "gross_margin": 0.91547996,
   "industry": "Internet Content & Information",
-  "market_cap": 18172051456.0,
+  "market_cap": 22057097216.0,
   "operating_margin": 0.29397,
-  "peg": 0.15,
+  "peg": 0.18,
   "profit_margin": 0.32105,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.5418,
+  "rev_q_yoy": 0.5301,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.7398,
+  "rev_ttm_yoy": 0.694,
   "revenue_growth": 0.53,
   "roa": 0.16598,
   "roe": 0.32029998,
   "sector": "Communication Services",
   "total_revenue": 3088880128.0,
   "trailing_eps": 4.9,
-  "trailing_pe": 19.206121
+  "trailing_pe": 23.312244
  },
  "REGN": {
   "debt_to_equity": 8.081,
@@ -8055,18 +9398,35 @@
   "debt_to_equity": 1.426,
   "earnings_growth": 0.568,
   "ebitda": 337464000.0,
-  "enterprise_value": 7827053056.0,
-  "eps_history": [],
+  "enterprise_value": 9424925696.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -0.13
+   ],
+   [
+    "2023-12-31",
+    3.01
+   ],
+   [
+    "2024-12-31",
+    1.65
+   ],
+   [
+    "2025-12-31",
+    2.11
+   ]
+  ],
   "eps_q_yoy": 0.541,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 3.8975,
-  "forward_pe": 20.564465,
+  "forward_pe": 24.39256,
   "free_cashflow": 210774256.0,
   "gross_margin": 0.79913,
   "industry": "Semiconductors",
-  "market_cap": 8583743488.0,
+  "market_cap": 10181615616.0,
   "operating_margin": 0.36743,
-  "peg": 3.95,
+  "peg": 4.63,
   "profit_margin": 0.33396,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.2228,
@@ -8078,24 +9438,41 @@
   "sector": "Technology",
   "total_revenue": 796107008.0,
   "trailing_eps": 2.42,
-  "trailing_pe": 33.119835
+  "trailing_pe": 39.285122
  },
  "ROK": {
   "debt_to_equity": 102.392,
   "earnings_growth": 1.52,
   "ebitda": 1996000000.0,
-  "enterprise_value": 45223620608.0,
-  "eps_history": [],
+  "enterprise_value": 46821707776.0,
+  "eps_history": [
+   [
+    "2023-09-30",
+    11.95
+   ],
+   [
+    "2024-09-30",
+    8.28
+   ],
+   [
+    "2025-09-30",
+    7.67
+   ],
+   [
+    "2026-09-30",
+    12.54
+   ]
+  ],
   "eps_q_yoy": 1.507,
-  "fetched": "2026-12-15",
-  "forward_eps": 16.72616,
-  "forward_pe": 22.886305,
+  "fetched": "2026-12-23",
+  "forward_eps": 16.72577,
+  "forward_pe": 23.757349,
   "free_cashflow": 1346375040.0,
   "gross_margin": 0.48904,
   "industry": "Specialty Industrial Machinery",
-  "market_cap": 42015617024.0,
+  "market_cap": 43613704192.0,
   "operating_margin": 0.18834,
-  "peg": 19.18,
+  "peg": 19.77,
   "profit_margin": 0.15675001,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0069,
@@ -8107,7 +9484,7 @@
   "sector": "Industrials",
   "total_revenue": 8988999680.0,
   "trailing_eps": 12.54,
-  "trailing_pe": 30.526316
+  "trailing_pe": 31.687399
  },
  "ROKU": {
   "debt_to_equity": 13.194,
@@ -8192,21 +9569,38 @@
   "debt_to_equity": 71.072,
   "earnings_growth": 0.209,
   "ebitda": 3786713088.0,
-  "enterprise_value": 62107607040.0,
-  "eps_history": [],
+  "enterprise_value": 62622834688.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    4.38
+   ],
+   [
+    "2024-01-31",
+    5.56
+   ],
+   [
+    "2025-01-31",
+    6.32
+   ],
+   [
+    "2026-01-31",
+    6.61
+   ]
+  ],
   "eps_q_yoy": 0.184,
-  "fetched": "2026-12-15",
-  "forward_eps": 9.00985,
-  "forward_pe": 21.416563,
+  "fetched": "2026-12-23",
+  "forward_eps": 9.00809,
+  "forward_pe": 21.600584,
   "free_cashflow": 1725096448.0,
   "gross_margin": 0.33181998,
   "industry": "Apparel Retail",
-  "market_cap": 61369352192.0,
+  "market_cap": 61884579840.0,
   "operating_margin": 0.12856,
-  "peg": 1.6,
+  "peg": 1.65,
   "profit_margin": 0.10941,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1331,
+  "rev_q_yoy": 0.1169,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0767,
   "revenue_growth": 0.117,
@@ -8214,8 +9608,8 @@
   "roe": 0.43008998,
   "sector": "Consumer Cyclical",
   "total_revenue": 25166804992.0,
-  "trailing_eps": 8.59,
-  "trailing_pe": 22.46333
+  "trailing_eps": 8.64,
+  "trailing_pe": 22.520832
  },
  "RRC": {
   "debt_to_equity": 18.848,
@@ -8234,18 +9628,35 @@
   "debt_to_equity": 54.758,
   "earnings_growth": 0.34,
   "ebitda": 16960000000.0,
-  "enterprise_value": 308253753344.0,
-  "eps_history": [],
+  "enterprise_value": 310561275904.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.5
+   ],
+   [
+    "2023-12-31",
+    2.23
+   ],
+   [
+    "2024-12-31",
+    3.55
+   ],
+   [
+    "2025-12-31",
+    4.96
+   ]
+  ],
   "eps_q_yoy": 0.347,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 8.09477,
-  "forward_pe": 25.341053,
+  "forward_pe": 25.5523,
   "free_cashflow": 8301749760.0,
   "gross_margin": 0.21096,
   "industry": "Aerospace & Defense",
-  "market_cap": 276810727424.0,
+  "market_cap": 279118282752.0,
   "operating_margin": 0.13109,
-  "peg": 1.49,
+  "peg": 1.48,
   "profit_margin": 0.08754,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1106,
@@ -8256,25 +9667,42 @@
   "roe": 0.1285,
   "sector": "Industrials",
   "total_revenue": 95986999296.0,
-  "trailing_eps": 6.15,
-  "trailing_pe": 33.354473
+  "trailing_eps": 6.31,
+  "trailing_pe": 32.779713
  },
  "SAP": {
   "debt_to_equity": 22.789,
   "earnings_growth": 0.134,
   "ebitda": 12254000128.0,
-  "enterprise_value": 3175561822208.0,
-  "eps_history": [],
+  "enterprise_value": 3261568909312.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.94
+   ],
+   [
+    "2023-12-31",
+    5.2
+   ],
+   [
+    "2024-12-31",
+    2.65
+   ],
+   [
+    "2025-12-31",
+    6.1
+   ]
+  ],
   "eps_q_yoy": 0.122,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 9.47471,
-  "forward_pe": 20.691925,
+  "forward_pe": 21.252365,
   "free_cashflow": 10038750208.0,
   "gross_margin": 0.73583,
   "industry": "Software - Application",
-  "market_cap": 226281750528.0,
+  "market_cap": 232410578944.0,
   "operating_margin": 0.29121,
-  "peg": 3.3,
+  "peg": 3.37,
   "profit_margin": 0.20413,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1316,
@@ -8286,7 +9714,7 @@
   "sector": "Technology",
   "total_revenue": 39387000832.0,
   "trailing_eps": 8.03,
-  "trailing_pe": 24.414696
+  "trailing_pe": 25.075966
  },
  "SBLK": {
   "debt_to_equity": 46.889,
@@ -8364,21 +9792,38 @@
   "debt_to_equity": 150.811,
   "earnings_growth": 0.286,
   "ebitda": null,
-  "enterprise_value": 144230744064.0,
-  "eps_history": [],
+  "enterprise_value": 150634233856.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.5
+   ],
+   [
+    "2023-12-31",
+    2.54
+   ],
+   [
+    "2024-12-31",
+    2.99
+   ],
+   [
+    "2025-12-31",
+    4.65
+   ]
+  ],
   "eps_q_yoy": 0.232,
-  "fetched": "2026-12-15",
-  "forward_eps": 7.78399,
-  "forward_pe": 11.695802,
+  "fetched": "2026-12-23",
+  "forward_eps": 7.72927,
+  "forward_pe": 12.258596,
   "free_cashflow": null,
   "gross_margin": 0.97506,
   "industry": "Capital Markets",
-  "market_cap": 157135732736.0,
+  "market_cap": 163539222528.0,
   "operating_margin": 0.51107,
-  "peg": 0.9,
+  "peg": 0.93,
   "profit_margin": 0.39333,
-  "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1689,
+  "rev_q_prev_yoy": 0.2087,
+  "rev_q_yoy": 0.169,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.2201,
   "revenue_growth": 0.169,
@@ -8387,24 +9832,41 @@
   "sector": "Financial Services",
   "total_revenue": 27061000192.0,
   "trailing_eps": 5.85,
-  "trailing_pe": 15.562393
+  "trailing_pe": 16.19658
  },
  "SE": {
   "debt_to_equity": 24.943,
   "earnings_growth": 0.322,
   "ebitda": 2831768576.0,
-  "enterprise_value": 40982122496.0,
-  "eps_history": [],
+  "enterprise_value": 42712809472.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -2.96
+   ],
+   [
+    "2023-12-31",
+    0.25
+   ],
+   [
+    "2024-12-31",
+    0.74
+   ],
+   [
+    "2025-12-31",
+    2.52
+   ]
+  ],
   "eps_q_yoy": 0.34,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 4.72605,
-  "forward_pe": 15.518244,
+  "forward_pe": 16.10859,
   "free_cashflow": 262447504.0,
   "gross_margin": 0.44952,
   "industry": "Internet Retail",
-  "market_cap": 44919615488.0,
+  "market_cap": 46628446208.0,
   "operating_margin": 0.08156,
-  "peg": 0.83,
+  "peg": 0.85,
   "profit_margin": 0.057940003,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.4337,
@@ -8415,8 +9877,8 @@
   "roe": 0.15234,
   "sector": "Consumer Cyclical",
   "total_revenue": 30319419392.0,
-  "trailing_eps": 2.78,
-  "trailing_pe": 26.381294
+  "trailing_eps": 2.9,
+  "trailing_pe": 26.251722
  },
  "SHEL": {
   "debt_to_equity": 38.13,
@@ -8559,18 +10021,35 @@
   "debt_to_equity": 57.12,
   "earnings_growth": 5.813,
   "ebitda": 4551495168.0,
-  "enterprise_value": 20467994624.0,
-  "eps_history": [],
+  "enterprise_value": 23619100672.0,
+  "eps_history": [
+   [
+    "2023-06-30",
+    1.14
+   ],
+   [
+    "2024-06-30",
+    1.92
+   ],
+   [
+    "2025-06-30",
+    1.68
+   ],
+   [
+    "2026-06-30",
+    3.26
+   ]
+  ],
   "eps_q_yoy": 8.473,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 6.94506,
-  "forward_pe": 3.0525296,
+  "forward_pe": 3.7407885,
   "free_cashflow": -8191506944.0,
   "gross_margin": 0.11378,
   "industry": "Computer Hardware",
-  "market_cap": 13975621632.0,
+  "market_cap": 17126727680.0,
   "operating_margin": 0.08326,
-  "peg": 0.05,
+  "peg": 0.06,
   "profit_margin": 0.067719996,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 2.975,
@@ -8582,7 +10061,7 @@
   "sector": "Technology",
   "total_revenue": 53991112704.0,
   "trailing_eps": 4.74,
-  "trailing_pe": 4.472574
+  "trailing_pe": 5.481013
  },
  "SMTC": {
   "debt_to_equity": 70.105,
@@ -8614,16 +10093,33 @@
   "debt_to_equity": 1.108,
   "earnings_growth": 69.096,
   "ebitda": 21212000256.0,
-  "enterprise_value": 93117743104.0,
-  "eps_history": [],
+  "enterprise_value": 93277110272.0,
+  "eps_history": [
+   [
+    "2023-06-30",
+    -1.8475
+   ],
+   [
+    "2024-06-30",
+    -0.5787
+   ],
+   [
+    "2025-06-30",
+    -1.415
+   ],
+   [
+    "2026-06-30",
+    9.22
+   ]
+  ],
   "eps_q_yoy": 71.33,
-  "fetched": "2026-12-15",
-  "forward_eps": 35.47951,
-  "forward_pe": 2.4295712,
+  "fetched": "2026-12-23",
+  "forward_eps": 35.31745,
+  "forward_pe": 2.4446836,
   "free_cashflow": 11241124864.0,
   "gross_margin": 0.79952,
   "industry": "Computer Hardware",
-  "market_cap": 98122735616.0,
+  "market_cap": 98282102784.0,
   "operating_margin": 0.7268,
   "peg": null,
   "profit_margin": 0.67039,
@@ -8636,8 +10132,8 @@
   "roe": 1.41174,
   "sector": "Technology",
   "total_revenue": 28970999808.0,
-  "trailing_eps": 15.64,
-  "trailing_pe": 5.5115085
+  "trailing_eps": 14.95,
+  "trailing_pe": 5.7752504
  },
  "SNOW": {
   "debt_to_equity": 486.255,
@@ -8748,45 +10244,75 @@
   "debt_to_equity": 35.252,
   "earnings_growth": 0.644,
   "ebitda": null,
-  "enterprise_value": 17293985792.0,
-  "eps_history": [],
+  "enterprise_value": 17981841408.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -0.4
+   ],
+   [
+    "2023-12-31",
+    -0.36
+   ],
+   [
+    "2024-12-31",
+    0.39
+   ],
+   [
+    "2025-12-31",
+    0.39
+   ]
+  ],
   "eps_q_yoy": 0.729,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 0.89754,
-  "forward_pe": 13.871248,
+  "forward_pe": 14.461751,
   "free_cashflow": null,
   "gross_margin": 0.84154,
   "industry": "Credit Services",
-  "market_cap": 16158112768.0,
+  "market_cap": 16845967360.0,
   "operating_margin": 0.19354,
-  "peg": 4.98,
+  "peg": 5.11,
   "profit_margin": 0.15745,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.4404,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.3832,
+  "rev_ttm_yoy": 0.3509,
   "revenue_growth": 0.439,
   "roa": 0.013049999,
   "roe": 0.07351,
   "sector": "Financial Services",
   "total_revenue": 4686398976.0,
   "trailing_eps": 0.55,
-  "trailing_pe": 22.636362
+  "trailing_pe": 23.599998
  },
  "SPCX": {
   "debt_to_equity": 22.186,
   "earnings_growth": null,
   "ebitda": 11736000512.0,
-  "enterprise_value": 1945100353536.0,
-  "eps_history": [],
+  "enterprise_value": 1991275970560.0,
+  "eps_history": [
+   [
+    "2023-12-31",
+    -0.4363
+   ],
+   [
+    "2024-12-31",
+    0.002
+   ],
+   [
+    "2025-12-31",
+    -0.51
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
-  "forward_eps": 2.91444,
-  "forward_pe": 50.421352,
+  "fetched": "2026-12-23",
+  "forward_eps": 3.32864,
+  "forward_pe": 45.1686,
   "free_cashflow": null,
   "gross_margin": 0.56755,
   "industry": "Aerospace & Defense",
-  "market_cap": 1995737399296.0,
+  "market_cap": 2041913147392.0,
   "operating_margin": 0.01794,
   "peg": null,
   "profit_margin": -0.08613,
@@ -8799,8 +10325,8 @@
   "roe": null,
   "sector": "Industrials",
   "total_revenue": 32042999808.0,
-  "trailing_eps": 0.24,
-  "trailing_pe": 612.2917
+  "trailing_eps": 0.23,
+  "trailing_pe": 653.6957
  },
  "SPGI": {
   "debt_to_equity": 53.948,
@@ -8898,18 +10424,35 @@
   "debt_to_equity": 84.829,
   "earnings_growth": 10.363,
   "ebitda": 6058999808.0,
-  "enterprise_value": 99323412480.0,
-  "eps_history": [],
+  "enterprise_value": 99787833344.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.31
+   ],
+   [
+    "2023-12-31",
+    4.79
+   ],
+   [
+    "2024-12-31",
+    4.42
+   ],
+   [
+    "2025-12-31",
+    2.75
+   ]
+  ],
   "eps_q_yoy": 8.232,
-  "fetched": "2026-12-15",
-  "forward_eps": 5.5131,
-  "forward_pe": 14.151747,
+  "fetched": "2026-12-23",
+  "forward_eps": 5.47731,
+  "forward_pe": 14.373844,
   "free_cashflow": -11427500032.0,
   "gross_margin": 0.44813,
   "industry": "Utilities - Diversified",
-  "market_cap": 51034411008.0,
+  "market_cap": 51498840064.0,
   "operating_margin": 0.26383,
-  "peg": 0.76,
+  "peg": 0.78,
   "profit_margin": 0.22528,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0127,
@@ -8920,8 +10463,8 @@
   "roe": 0.08728,
   "sector": "Utilities",
   "total_revenue": 13592000512.0,
-  "trailing_eps": 4.67,
-  "trailing_pe": 16.706636
+  "trailing_eps": 4.63,
+  "trailing_pe": 17.00432
  },
  "SSL": {
   "debt_to_equity": 65.33,
@@ -9005,18 +10548,35 @@
   "debt_to_equity": 65.793,
   "earnings_growth": -0.117,
   "ebitda": 7510000128.0,
-  "enterprise_value": 123681619968.0,
-  "eps_history": [],
+  "enterprise_value": 123319967744.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    6.17
+   ],
+   [
+    "2023-12-31",
+    8.25
+   ],
+   [
+    "2024-12-31",
+    7.76
+   ],
+   [
+    "2025-12-31",
+    8.4
+   ]
+  ],
   "eps_q_yoy": -0.123,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 16.27768,
-  "forward_pe": 17.996424,
+  "forward_pe": 17.93806,
   "free_cashflow": 3702125056.0,
   "gross_margin": 0.65699995,
   "industry": "Medical Devices",
-  "market_cap": 111519621120.0,
+  "market_cap": 111157960704.0,
   "operating_margin": 0.23966,
-  "peg": 2.36,
+  "peg": 2.29,
   "profit_margin": 0.13776,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0764,
@@ -9028,7 +10588,7 @@
   "sector": "Healthcare",
   "total_revenue": 26300000256.0,
   "trailing_eps": 9.15,
-  "trailing_pe": 32.0153
+  "trailing_pe": 31.911476
  },
  "TDC": {
   "debt_to_equity": 16.695,
@@ -9106,21 +10666,38 @@
   "debt_to_equity": 3.669,
   "earnings_growth": 1.893,
   "ebitda": 1764819968.0,
-  "enterprise_value": 34071719936.0,
-  "eps_history": [],
+  "enterprise_value": 34679046144.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    4.22
+   ],
+   [
+    "2023-12-31",
+    2.73
+   ],
+   [
+    "2024-12-31",
+    3.32
+   ],
+   [
+    "2025-12-31",
+    3.47
+   ]
+  ],
   "eps_q_yoy": 1.864,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 12.16034,
-  "forward_pe": 18.094067,
+  "forward_pe": 18.413958,
   "free_cashflow": 600952640.0,
   "gross_margin": 0.59322,
   "industry": "Semiconductor Equipment & Materials",
-  "market_cap": 34352128000.0,
+  "market_cap": 34959454208.0,
   "operating_margin": 0.32512,
-  "peg": 2.5,
+  "peg": 2.71,
   "profit_margin": 0.27457002,
-  "rev_q_prev_yoy": 1.039,
-  "rev_q_yoy": 0.698,
+  "rev_q_prev_yoy": null,
+  "rev_q_yoy": 0.6978,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.1313,
   "revenue_growth": 0.698,
@@ -9129,7 +10706,7 @@
   "sector": "Technology",
   "total_revenue": 5000771072.0,
   "trailing_eps": 8.7,
-  "trailing_pe": 25.290806
+  "trailing_pe": 25.737932
  },
  "TGT": {
   "debt_to_equity": 104.361,
@@ -9181,21 +10758,38 @@
   "debt_to_equity": 125.007,
   "earnings_growth": 0.086,
   "ebitda": 8952000512.0,
-  "enterprise_value": 160225476608.0,
-  "eps_history": [],
+  "enterprise_value": 159262621696.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    2.97
+   ],
+   [
+    "2024-01-31",
+    3.86
+   ],
+   [
+    "2025-01-31",
+    4.26
+   ],
+   [
+    "2026-01-31",
+    4.87
+   ]
+  ],
   "eps_q_yoy": 0.07,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 5.69827,
-  "forward_pe": 24.28632,
+  "forward_pe": 24.131886,
   "free_cashflow": 4483624960.0,
   "gross_margin": 0.3134,
   "industry": "Apparel Retail",
-  "market_cap": 151418470400.0,
+  "market_cap": 150455615488.0,
   "operating_margin": 0.12026,
-  "peg": 1.21,
+  "peg": 1.22,
   "profit_margin": 0.097600006,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0541,
+  "rev_q_yoy": 0.0552,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0712,
   "revenue_growth": 0.055,
@@ -9204,7 +10798,7 @@
   "sector": "Consumer Cyclical",
   "total_revenue": 63197999104.0,
   "trailing_eps": 5.49,
-  "trailing_pe": 25.207651
+  "trailing_pe": 25.04736
  },
  "TMO": {
   "debt_to_equity": 75.362,
@@ -9256,30 +10850,47 @@
   "debt_to_equity": 211.32,
   "earnings_growth": 0.336,
   "ebitda": 35362000896.0,
-  "enterprise_value": 280404688896.0,
-  "eps_history": [],
+  "enterprise_value": 292432740352.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    2.06
+   ],
+   [
+    "2023-12-31",
+    6.93
+   ],
+   [
+    "2024-12-31",
+    9.66
+   ],
+   [
+    "2025-12-31",
+    9.72
+   ]
+  ],
   "eps_q_yoy": 0.273,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 14.37346,
-  "forward_pe": 10.970915,
+  "forward_pe": 11.760912,
   "free_cashflow": 16360999936.0,
   "gross_margin": 0.62979,
   "industry": "Telecom Services",
-  "market_cap": 167036698624.0,
+  "market_cap": 179064733696.0,
   "operating_margin": 0.22726,
-  "peg": 0.49,
+  "peg": 0.52,
   "profit_margin": 0.120459996,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0736,
+  "rev_q_yoy": 0.0741,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.085,
+  "rev_ttm_yoy": 0.0849,
   "revenue_growth": 0.074,
   "roa": 0.06194,
   "roe": 0.19354,
   "sector": "Communication Services",
   "total_revenue": 93815996416.0,
   "trailing_eps": 10.15,
-  "trailing_pe": 15.535961
+  "trailing_pe": 16.65468
  },
  "TREX": {
   "debt_to_equity": 30.034,
@@ -9370,18 +10981,35 @@
   "debt_to_equity": 252.586,
   "earnings_growth": -0.121,
   "ebitda": 1905319040.0,
-  "enterprise_value": 24795795456.0,
-  "eps_history": [],
+  "enterprise_value": 24577994752.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.94
+   ],
+   [
+    "2023-12-31",
+    2.02
+   ],
+   [
+    "2024-12-31",
+    2.04
+   ],
+   [
+    "2025-12-31",
+    2.06
+   ]
+  ],
   "eps_q_yoy": -0.133,
-  "fetched": "2026-12-15",
-  "forward_eps": 2.05796,
-  "forward_pe": 17.123755,
+  "fetched": "2026-12-23",
+  "forward_eps": 2.05663,
+  "forward_pe": 16.93061,
   "free_cashflow": 126797000.0,
   "gross_margin": 0.36285,
   "industry": "Specialty Retail",
-  "market_cap": 18274537472.0,
+  "market_cap": 18056736768.0,
   "operating_margin": 0.08701,
-  "peg": 5.44,
+  "peg": 5.32,
   "profit_margin": 0.061300002,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0515,
@@ -9393,24 +11021,41 @@
   "sector": "Consumer Cyclical",
   "total_revenue": 15942134784.0,
   "trailing_eps": 1.86,
-  "trailing_pe": 18.946238
+  "trailing_pe": 18.72043
  },
  "TSLA": {
   "debt_to_equity": 18.295,
   "earnings_growth": -0.436,
   "ebitda": 10227999744.0,
-  "enterprise_value": 1404749479936.0,
-  "eps_history": [],
+  "enterprise_value": 1521711579136.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.62
+   ],
+   [
+    "2023-12-31",
+    4.3
+   ],
+   [
+    "2024-12-31",
+    2.04
+   ],
+   [
+    "2025-12-31",
+    1.08
+   ]
+  ],
   "eps_q_yoy": -0.427,
-  "fetched": "2026-12-15",
-  "forward_eps": 2.16499,
-  "forward_pe": 167.4696,
+  "fetched": "2026-12-23",
+  "forward_eps": 2.15426,
+  "forward_pe": 182.03932,
   "free_cashflow": 5210999808.0,
   "gross_margin": 0.19285999,
   "industry": "Auto Manufacturers",
-  "market_cap": 1433151471616.0,
+  "market_cap": 1550113570816.0,
   "operating_margin": 0.03403,
-  "peg": 34.42,
+  "peg": 38.59,
   "profit_margin": 0.031070001,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": -0.0017,
@@ -9421,25 +11066,42 @@
   "roe": 0.03844,
   "sector": "Consumer Cyclical",
   "total_revenue": 103569997824.0,
-  "trailing_eps": 0.9,
-  "trailing_pe": 402.85556
+  "trailing_eps": 0.95,
+  "trailing_pe": 412.80002
  },
  "TSM": {
   "debt_to_equity": 15.188,
   "earnings_growth": 0.687,
   "ebitda": 3600238510080.0,
-  "enterprise_value": 10508244615168.0,
-  "eps_history": [],
+  "enterprise_value": 11499482382336.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    191.45
+   ],
+   [
+    "2023-12-31",
+    164.25
+   ],
+   [
+    "2024-12-31",
+    223.35
+   ],
+   [
+    "2025-12-31",
+    327.35
+   ]
+  ],
   "eps_q_yoy": 0.687,
-  "fetched": "2026-12-15",
-  "forward_eps": 23.41529,
-  "forward_pe": 13.802947,
+  "fetched": "2026-12-23",
+  "forward_eps": 23.42453,
+  "forward_pe": 14.817373,
   "free_cashflow": 1042594725888.0,
   "gross_margin": 0.65846,
   "industry": "Semiconductors",
-  "market_cap": 1676268142592.0,
+  "market_cap": 1800172863488.0,
   "operating_margin": 0.57961,
-  "peg": 0.61,
+  "peg": 0.66,
   "profit_margin": 0.51116,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.5095,
@@ -9451,24 +11113,41 @@
   "sector": "Technology",
   "total_revenue": 4944817553408.0,
   "trailing_eps": 15.43,
-  "trailing_pe": 20.946209
+  "trailing_pe": 22.49449
  },
  "TT": {
   "debt_to_equity": 46.181,
   "earnings_growth": 0.254,
   "ebitda": 4505800192.0,
-  "enterprise_value": 89748086784.0,
-  "eps_history": [],
+  "enterprise_value": 88909717504.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    7.48
+   ],
+   [
+    "2023-12-31",
+    8.77
+   ],
+   [
+    "2024-12-31",
+    11.24
+   ],
+   [
+    "2025-12-31",
+    12.98
+   ]
+  ],
   "eps_q_yoy": 0.237,
-  "fetched": "2026-12-15",
-  "forward_eps": 17.74599,
-  "forward_pe": 22.328423,
+  "fetched": "2026-12-23",
+  "forward_eps": 17.74022,
+  "forward_pe": 22.119795,
   "free_cashflow": 3464924928.0,
   "gross_margin": 0.34987,
   "industry": "Building Products & Equipment",
-  "market_cap": 86735085568.0,
+  "market_cap": 85896724480.0,
   "operating_margin": 0.17797,
-  "peg": 1.34,
+  "peg": 1.33,
   "profit_margin": 0.13562,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.1771,
@@ -9479,8 +11158,8 @@
   "roe": 0.36938998,
   "sector": "Industrials",
   "total_revenue": 23227099136.0,
-  "trailing_eps": 14.39,
-  "trailing_pe": 27.535788
+  "trailing_eps": 14.63,
+  "trailing_pe": 26.822283
  },
  "TTC": {
   "debt_to_equity": 80.671,
@@ -9499,18 +11178,35 @@
   "debt_to_equity": 21.509,
   "earnings_growth": -0.652,
   "ebitda": 673432000.0,
-  "enterprise_value": 5840513024.0,
-  "eps_history": [],
+  "enterprise_value": 6228280832.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    0.11
+   ],
+   [
+    "2023-12-31",
+    0.36
+   ],
+   [
+    "2024-12-31",
+    0.78
+   ],
+   [
+    "2025-12-31",
+    0.9
+   ]
+  ],
   "eps_q_yoy": -0.671,
-  "fetched": "2026-12-15",
-  "forward_eps": 1.19029,
-  "forward_pe": 12.27432,
+  "fetched": "2026-12-23",
+  "forward_eps": 1.18941,
+  "forward_pe": 12.972819,
   "free_cashflow": 808181888.0,
   "gross_margin": 0.75699997,
   "industry": "Advertising Agencies",
-  "market_cap": 6908890624.0,
+  "market_cap": 7296658944.0,
   "operating_margin": 0.18816,
-  "peg": 5.52,
+  "peg": 5.68,
   "profit_margin": 0.110290006,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": -0.0047,
@@ -9522,7 +11218,7 @@
   "sector": "Communication Services",
   "total_revenue": 2986670080.0,
   "trailing_eps": 0.68,
-  "trailing_pe": 21.485292
+  "trailing_pe": 22.691177
  },
  "TTE": {
   "debt_to_equity": 48.045,
@@ -9541,16 +11237,33 @@
   "debt_to_equity": 79.252,
   "earnings_growth": null,
   "ebitda": 724899968.0,
-  "enterprise_value": 40580714496.0,
-  "eps_history": [],
+  "enterprise_value": 40962629632.0,
+  "eps_history": [
+   [
+    "2023-03-31",
+    -7.03
+   ],
+   [
+    "2024-03-31",
+    -22.01
+   ],
+   [
+    "2025-03-31",
+    -25.58
+   ],
+   [
+    "2026-03-31",
+    -1.62
+   ]
+  ],
   "eps_q_yoy": null,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 10.4428,
-  "forward_pe": 20.123913,
+  "forward_pe": 20.319263,
   "free_cashflow": 787574976.0,
   "gross_margin": 0.57722,
   "industry": "Electronic Gaming & Multimedia",
-  "market_cap": 39342911488.0,
+  "market_cap": 39724830720.0,
   "operating_margin": -0.017549999,
   "peg": null,
   "profit_margin": -0.037520003,
@@ -9570,16 +11283,33 @@
   "debt_to_equity": 11.526,
   "earnings_growth": 3.348,
   "ebitda": 586718016.0,
-  "enterprise_value": 24372832256.0,
-  "eps_history": [],
+  "enterprise_value": 25264099328.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -6.86
+   ],
+   [
+    "2023-12-31",
+    -5.54
+   ],
+   [
+    "2024-12-31",
+    -0.66
+   ],
+   [
+    "2025-12-31",
+    0.21
+   ]
+  ],
   "eps_q_yoy": 3.327,
-  "fetched": "2026-12-15",
-  "forward_eps": 6.85219,
-  "forward_pe": 24.717644,
+  "fetched": "2026-12-23",
+  "forward_eps": 6.86703,
+  "forward_pe": 25.50302,
   "free_cashflow": 1077864576.0,
   "gross_margin": 0.48606,
   "industry": "Software - Infrastructure",
-  "market_cap": 26207301632.0,
+  "market_cap": 27098572800.0,
   "operating_margin": 0.07678,
   "peg": 0.01,
   "profit_margin": 0.21824,
@@ -9592,8 +11322,8 @@
   "roe": 0.14915,
   "sector": "Technology",
   "total_revenue": 5831461888.0,
-  "trailing_eps": 8.24,
-  "trailing_pe": 20.554611
+  "trailing_eps": 8.3,
+  "trailing_pe": 21.1
  },
  "TXN": {
   "debt_to_equity": 70.654,
@@ -9750,18 +11480,35 @@
   "debt_to_equity": 70.426,
   "earnings_growth": 0.761,
   "ebitda": 28903000064.0,
-  "enterprise_value": 357717409792.0,
-  "eps_history": [],
+  "enterprise_value": 361561325568.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    21.18
+   ],
+   [
+    "2023-12-31",
+    23.86
+   ],
+   [
+    "2024-12-31",
+    15.51
+   ],
+   [
+    "2025-12-31",
+    13.23
+   ]
+  ],
   "eps_q_yoy": 0.75,
-  "fetched": "2026-12-15",
-  "forward_eps": 23.45847,
-  "forward_pe": 14.486027,
+  "fetched": "2026-12-23",
+  "forward_eps": 23.63418,
+  "forward_pe": 14.559844,
   "free_cashflow": 26501249024.0,
   "gross_margin": 0.20048,
   "industry": "Healthcare Plans",
-  "market_cap": 304486416384.0,
+  "market_cap": 308330332160.0,
   "operating_margin": 0.058530003,
-  "peg": 11.61,
+  "peg": 11.85,
   "profit_margin": 0.03529,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": -0.0041,
@@ -9773,7 +11520,7 @@
   "sector": "Healthcare",
   "total_revenue": 450059010048.0,
   "trailing_eps": 17.52,
-  "trailing_pe": 19.396118
+  "trailing_pe": 19.64098
  },
  "UNP": {
   "debt_to_equity": 141.303,
@@ -9825,18 +11572,35 @@
   "debt_to_equity": 203.115,
   "earnings_growth": -0.116,
   "ebitda": 12177999872.0,
-  "enterprise_value": 116176060416.0,
-  "eps_history": [],
+  "enterprise_value": 120092819456.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    13.2
+   ],
+   [
+    "2023-12-31",
+    7.8
+   ],
+   [
+    "2024-12-31",
+    6.75
+   ],
+   [
+    "2025-12-31",
+    6.56
+   ]
+  ],
   "eps_q_yoy": -0.113,
-  "fetched": "2026-12-15",
-  "forward_eps": 8.07864,
-  "forward_pe": 13.441619,
+  "fetched": "2026-12-23",
+  "forward_eps": 8.08043,
+  "forward_pe": 14.007918,
   "free_cashflow": 6259624960.0,
   "gross_margin": 0.2237,
   "industry": "Integrated Freight & Logistics",
-  "market_cap": 92461056000.0,
+  "market_cap": 96377823232.0,
   "operating_margin": 0.09121,
-  "peg": 21.87,
+  "peg": 22.41,
   "profit_margin": 0.0484,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0671,
@@ -9847,8 +11611,8 @@
   "roe": 0.28645,
   "sector": "Industrials",
   "total_revenue": 91367997440.0,
-  "trailing_eps": 5.19,
-  "trailing_pe": 20.922928
+  "trailing_eps": 5.23,
+  "trailing_pe": 21.642448
  },
  "URBN": {
   "debt_to_equity": 42.512,
@@ -10110,18 +11874,35 @@
   "debt_to_equity": 61.012,
   "earnings_growth": 0.912,
   "ebitda": 3188199936.0,
-  "enterprise_value": 65328807936.0,
-  "eps_history": [],
+  "enterprise_value": 69614526464.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    -0.04
+   ],
+   [
+    "2023-12-31",
+    1.19
+   ],
+   [
+    "2024-12-31",
+    1.28
+   ],
+   [
+    "2025-12-31",
+    3.41
+   ]
+  ],
   "eps_q_yoy": 0.918,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 9.87387,
-  "forward_pe": 17.275902,
+  "forward_pe": 18.40312,
   "free_cashflow": 2962249984.0,
   "gross_margin": 0.38115,
   "industry": "Electrical Equipment & Parts",
-  "market_cap": 65683607552.0,
+  "market_cap": 69969330176.0,
   "operating_margin": 0.21107,
-  "peg": 0.49,
+  "peg": 0.56,
   "profit_margin": 0.15995,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.6118,
@@ -10133,7 +11914,7 @@
   "sector": "Industrials",
   "total_revenue": 13116600320.0,
   "trailing_eps": 5.35,
-  "trailing_pe": 31.884113
+  "trailing_pe": 33.96449
  },
  "VRTX": {
   "debt_to_equity": 30.986,
@@ -10290,18 +12071,35 @@
   "debt_to_equity": 9.863,
   "earnings_growth": 0.509,
   "ebitda": 6312000000.0,
-  "enterprise_value": 117650841600.0,
-  "eps_history": [],
+  "enterprise_value": 131182632960.0,
+  "eps_history": [
+   [
+    "2023-06-30",
+    -5.37
+   ],
+   [
+    "2024-06-30",
+    -2.61
+   ],
+   [
+    "2025-06-30",
+    5.12
+   ],
+   [
+    "2026-06-30",
+    26.92
+   ]
+  ],
   "eps_q_yoy": 0.505,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 39.69512,
-  "forward_pe": 7.944301,
+  "forward_pe": 8.854992,
   "free_cashflow": 2729499904.0,
   "gross_margin": 0.52603,
   "industry": "Computer Hardware",
-  "market_cap": 118042845184.0,
+  "market_cap": 131574628352.0,
   "operating_margin": 0.40884998,
-  "peg": 0.25,
+  "peg": 0.3,
   "profit_margin": 0.69196,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.5546,
@@ -10313,24 +12111,41 @@
   "sector": "Technology",
   "total_revenue": 14481999872.0,
   "trailing_eps": 28.43,
-  "trailing_pe": 11.092156
+  "trailing_pe": 12.3637
  },
  "WFC": {
   "debt_to_equity": null,
   "earnings_growth": 0.127,
   "ebitda": null,
-  "enterprise_value": 243233816576.0,
-  "eps_history": [],
+  "enterprise_value": 256321880064.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    3.27
+   ],
+   [
+    "2023-12-31",
+    4.83
+   ],
+   [
+    "2024-12-31",
+    5.37
+   ],
+   [
+    "2025-12-31",
+    6.26
+   ]
+  ],
   "eps_q_yoy": 0.065,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 7.99021,
-  "forward_pe": 9.253824,
+  "forward_pe": 9.799493,
   "free_cashflow": null,
   "gross_margin": 0.0,
   "industry": "Banks - Diversified",
-  "market_cap": 221956816896.0,
+  "market_cap": 235044896768.0,
   "operating_margin": 0.32911,
-  "peg": 0.98,
+  "peg": 1.01,
   "profit_margin": 0.2764,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0202,
@@ -10342,7 +12157,7 @@
   "sector": "Financial Services",
   "total_revenue": 83112001536.0,
   "trailing_eps": 7.13,
-  "trailing_pe": 10.370267
+  "trailing_pe": 10.981768
  },
  "WHD": {
   "debt_to_equity": 3.301,
@@ -10407,50 +12222,84 @@
   "debt_to_equity": 157.877,
   "earnings_growth": 0.059,
   "ebitda": 7032999936.0,
-  "enterprise_value": 124988096512.0,
-  "eps_history": [],
+  "enterprise_value": 129951399936.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    1.67
+   ],
+   [
+    "2023-12-31",
+    2.6
+   ],
+   [
+    "2024-12-31",
+    1.82
+   ],
+   [
+    "2025-12-31",
+    2.14
+   ]
+  ],
   "eps_q_yoy": 0.082,
-  "fetched": "2026-12-15",
-  "forward_eps": 2.52862,
-  "forward_pe": 27.524895,
+  "fetched": "2026-12-23",
+  "forward_eps": 2.54174,
+  "forward_pe": 28.944738,
   "free_cashflow": -2855875072.0,
   "gross_margin": 0.63051,
   "industry": "Oil & Gas Midstream",
-  "market_cap": 87014088704.0,
+  "market_cap": 91977400320.0,
   "operating_margin": 0.36633,
-  "peg": 1.07,
+  "peg": 1.14,
   "profit_margin": 0.24659,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.1235,
+  "rev_q_yoy": 0.1026,
   "rev_ttm_basis": "fiscal year",
-  "rev_ttm_yoy": 0.1002,
+  "rev_ttm_yoy": 0.1378,
   "revenue_growth": 0.123,
   "roa": 0.04592,
   "roe": 0.18309,
   "sector": "Energy",
   "total_revenue": 12677000192.0,
-  "trailing_eps": 2.54,
-  "trailing_pe": 27.401575
+  "trailing_eps": 2.6,
+  "trailing_pe": 28.296154
  },
  "WMT": {
   "debt_to_equity": 77.307,
   "earnings_growth": -0.195,
   "ebitda": 45858000896.0,
-  "enterprise_value": 1046444441600.0,
-  "eps_history": [],
+  "enterprise_value": 1049136660480.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    1.42
+   ],
+   [
+    "2024-01-31",
+    1.91
+   ],
+   [
+    "2025-01-31",
+    2.41
+   ],
+   [
+    "2026-01-31",
+    2.73
+   ]
+  ],
   "eps_q_yoy": -0.195,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 3.2283,
-  "forward_pe": 37.976643,
+  "forward_pe": 38.081963,
   "free_cashflow": 4599124992.0,
   "gross_margin": 0.2492,
   "industry": "Discount Stores",
-  "market_cap": 970804428800.0,
+  "market_cap": 973496713216.0,
   "operating_margin": 0.04073,
-  "peg": 2.11,
+  "peg": 2.07,
   "profit_margin": 0.02802,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0594,
+  "rev_q_yoy": 0.052,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0473,
   "revenue_growth": 0.052,
@@ -10459,27 +12308,44 @@
   "sector": "Consumer Defensive",
   "total_revenue": 745178988544.0,
   "trailing_eps": 2.76,
-  "trailing_pe": 44.420288
+  "trailing_pe": 44.54348
  },
  "WSM": {
   "debt_to_equity": 70.061,
   "earnings_growth": 0.214,
   "ebitda": 1686430976.0,
-  "enterprise_value": 21576478720.0,
-  "eps_history": [],
+  "enterprise_value": 21085966336.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    8.16
+   ],
+   [
+    "2024-01-31",
+    7.28
+   ],
+   [
+    "2025-01-31",
+    8.79
+   ],
+   [
+    "2026-01-31",
+    8.84
+   ]
+  ],
   "eps_q_yoy": 0.172,
-  "fetched": "2026-12-15",
-  "forward_eps": 10.42661,
-  "forward_pe": 17.225159,
+  "fetched": "2026-12-23",
+  "forward_eps": 10.41203,
+  "forward_pe": 16.846859,
   "free_cashflow": 1005239744.0,
   "gross_margin": 0.45719,
   "industry": "Specialty Retail",
-  "market_cap": 21025271808.0,
+  "market_cap": 20534759424.0,
   "operating_margin": 0.17954999,
-  "peg": 2.02,
+  "peg": 2.01,
   "profit_margin": 0.15043999,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.067,
+  "rev_q_yoy": 0.0576,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0124,
   "revenue_growth": 0.058,
@@ -10488,7 +12354,7 @@
   "sector": "Consumer Cyclical",
   "total_revenue": 8113517056.0,
   "trailing_eps": 10.17,
-  "trailing_pe": 17.659784
+  "trailing_pe": 17.247787
  },
  "XOM": {
   "debt_to_equity": 12.568,
@@ -10592,21 +12458,38 @@
   "debt_to_equity": 0.479,
   "earnings_growth": -0.478,
   "ebitda": 1343410048.0,
-  "enterprise_value": 17908969472.0,
-  "eps_history": [],
+  "enterprise_value": 18195660800.0,
+  "eps_history": [
+   [
+    "2023-01-31",
+    0.34
+   ],
+   [
+    "2024-01-31",
+    2.07
+   ],
+   [
+    "2025-01-31",
+    3.21
+   ],
+   [
+    "2026-01-31",
+    6.18
+   ]
+  ],
   "eps_q_yoy": -0.49,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 6.41068,
-  "forward_pe": 13.5461445,
+  "forward_pe": 13.700575,
   "free_cashflow": 1827453568.0,
   "gross_margin": 0.78003997,
   "industry": "Software - Application",
-  "market_cap": 25147768832.0,
+  "market_cap": 25434460160.0,
   "operating_margin": 0.23954001,
   "peg": 0.42,
   "profit_margin": 0.58462,
   "rev_q_prev_yoy": null,
-  "rev_q_yoy": 0.0493,
+  "rev_q_yoy": 0.0494,
   "rev_ttm_basis": "fiscal year",
   "rev_ttm_yoy": 0.0436,
   "revenue_growth": 0.049,
@@ -10615,22 +12498,39 @@
   "sector": "Technology",
   "total_revenue": 5053853184.0,
   "trailing_eps": 10.57,
-  "trailing_pe": 8.215705
+  "trailing_pe": 8.309366
  },
  "ZTS": {
   "debt_to_equity": 280.26,
   "earnings_growth": -0.118,
   "ebitda": 4032000000.0,
-  "enterprise_value": 40375566336.0,
-  "eps_history": [],
+  "enterprise_value": 41350725632.0,
+  "eps_history": [
+   [
+    "2022-12-31",
+    4.49
+   ],
+   [
+    "2023-12-31",
+    5.07
+   ],
+   [
+    "2024-12-31",
+    5.47
+   ],
+   [
+    "2025-12-31",
+    6.02
+   ]
+  ],
   "eps_q_yoy": -0.18,
-  "fetched": "2026-12-15",
+  "fetched": "2026-12-23",
   "forward_eps": 6.36279,
-  "forward_pe": 12.62968,
+  "forward_pe": 13.006873,
   "free_cashflow": 2053124992.0,
   "gross_margin": 0.71645,
   "industry": "Drug Manufacturers - Specialty & Generic",
-  "market_cap": 32651567104.0,
+  "market_cap": 33626726400.0,
   "operating_margin": 0.37908,
   "peg": 1.92,
   "profit_margin": 0.26406,
@@ -10644,6 +12544,6 @@
   "sector": "Healthcare",
   "total_revenue": 9493999616.0,
   "trailing_eps": 5.88,
-  "trailing_pe": 13.666666
+  "trailing_pe": 14.07483
  }
 }
