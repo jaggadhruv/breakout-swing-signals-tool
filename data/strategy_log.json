@@ -388,12 +388,12 @@
     "sma5": 1410.88
    },
    "rs_pct": 91.7,
-   "status": "Open",
-   "r": null,
-   "held": 6,
+   "status": "Time exit",
+   "r": -0.3804828611613759,
+   "held": 7,
    "fill_px": 1368.0,
-   "exit_px": null,
-   "r_open": -0.5646092734790895
+   "exit_px": 1332.8199462890625,
+   "r_open": null
   },
   {
    "kind": "pullback",
@@ -1260,10 +1260,10 @@
    "rs_pct": 90.5,
    "status": "Open",
    "r": null,
-   "held": 1,
+   "held": 2,
    "fill_px": 718.36,
    "exit_px": null,
-   "r_open": 0.030800022914468705
+   "r_open": -0.030388414735065802
   },
   {
    "kind": "breakout",
@@ -1317,33 +1317,8 @@
   },
   {
    "kind": "breakout",
-   "ticker": "REGN",
-   "date": "2026-12-21",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 1069.07,
-    "limit": 1085.11,
-    "stop": 992.48,
-    "tp1": 1222.24,
-    "tp2": null,
-    "risk_pct": 7.16,
-    "expiry_sessions": 5,
-    "base_depth": 9.2,
-    "pivot": 1068.0,
-    "from_pivot_pct": 3.7
-   },
-   "rs_pct": 94.8,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
    "ticker": "PTC",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "plan": {
     "entry_type": "buy_stop",
     "entry": 197.35,
@@ -1355,9 +1330,34 @@
     "expiry_sessions": 5,
     "base_depth": 0.8,
     "pivot": 197.15,
-    "from_pivot_pct": 0.3
+    "from_pivot_pct": 0.5
    },
-   "rs_pct": 94.4,
+   "rs_pct": 95.2,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "REGN",
+   "date": "2026-12-22",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 1069.07,
+    "limit": 1085.11,
+    "stop": 992.48,
+    "tp1": 1222.24,
+    "tp2": null,
+    "risk_pct": 7.16,
+    "expiry_sessions": 5,
+    "base_depth": 7.8,
+    "pivot": 1068.0,
+    "from_pivot_pct": 3.5
+   },
+   "rs_pct": 93.9,
    "status": "Pending",
    "r": null,
    "held": 0,
@@ -1368,7 +1368,7 @@
   {
    "kind": "breakout",
    "ticker": "MSI",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "plan": {
     "entry_type": "buy_stop",
     "entry": 575.1,
@@ -1380,9 +1380,9 @@
     "expiry_sessions": 5,
     "base_depth": 7.2,
     "pivot": 574.52,
-    "from_pivot_pct": 2.6
+    "from_pivot_pct": 1.4
    },
-   "rs_pct": 91.8,
+   "rs_pct": 92.2,
    "status": "Pending",
    "r": null,
    "held": 0,
@@ -1392,22 +1392,22 @@
   },
   {
    "kind": "breakout",
-   "ticker": "AMGN",
-   "date": "2026-12-21",
+   "ticker": "ADP",
+   "date": "2026-12-22",
    "plan": {
     "entry_type": "buy_stop",
-    "entry": 489.02,
-    "limit": 496.36,
-    "stop": 457.14,
-    "tp1": 552.77,
+    "entry": 327.55,
+    "limit": 332.46,
+    "stop": 301.35,
+    "tp1": 379.96,
     "tp2": null,
-    "risk_pct": 6.52,
+    "risk_pct": 8.0,
     "expiry_sessions": 5,
-    "base_depth": 6.0,
-    "pivot": 488.53,
-    "from_pivot_pct": 3.9
+    "base_depth": 10.0,
+    "pivot": 327.22,
+    "from_pivot_pct": 4.8
    },
-   "rs_pct": 89.2,
+   "rs_pct": 90.5,
    "status": "Pending",
    "r": null,
    "held": 0,
@@ -1418,7 +1418,7 @@
   {
    "kind": "breakout",
    "ticker": "V",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "plan": {
     "entry_type": "buy_stop",
     "entry": 441.94,
@@ -1430,34 +1430,9 @@
     "expiry_sessions": 5,
     "base_depth": 6.6,
     "pivot": 441.49,
-    "from_pivot_pct": 2.0
+    "from_pivot_pct": 0.6
    },
-   "rs_pct": 86.6,
-   "status": "Pending",
-   "r": null,
-   "held": 0,
-   "fill_px": null,
-   "exit_px": null,
-   "r_open": null
-  },
-  {
-   "kind": "breakout",
-   "ticker": "IDXX",
-   "date": "2026-12-21",
-   "plan": {
-    "entry_type": "buy_stop",
-    "entry": 730.58,
-    "limit": 741.54,
-    "stop": 680.58,
-    "tp1": 830.58,
-    "tp2": null,
-    "risk_pct": 6.84,
-    "expiry_sessions": 5,
-    "base_depth": 6.3,
-    "pivot": 729.85,
-    "from_pivot_pct": 1.5
-   },
-   "rs_pct": 85.8,
+   "rs_pct": 89.2,
    "status": "Pending",
    "r": null,
    "held": 0,
@@ -1468,7 +1443,7 @@
   {
    "kind": "breakout",
    "ticker": "DIS",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "plan": {
     "entry_type": "buy_stop",
     "entry": 134.53,
@@ -1480,9 +1455,9 @@
     "expiry_sessions": 5,
     "base_depth": 8.0,
     "pivot": 134.39,
-    "from_pivot_pct": 2.8
+    "from_pivot_pct": 1.7
    },
-   "rs_pct": 84.9,
+   "rs_pct": 88.7,
    "status": "Pending",
    "r": null,
    "held": 0,
@@ -1493,7 +1468,7 @@
   {
    "kind": "breakout",
    "ticker": "MCK",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "plan": {
     "entry_type": "buy_stop",
     "entry": 1096.18,
@@ -1505,9 +1480,59 @@
     "expiry_sessions": 5,
     "base_depth": 7.5,
     "pivot": 1095.08,
-    "from_pivot_pct": 3.4
+    "from_pivot_pct": 1.4
    },
-   "rs_pct": 84.5,
+   "rs_pct": 88.3,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "IDXX",
+   "date": "2026-12-22",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 730.58,
+    "limit": 741.54,
+    "stop": 680.58,
+    "tp1": 830.58,
+    "tp2": null,
+    "risk_pct": 6.84,
+    "expiry_sessions": 5,
+    "base_depth": 6.3,
+    "pivot": 729.85,
+    "from_pivot_pct": 0.7
+   },
+   "rs_pct": 87.9,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "AMGN",
+   "date": "2026-12-22",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 489.02,
+    "limit": 496.36,
+    "stop": 457.14,
+    "tp1": 552.77,
+    "tp2": null,
+    "risk_pct": 6.52,
+    "expiry_sessions": 5,
+    "base_depth": 6.0,
+    "pivot": 488.53,
+    "from_pivot_pct": 4.6
+   },
+   "rs_pct": 87.4,
    "status": "Pending",
    "r": null,
    "held": 0,
@@ -1518,7 +1543,7 @@
   {
    "kind": "breakout",
    "ticker": "MA",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "plan": {
     "entry_type": "buy_stop",
     "entry": 682.85,
@@ -1530,9 +1555,9 @@
     "expiry_sessions": 5,
     "base_depth": 7.5,
     "pivot": 682.16,
-    "from_pivot_pct": 3.5
+    "from_pivot_pct": 1.8
    },
-   "rs_pct": 83.2,
+   "rs_pct": 84.8,
    "status": "Pending",
    "r": null,
    "held": 0,
@@ -1543,7 +1568,7 @@
   {
    "kind": "breakout",
    "ticker": "EW",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "plan": {
     "entry_type": "buy_stop",
     "entry": 109.05,
@@ -1555,9 +1580,9 @@
     "expiry_sessions": 5,
     "base_depth": 5.2,
     "pivot": 108.94,
-    "from_pivot_pct": 2.9
+    "from_pivot_pct": 3.0
    },
-   "rs_pct": 81.9,
+   "rs_pct": 80.5,
    "status": "Pending",
    "r": null,
    "held": 0,
