@@ -5439,7 +5439,7 @@
   "debt_to_equity": 52.053,
   "earnings_growth": 0.179,
   "ebitda": 1673122944.0,
-  "enterprise_value": 56771190784.0,
+  "enterprise_value": 58458001408.0,
   "eps_history": [
    [
     "2022-12-31",
@@ -5459,15 +5459,15 @@
    ]
   ],
   "eps_q_yoy": 0.155,
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-26",
   "forward_eps": 16.8929,
-  "forward_pe": 42.072704,
+  "forward_pe": 43.3401,
   "free_cashflow": 1064129600.0,
   "gross_margin": 0.62722,
   "industry": "Diagnostics & Research",
-  "market_cap": 55995760640.0,
+  "market_cap": 57682575360.0,
   "operating_margin": 0.32497,
-  "peg": 4.25,
+  "peg": 4.4,
   "profit_margin": 0.25357,
   "rev_q_prev_yoy": null,
   "rev_q_yoy": 0.0986,
@@ -5479,7 +5479,7 @@
   "sector": "Healthcare",
   "total_revenue": 4662220800.0,
   "trailing_eps": 14.84,
-  "trailing_pe": 47.892857
+  "trailing_pe": 49.33558
  },
  "IEX": {
   "debt_to_equity": 44.301,
