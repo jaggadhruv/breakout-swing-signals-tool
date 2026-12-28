@@ -310,6 +310,13 @@ started to rise back above it (`accumulation.py`, `report_accumulation.py`):
   50-day EMA vs 50-day SMA vs a FALLING 200-day, against random entries with the same
   risk, plus whether the score ranks well (top vs bottom half).
 
+
+**Uptrend-first rule (Dec 28 fix).** A reclaim only counts when the stock was in an established uptrend before the
+correction: up to the recent high, at least 75% of the previous 120 closes above the 200-day, a run-up at least 10%
+above it, at most 3 crossings of the 200-day in 6 months, and the 200-day up at least 2% over 60 sessions (50-EMA:
+55%, 4%, 10 crossings). Stocks that ran up long ago and have been weaving around the line for months no longer
+appear. Each row has a 6-month mini chart (price, 200-day red, 50-EMA blue) so you can check the shape in a glance.
+
 ## Data guard (Dec 17)
 
 Yahoo's last daily row comes in four kinds, and the scan treats them differently:

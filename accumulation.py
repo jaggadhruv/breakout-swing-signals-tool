@@ -36,10 +36,13 @@ import pandas as pd
 
 SETUPS = {
     # key: (average, label, max undercut %, max % above, risk cap %)
-    "sma200": {"label": "200-day SMA", "undercut": 12.0, "above": 6.0, "risk_cap": 15.0},
-    "ema50": {"label": "50-day EMA", "undercut": 8.0, "above": 5.0, "risk_cap": 10.0},
+    "sma200": {"label": "200-day SMA", "undercut": 12.0, "above": 6.0, "risk_cap": 15.0,
+               "prior_window": 120, "prior_above": 0.75, "peak_window": 90, "prior_max_dist": 10.0, "max_crosses": 3},
+    "ema50": {"label": "50-day EMA", "undercut": 8.0, "above": 5.0, "risk_cap": 10.0,
+              "prior_window": 60, "prior_above": 0.55, "peak_window": 60, "prior_max_dist": 4.0, "max_crosses": 10},
 }
-CFG = {"lookback": 15, "min_closes_below": 2, "min_correction": 8.0, "max_run_above": 5, "min_price": 10.0,
+CFG = {"min_slope60": 2.0,     # the 200-day must have risen >= 2% over 60 sessions (not just 'not falling')
+       "lookback": 15, "min_closes_below": 2, "min_correction": 8.0, "max_run_above": 5, "min_price": 10.0,
        "min_dollar_vol": 50e6, "watch_below": 4.0, "order_sessions": 5, "horizon": 63, "cost_pct": 0.10,
        "position_usd": 500.0, "risk_usd": 50.0}
 
@@ -71,7 +74,15 @@ def features(df: pd.DataFrame, spy_close: pd.Series | None = None, cfg: dict = C
     f["vol50"] = v.rolling(50).mean()
     f["dvol50"] = (c * v).rolling(50).mean()
     f["volume"] = v
-    f["hi126"] = h.rolling(126).max()
+    f["hi126"] = h.rolling(90).max()          # the recent high the stock corrected from (~4.5 months); also the target
+    # where that high was: the "before the dip" checks are measured up to this point, so a slow 4-6 week
+    # correction does not count against the uptrend that came before it
+    hv = h.to_numpy(float)
+    peak_pos = np.full(len(hv), -1)
+    if len(hv) >= 90:
+        win = np.lib.stride_tricks.sliding_window_view(np.nan_to_num(hv, nan=-np.inf), 90)
+        peak_pos[89:] = np.arange(len(win)) + win.argmax(axis=1)
+    f["peak_age"] = np.where(peak_pos >= 0, np.arange(len(hv)) - peak_pos, np.nan)
     lb = cfg["lookback"]
     f["dip_low"] = l.rolling(lb).min()
     f["correction"] = (1 - f["dip_low"] / f["hi126"]) * 100
@@ -115,6 +126,17 @@ def features(df: pd.DataFrame, spy_close: pd.Series | None = None, cfg: dict = C
         rv = (v / f["vol50"]).where(first)
         f[f"{k}_reclaim_vol"] = rv.ffill().where(f[f"{k}_run"] > 0)
         f[f"{k}_near10"] = ((c / m - 1).abs() <= 0.03).astype(float).rolling(10).sum()
+        # established uptrend BEFORE the dip (window ending 15 sessions ago): mostly above the average and
+        # clearly extended above it at some point (it ran up, then came back), and not chopping around it
+        pw = SETUPS[k]["prior_window"]
+        dist = (c / m - 1) * 100
+        pa_roll = (~below).astype(float).where(m.notna()).rolling(pw).mean().to_numpy()
+        pm_roll = dist.rolling(SETUPS[k]["peak_window"]).max().to_numpy()
+        ok = peak_pos >= 0
+        f[f"{k}_prior_above"] = np.where(ok, pa_roll[np.clip(peak_pos, 0, None)], np.nan)      # up to the recent high
+        f[f"{k}_prior_max_dist"] = np.where(ok, pm_roll[np.clip(peak_pos, 0, None)], np.nan)   # run-up into that high
+        cross = (below != below.shift(1)).astype(float).where(m.notna() & m.shift(1).notna())
+        f[f"{k}_crosses"] = cross.rolling(120, min_periods=60).sum()
     return f
 
 
@@ -122,6 +144,17 @@ def _trend_ok(r: pd.Series, k: str) -> bool:
     if k == "sma200":
         return bool(r["sma200_slope"] > 0)
     return bool(r["sma200_slope"] > 0 and r["close"] > r["sma200"] and r["ema50"] > r["sma200"] and r["ema50_slope"] > -1.0)
+
+
+def _prior_ok(r: pd.Series, k: str, cfg: dict, extra_cross: int = 0) -> bool:
+    """A pullback in an ESTABLISHED uptrend, not a stock hovering around the line for months:
+    before the dip it closed above the average most of the time, it had run clearly above it,
+    it has not crossed the average back and forth, and the 200-day is rising meaningfully."""
+    s = SETUPS[k]
+    pa, pm, cr, s60 = r.get(f"{k}_prior_above"), r.get(f"{k}_prior_max_dist"), r.get(f"{k}_crosses"), r.get("sma200_slope60")
+    if any(x is None or x != x for x in (pa, pm, cr, s60)):
+        return False
+    return bool(pa >= s["prior_above"] and pm >= s["prior_max_dist"] and cr + extra_cross <= s["max_crosses"] and s60 >= cfg["min_slope60"])
 
 
 def _common_ok(r: pd.Series, k: str, cfg: dict) -> bool:
@@ -136,6 +169,8 @@ def _common_ok(r: pd.Series, k: str, cfg: dict) -> bool:
         if r[f"{k}_undercut"] < -s["undercut"]:
             return False
         if k == "sma200" and r["sma200_below40"] > 30:
+            return False
+        if not _prior_ok(r, k, cfg):
             return False
         return True
     except (KeyError, TypeError):
@@ -156,6 +191,7 @@ def signal_mask(f: pd.DataFrame, k: str, cfg: dict = CFG, falling200: bool = Fal
     hit with signal() so live and backtest logic cannot drift apart)."""
     s = SETUPS[k]
     slope_ok = (f["sma200_slope"] <= 0) if falling200 else (f["sma200_slope"] > 0)
+    slope60 = f["sma200_slope60"] if not falling200 else f["sma200_slope60"].clip(lower=cfg["min_slope60"])
     trend = slope_ok if k == "sma200" else (slope_ok & (f["close"] > f["sma200"]) & (f["ema50"] > f["sma200"])
                                             & (f["ema50_slope"] > -1.0))
     m = ((f["close"] >= cfg["min_price"]) & (f["dvol50"] >= cfg["min_dollar_vol"]) & trend
@@ -164,6 +200,8 @@ def signal_mask(f: pd.DataFrame, k: str, cfg: dict = CFG, falling200: bool = Fal
          & (f[f"{k}_dist"] <= s["above"]) & f["rising"])
     if k == "sma200":
         m &= f["sma200_below40"] <= 30
+    m &= ((f[f"{k}_prior_above"] >= s["prior_above"]) & (f[f"{k}_prior_max_dist"] >= s["prior_max_dist"])
+          & (f[f"{k}_crosses"] <= s["max_crosses"]) & (slope60 >= cfg["min_slope60"]))
     return m.fillna(False)
 
 
@@ -177,7 +215,8 @@ def approaching(r: pd.Series, k: str, cfg: dict = CFG) -> bool:
     else:
         base_ok = r["close"] >= cfg["min_price"] and r["dvol50"] >= cfg["min_dollar_vol"] and r["sma200_slope"] > 0
     return bool(base_ok and r[f"{k}_run"] == 0 and -cfg["watch_below"] <= r[f"{k}_dist"] < 0 and r["rising"]
-                and r[f"{k}_undercut"] >= -SETUPS[k]["undercut"] and r["correction"] >= cfg["min_correction"])
+                and r[f"{k}_undercut"] >= -SETUPS[k]["undercut"] and r["correction"] >= cfg["min_correction"]
+                and _prior_ok(r, k, cfg, extra_cross=1))   # the reclaim itself would add a crossing
 
 
 def plan(r: pd.Series, k: str, cfg: dict = CFG) -> dict:
@@ -277,7 +316,7 @@ def reasons(r: pd.Series, k: str) -> list[str]:
     lab = SETUPS[k]["label"]
     slope = r["sma200_slope"] if k == "sma200" else r["ema50_slope"]
     out = [f"{lab} {'rising' if slope > 0.3 else 'flat' if slope > -0.3 else 'falling'} ({slope:+.1f}% in 20 sessions)",
-           f"pulled back {r['correction']:.0f}% from the 6-month high; {int(r[f'{k}_below15'])} closes below the {lab} "
+           f"pulled back {r['correction']:.0f}% from its recent high; {int(r[f'{k}_below15'])} closes below the {lab} "
            f"(deepest {r[f'{k}_undercut']:.1f}%)"]
     if r[f"{k}_run"] > 0:
         rv = r.get(f"{k}_reclaim_vol")
@@ -285,6 +324,10 @@ def reasons(r: pd.Series, k: str) -> list[str]:
                    + (f", reclaim day volume {rv:.1f}× average" if rv == rv and rv is not None else ""))
     else:
         out.append(f"{abs(r[f'{k}_dist']):.1f}% below it, turning up (close above a rising 10-day EMA)")
+    pa, pm, cr = _v(r.get(f"{k}_prior_above")), _v(r.get(f"{k}_prior_max_dist")), _v(r.get(f"{k}_crosses"))
+    if pa == pa and pm == pm:
+        out.append(f"before the dip: {pa * 100:.0f}% of closes above the {lab}, ran up to +{pm:.0f}% above it; "
+                   f"{int(cr) if cr == cr else '?'} crossings of it in 6 months")
     fr, fa = _v(r.get("frac_200_rising")), _v(r.get("frac_above200"))
     if fr == fr and fa == fa:
         out.append(f"uptrend: 200-day rising {fr * 100:.0f}% of the last 6 months; {fa * 100:.0f}% of the past year above it")
@@ -312,7 +355,7 @@ def scan(price_cache: dict, spy: pd.DataFrame, tickers: list[str], cfg: dict = C
         df = price_cache.get(t)
         if df is None or len(df) < 260:
             continue
-        f = features(df.iloc[-320:], sp, cfg)
+        f = features(df.iloc[-480:], sp, cfg)   # 200-day + 120-session prior window + ~90 sessions since the high
         r = f.iloc[-1]
         for k in SETUPS:
             kind = "reclaim" if signal(r, k, cfg) else "approaching" if approaching(r, k, cfg) else None
@@ -325,7 +368,10 @@ def scan(price_cache: dict, spy: pd.DataFrame, tickers: list[str], cfg: dict = C
                                  "dist_pct": round(float(r[f"{k}_dist"]), 1), "correction": round(float(r["correction"]), 1),
                                  "quality": sc, "penalty": pen, "penalty_why": pen_why, "trend_label": label,
                                  "score": round(max(0.0, sc - pen), 1), "parts": parts, "reasons": reasons(r, k), "plan": pl,
-                                 "prior_high": round(float(r["hi126"]), 2)})
+                                 "prior_high": round(float(r["hi126"]), 2),
+                                 "chart": {"close": [round(float(x), 2) for x in f["close"].iloc[-126:]],
+                                           "sma200": [None if x != x else round(float(x), 2) for x in f["sma200"].iloc[-126:]],
+                                           "ema50": [None if x != x else round(float(x), 2) for x in f["ema50"].iloc[-126:]]}})
     for k in out:
         for kind in out[k]:
             out[k][kind].sort(key=lambda x: -x["score"])
@@ -442,7 +488,8 @@ def backtest(price_cache: dict, spy: pd.DataFrame, tickers: list[str], cfg: dict
                     if not (r["sma200_slope"] <= 0 and r["sma200"] == r["sma200"]):
                         continue
                     r2 = r.copy()
-                    r2["sma200_slope"] = 1.0         # bypass the rising rule only
+                    r2["sma200_slope"] = 1.0         # bypass the rising rules only
+                    r2["sma200_slope60"] = max(float(r2["sma200_slope60"]), cfg["min_slope60"])
                     ok = signal(r2, k, cfg)
                 else:
                     ok = signal(r, k, cfg)

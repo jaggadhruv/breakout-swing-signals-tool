@@ -54,7 +54,30 @@ def _legend() -> str:
             f'<div style="margin-top:6px"><b>Trend label and penalty:</b> {labs} &nbsp;Score = quality − downtrend penalty (up to −30): '
             f'50-day below the 200-day −10, lower highs over 6 months −10, most of the last 60 closes under the 200-day −5, and for '
             f'the 50-EMA setup a falling 50-day −5 (a falling 50-day is normal when a stock corrects to its 200-day). '
-            f'0 = uptrend pullback, 1-14 = weakening, 15+ = downtrend bounce (listed separately, not ranked).</div></div>')
+            f'0 = uptrend pullback, 1-14 = weakening, 15+ = downtrend bounce (listed separately, not ranked).</div>'
+            f'<div style="margin-top:6px"><b>Mini chart</b> under each ticker: the last 6 months. '
+            f'<span style="color:#111827;font-weight:700">━ price</span> · <span style="color:#C0392B;font-weight:700">━ 200-day SMA</span> · '
+            f'<span style="color:#2E86C1;font-weight:700">━ 50-day EMA</span>. A real accumulation setup shows price well above a rising red line, '
+            f'one dip to or under it, and a turn back up, not months of price weaving around the line.</div></div>')
+
+
+def _chart(ch, w: int = 170, h: int = 54) -> str:
+    """6-month mini chart: close (dark), 200-day SMA (red), 50-day EMA (blue)."""
+    if not ch or not ch.get("close"):
+        return ""
+    series = [ch["close"], ch.get("sma200") or [], ch.get("ema50") or []]
+    vals = [v for s_ in series for v in s_ if v is not None]
+    lo, hi = min(vals), max(vals)
+    span = (hi - lo) or 1.0
+    n = len(ch["close"])
+
+    def line(s_, col, wd):
+        pts = " ".join(f"{i * (w - 2) / max(n - 1, 1) + 1:.1f},{h - 2 - (v - lo) / span * (h - 4):.1f}"
+                       for i, v in enumerate(s_) if v is not None)
+        return f'<polyline fill="none" stroke="{col}" stroke-width="{wd}" points="{pts}"/>' if pts else ""
+    return (f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" style="display:block;margin-top:4px;background:#FAFAFA;'
+            f'border:1px solid #E5E7EB;border-radius:3px">{line(series[1], "#C0392B", 1.4)}{line(series[2], "#2E86C1", 1.2)}'
+            f'{line(series[0], "#111827", 1.3)}</svg>')
 
 
 def _label(r: dict) -> str:
@@ -83,7 +106,7 @@ def _rows(rows: list[dict], k: str, reclaim: bool) -> str:
                  f'<span class="solid-no">✗ {escape((r.get("solid_why") or ["not solid"])[0])}</span>')
         out.append(
             f'<tr><td class="num mono">{i}</td><td class="tk"><b>{escape(r["ticker"])}</b><br><span class="dim" style="font-size:11px">'
-            f'{escape(r.get("industry") or r.get("sector") or "")}</span></td>'
+            f'{escape(r.get("industry") or r.get("sector") or "")}</span>{_chart(r.get("chart"))}</td>'
             f'<td class="num mono"><b>{r["score"]:.0f}</b>{_bar(r["parts"])}{_label(r)}</td>'
             f'<td class="num mono">{r["close"]:.2f}<br><span class="dim">{r["dist_pct"]:+.1f}% vs {r["ma"]:.2f}</span></td>'
             f'<td class="num mono">−{r["correction"]:.0f}%<br><span class="dim">from {r["prior_high"]:.2f}</span></td>'
@@ -157,7 +180,7 @@ def _evidence(bt: dict | None) -> str:
              f'verdict passed.</p>') if better else ""
     return (bline + tbl + f'<div class="ev-grid" style="margin-top:10px">{"".join(cards)}</div>'
             + f'<p class="caveat">Every reclaim in the price history of your {bt.get("tickers")} stocks, point-in-time, entered with the buy-stop, exited at the stop '
-              f'under the dip, the prior 6-month high, or after {bt.get("horizon")} sessions; 0.1% cost per side. "Random, same risk" = random '
+              f'under the dip, the recent high, or after {bt.get("horizon")} sessions; 0.1% cost per side. "Random, same risk" = random '
               f'entries in stocks above a rising 200-day with the same stop and target distances. The 50-day SMA and falling-200-day rows '
               f'answer "is the EMA better than the SMA" and "does the rising rule matter". Survivorship bias: the list is today\'s stocks.</p>')
 
@@ -190,7 +213,7 @@ def render(*, date_str: str, generated_at_utc: str, acc: dict, backtest: dict | 
   {report._render_market((acc or {}).get("market"), link=False)}
 
   <div class="acc-box"><div class="hd">Which moving average is better for accumulation?</div><div class="bd">
-  <p><b>The 200-day SMA</b> is the long-term trend that institutions watch. A stock that corrects below a <i>rising</i> 200-day and climbs back
+  <p><b>The 200-day SMA</b> is the long-term trend that institutions watch. A stock in an established uptrend that corrects below a <i>rising</i> 200-day and climbs back
   above it is often being bought by long-term holders: a classic accumulation point for positions held for months. The trade-off: the dip is
   usually deep, so the stop under it is wide (up to 15%), and the strongest leaders rarely come back to it at all.</p>
   <p><b>The 50-day EMA</b> is the intermediate trend. In a stock whose 200-day is still rising, a dip under the 50-EMA and a reclaim is a
@@ -225,14 +248,18 @@ def render(*, date_str: str, generated_at_utc: str, acc: dict, backtest: dict | 
   <div class="panel-body" style="font-size:13px;line-height:1.55">
   <p><b>Trend still up.</b> 200-day: the 200-day SMA itself rising over 20 sessions. 50-EMA: close above a rising 200-day, the 50-EMA above the
   200-day and not falling more than 1% in 20 sessions.</p>
+  <p><b>An established uptrend before the dip.</b> In the 120 sessions up to the recent high (where the correction started) at least 75% of
+  closes were above the 200-day (50-EMA: 55% of 60), and in the run-up into that high the stock was at least 10% above it (50-EMA: 4%). At most 3
+  crossings of the 200-day in 6 months (the 50-EMA is crossed more often by nature: at most 10), and the 200-day must have risen at least 2% over 60 sessions. This keeps out stocks that
+  ran up long ago and have been hovering around the line for months.</p>
   <p><b>A real correction below the average.</b> At least 2 closes below it in the last 15 sessions, after a pullback of at least 8% from the
-  6-month high. <b>Not broken:</b> no low more than 12% (200-day) / 8% (50-EMA) under the average, and for the 200-day no more than 30 of the
+  recent high (the last ~4½ months). <b>Not broken:</b> no low more than 12% (200-day) / 8% (50-EMA) under the average, and for the 200-day no more than 30 of the
   last 40 closes below it.</p>
   <p><b>Reclaimed and turning up.</b> Back above the average within the last 5 sessions (one week, so your weekend review sees
   every reclaim of the week), at most 6% / 5% above it (no chasing), close above a rising
   10-day EMA. Liquid: price ≥ $10 and ≥ $50M traded a day.</p>
   <p><b>Order.</b> Buy-stop just above the latest high, valid 5 sessions; stop under the low of the dip (capped at 15% / 10%); first target the
-  6-month high it corrected from; size so the stop costs ≤ $50. Financially solid stocks (cap ≥ $1B, positive FCF, margin and EPS, debt/equity
+  recent high it corrected from; size so the stop costs ≤ $50. Financially solid stocks (cap ≥ $1B, positive FCF, margin and EPS, debt/equity
   ≤ 200%) are ranked first; the rest are listed separately because accumulation only makes sense in companies worth owning.</p>
   <p><b>Technical-quality score (ranking):</b> long-term uptrend (20: the 200-day rising most of the last 6 months, its 3-month slope, most of
   the past year above it), consolidation at the average (15: tight 10-day range, contracting daily range, time within 3% of the average), higher

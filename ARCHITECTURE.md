@@ -983,3 +983,13 @@ not dividend-adjusted, fundamentals not point-in-time (positional backtest is pr
   `contraction`, `low5`, `prior_low`, `lower_highs`, `<avg>_near10`. Backtest adds
   `by_label`. The falling-50-day penalty applies to the 50-EMA setup only (a falling
   50-day is normal in a correction to the 200-day).
+- Dec 28 (fix, "stocks that ran up long ago and hovered around the 200-day kept appearing"): a test stock that
+  rallied and then chopped around a flat-ish 200-day for 6 months produced 15 "reclaims". Added to `signal`,
+  `signal_mask` and `approaching` (`_prior_ok`), all measured up to the recent high (`peak_age`, the 90-session
+  high where the correction started): `{k}_prior_above` (share of closes above the average over the 120 sessions
+  up to that high; 200-day ≥ 75%, 50-EMA ≥ 55% of 60), `{k}_prior_max_dist` (run-up into that high; ≥ 10% / ≥ 4%
+  above), `{k}_crosses` (crossings of the average in 120 sessions; ≤ 3 / ≤ 10; approaching counts the reclaim's
+  own crossing) and `sma200_slope60 ≥ 2%`. `hi126` is now the 90-session high (the high the stock corrected from,
+  also the target). `scan()` slices 480 rows (was 320, too short for the new windows). Each row carries a 6-month
+  `chart` (close, 200-day, 50-EMA) drawn as an SVG mini chart. Tests: chop → 0 signals; clean reclaims still
+  signal through `scan()`. BACKTEST_VERSION 6.

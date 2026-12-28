@@ -125,6 +125,33 @@ check("a barely-rising, short uptrend scores low on long-term uptrend", weak_tre
 hl_no = acc.score(pd.Series({**base_row, "low5": 94.2, "prior_low": 96.0}), "sma200", {"r_to_target": 3.0})[1]
 check("higher lows: lifting off the dip and above the previous low = 10; neither = 0", tight["Higher lows"] == 10 and hl_no["Higher lows"] == 0)
 
+# ---- regression (Dec 28): a stock that ran up months ago and then hovered around its 200-day must NOT keep appearing
+up_ = 60 * np.exp(np.linspace(0, 0.6, 300))
+tt_ = np.arange(140)
+chop_ = up_[-1] * 0.88 * (1 + 0.045 * np.sin(tt_ / 7.0)) * np.exp(np.linspace(0, 0.03, 140))
+fch = acc.features(make(np.r_[up_, chop_], random_range=True))
+mch = acc.signal_mask(fch, "sma200").to_numpy()
+starts = [i for i in np.flatnonzero(mch) if fch["sma200_run"].iat[i] == 1]
+check("months of chop around the 200-day: at most the FIRST pullback after the run-up, nothing in the last 90 sessions",
+      len(starts) <= 1 and not mch[-90:].any(), [len(fch) - 1 - i for i in np.flatnonzero(mch)])
+check("chop: not on the approaching list either", not any(acc.approaching(fch.iloc[i], "sma200") for i in range(len(fch) - 90, len(fch))))
+
+# live scan() must see enough history for the uptrend-before-the-dip checks (regression: a 320-row slice hid every 200-day reclaim)
+_hits = 0
+for _sd in range(12):
+    _r = np.random.default_rng(_sd)
+    _up = 40 * np.exp(np.cumsum(_r.normal(0.0012, 0.009, 1220)))
+    _ref = pd.Series(_up).rolling(200).mean().iloc[-1]
+    _p = np.r_[_up, np.linspace(_up[-1], _ref * 0.95, 24), _ref * 0.95 * (1 + 0.004 * np.sin(np.arange(8))), np.linspace(_ref * 0.95, _ref * 1.03, 8)]
+    _df = make(_p, random_range=True)
+    _f = acc.features(_df)
+    if bool(acc.signal_mask(_f, "sma200").iloc[-1]):
+        _spy = make(400 * np.exp(np.linspace(0, 0.3, len(_df))))
+        _v = acc.scan({"T": _df}, _spy, ["T"])
+        _hits += 1
+        check(f"scan() agrees with the mask on a clean 200-day reclaim (seed {_sd})", len(_v["sma200"]["reclaim"]) == 1)
+check("at least two clean 200-day reclaims exercised through scan()", _hits >= 2, _hits)
+
 # simulator
 g = f.copy()
 pl = {"entry": 100.0, "stop": 90.0, "target": 130.0, "expiry_sessions": 5}
