@@ -289,6 +289,27 @@ For personal research. All signals require your own judgment. Backtest before
 sizing up. The scoring rubric is opinionated and unbacktested — treat the
 score as a heuristic ranking, not a probability.
 
+## Accumulation zones page (Dec 28): `accumulation.html`
+
+Stocks in a rising trend that corrected below their **200-day SMA** or **50-day EMA** and
+started to rise back above it (`accumulation.py`, `report_accumulation.py`):
+- trend still up (200-day rising; for the 50-EMA also close > rising 200-day, 50-EMA >
+  200-day), a real correction (>= 8% from the 6-month high, >= 2 closes below the
+  average), not broken (undercut <= 12% / 8%), reclaimed within the last week, not more
+  than 6% / 5% above it, and turning up (close above a rising 10-day EMA);
+- ranked by a 0-100 technical-quality score: long-term uptrend (20), consolidation at the
+  average (15), higher lows (10), shakeout (10), reclaim power (10), accumulation volume
+  (10), strength vs SPY (10), room to target (10), not extended (5); minus a downtrend
+  penalty up to -30 (death cross, lower highs, mostly under the 200-day, and for the
+  50-EMA a falling 50-day). Labels: UPTREND PULLBACK / WEAKENING / DOWNTREND BOUNCE
+  (downtrend bounces listed separately, never ranked). Financially solid stocks first;
+- an order per stock: buy-stop above the latest high, stop under the dip (cap 15% / 10%),
+  target the 6-month high (2R if that is under 1R away), size so the stop costs <= $50;
+- "approaching from below" alert lists;
+- a weekly backtest on your stocks that answers "which average is better": 200-day SMA vs
+  50-day EMA vs 50-day SMA vs a FALLING 200-day, against random entries with the same
+  risk, plus whether the score ranks well (top vs bottom half).
+
 ## Data guard (Dec 17)
 
 Yahoo's last daily row comes in four kinds, and the scan treats them differently:
@@ -303,6 +324,7 @@ it, the report says "this report is a session behind" and the download is retrie
 ## Tests
 
 ```bash
+python tests/test_accumulation.py .   # 200-day / 50-EMA reclaims, plan, simulator, no edge on martingale prices
 python tests/test_data_guard.py .     # last-bar cleaning, holidays, "session behind" detection
 python tests/test_rules.py .          # fills, stops, partials, trailing, time exits, costs, switch, positional rules
 python tests/test_no_lookahead.py .   # live signals == backtest signals on the same day

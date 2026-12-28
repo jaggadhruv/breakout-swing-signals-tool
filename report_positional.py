@@ -279,7 +279,7 @@ def render(*, date_str: str, generated_at_utc: str, pos: dict, backtest: dict | 
       <div>
         <h1 class="title">Positional Strategy</h1>
         <div class="title-sub">Financially solid companies at a reasonable price, in an uptrend, held 3-12 months.
-        <a href="{escape(back_href)}">← Swing page</a></div>
+        <a href="{escape(back_href)}">← Swing page</a> · <a href="accumulation.html">Accumulation zones (200-day / 50-EMA) →</a></div>
       </div>
       <div class="date-block">
         <div class="date-primary">{escape(date_str)}</div>

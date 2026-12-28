@@ -43,6 +43,8 @@ import positional
 import backtest
 import market
 import groups
+import accumulation
+import report_accumulation
 
 
 # ============================================================================
@@ -79,7 +81,7 @@ MAX_PER_INDUSTRY         = 1      # e.g. not two "Software - Infrastructure" nam
 PLAN_PER_SETUP           = 5      # at most 5 ideas per setup in the Action Plan list
 BACKTEST_PATH            = Path("data/backtest_results.json")
 BACKTEST_MAX_AGE_DAYS    = 7      # rerun weekly (or at once when a rule changes)
-BACKTEST_VERSION         = 4
+BACKTEST_VERSION         = 5
 STRATEGY_LOG_PATH        = Path("data/strategy_log.json")   # forward record of every live signal
 STRATEGY_LOG_DAYS        = 180
 EPS_SNAPSHOTS_PATH       = Path("data/eps_snapshots.json")   # forward-EPS history we record ourselves
@@ -87,6 +89,7 @@ EST_CUT_PCT              = 3.0    # story check: forward EPS estimate cut > 3% v
 EST_CUT_MIN_AGE_DAYS     = 21
 POSITIONAL_STATE_PATH    = Path("data/positional_portfolio.json")
 POSITIONAL_PAGE          = Path("positional.html")
+ACCUMULATION_PAGE        = Path("accumulation.html")
 POSITIONAL_MIN_COVERAGE  = 0.80   # model portfolio waits until 80% of names have fundamentals
 
 # Recent-quality section: rolling 1-week archive of past signals (same rollover
@@ -2866,7 +2869,8 @@ def load_backtest(price_cache: dict, spy: pd.DataFrame, qqq: pd.DataFrame | None
     """Backtest results, recomputed once a week (or when the rules change) so the
     verdict that gates the Action Plan does not flip from day to day."""
     cached = load_json(BACKTEST_PATH, {})
-    sig = json.dumps({"swing": swing.CFG, "pos": positional.CFG, "gate": backtest.GATE, "v": BACKTEST_VERSION},
+    sig = json.dumps({"swing": swing.CFG, "pos": positional.CFG, "gate": backtest.GATE, "acc": accumulation.CFG,
+                      "acc_setups": accumulation.SETUPS, "v": BACKTEST_VERSION},
                      sort_keys=True, default=str)
     try:
         age = (datetime.strptime(today_str, "%Y-%m-%d") - datetime.strptime(cached.get("run_date", "1900-01-01"), "%Y-%m-%d")).days
@@ -2889,7 +2893,11 @@ def load_backtest(price_cache: dict, spy: pd.DataFrame, qqq: pd.DataFrame | None
         mh = backtest.run_ma_health(price_cache, spy, tickers, swing.CFG["min_dollar_vol"])
     except Exception as e:
         mh = {"error": f"{type(e).__name__}: {e}"}
-    res = {"run_date": today_str, "config": sig, "swing": sw, "positional": po, "ma_health": mh,
+    try:
+        ac = accumulation.backtest(price_cache, spy, tickers)
+    except Exception as e:
+        ac = {"error": f"{type(e).__name__}: {e}"}
+    res = {"run_date": today_str, "config": sig, "swing": sw, "positional": po, "ma_health": mh, "accumulation": ac,
            "seconds": round(time.time() - t0, 1)}
     write_json(BACKTEST_PATH, res)
     for k, b in (sw.get("strategies") or {}).items():
@@ -3214,6 +3222,37 @@ def build_strategy_plan(strat: dict, price_cache: dict, liquidity_info: dict, el
 
 
 # ---------------- positional strategy (own page) ----------------
+
+def run_accumulation(price_cache: dict, illiquid: set, spy: pd.DataFrame, strat: dict, pos: dict,
+                     fundamentals: dict) -> dict:
+    """Today's reclaims and near-reclaims, with sector, relative strength and quality.
+    Financially solid stocks are ranked first; the rest are listed separately."""
+    tickers = sorted(t for t in price_cache if t not in illiquid)
+    try:
+        view = accumulation.scan(price_cache, spy, tickers)
+    except Exception as e:
+        log(f"Accumulation scan failed: {type(e).__name__}: {e}")
+        return {"error": str(e)}
+    rs = {r["ticker"]: r for r in strat["today"]["universe"]}
+    rank = {r["ticker"]: r for r in pos.get("ranking", [])}
+    solid_cfg = dict(positional.CFG, min_mcap=swing.CFG["min_mcap"])
+    for k in view:
+        for kind in view[k]:
+            for r in view[k][kind]:
+                t = r["ticker"]
+                sec, ind = strat["info"].get(t, ("", ""))
+                r["sector"], r["industry"] = sec, ind
+                r["rs_pct"] = (rs.get(t) or {}).get("rs_pct")
+                q = rank.get(t) or {}
+                r["q"], r["v"], r["m"] = q.get("q"), q.get("v"), q.get("m")
+                fv = positional.fundamentals_view(fundamentals.get(t), None)
+                probs = positional.solid_problems(fv, solid_cfg) if fv else ["no fundamentals yet"]
+                r["solid"], r["solid_why"] = not probs, probs[:1]
+    n = {k: {kind: len(v) for kind, v in view[k].items()} for k in view}
+    log(f"Accumulation: 200-day reclaims {n['sma200']['reclaim']} (+{n['sma200']['approaching']} approaching), "
+        f"50-EMA reclaims {n['ema50']['reclaim']} (+{n['ema50']['approaching']} approaching).")
+    return {"view": view, "market": strat.get("market"), "n_liquid": len(tickers)}
+
 
 def run_positional(price_cache: dict, illiquid: set, fundamentals: dict, spy: pd.DataFrame,
                    today_str: str, eps_snaps: dict | None = None) -> dict:
@@ -5285,6 +5324,9 @@ def main() -> None:
     pos = run_positional(price_cache, illiquid, fundamentals, spy, today_str, eps_snaps=eps_snaps)
     pos["market"] = strat.get("market")
 
+    # ---- Accumulation zones: reclaims of a rising 200-day SMA / 50-day EMA (own page) ----
+    acc = run_accumulation(price_cache, illiquid, spy, strat, pos, fundamentals)
+
     html = report.render(
         date_str=today_str,
         generated_at_utc=generated_at,
@@ -5355,6 +5397,11 @@ def main() -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page, encoding="utf-8")
     log(f"Wrote {POSITIONAL_PAGE} and {REPORTS_DIR / 'positional.html'}")
+    for path, back in ((ACCUMULATION_PAGE, "index.html"), (REPORTS_DIR / "accumulation.html", f"{today_str}.html")):
+        page = report_accumulation.render(date_str=today_str, generated_at_utc=generated_at, acc=acc,
+                                          backtest=(strat["backtest"] or {}).get("accumulation"), back_href=back)
+        path.write_text(page, encoding="utf-8")
+    log(f"Wrote {ACCUMULATION_PAGE} and {REPORTS_DIR / 'accumulation.html'}")
 
     # Regenerate root index.html so GitHub Pages has a landing page
     log("Updating index.html for site landing...")

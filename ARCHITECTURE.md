@@ -958,3 +958,28 @@ not dividend-adjusted, fundamentals not point-in-time (positional backtest is pr
   `uncovered_industries`. Report: `_chips`, `_CHIP_LEGEND`, new `.lc` chip styles (the old
   `.cf2` chips shaded whole rows lavender).
 - Positional: `HEALTH_PARTS`, `_health_bar` (fixed slots per part), `_health_legend`.
+
+
+### 11f. Dec 28: accumulation zones page
+
+- `accumulation.py` (pure): `features` (point-in-time; per average: closes below in 15
+  sessions, undercut, run above, distance, reclaim-day volume), `signal` / `signal_mask`
+  (vectorised pre-filter, re-checked row by row), `approaching`, `plan`, `score`,
+  `reasons`, `scan`, `_simulate`, `backtest` (rising 200 SMA, 50 EMA, 50 SMA variant,
+  falling 200 SMA; random baseline with the same risk / target multiple; score split).
+- `daily_scan.run_accumulation` (sector, RS, quality, financially-solid flag);
+  backtest stored under `accumulation` in `data/backtest_results.json` (version 5).
+- `report_accumulation.render` -> `accumulation.html` (root + reports/); links from the
+  swing masthead, the market banner and the positional page; workflow commits it.
+- Validation: true martingale prices -> centred on zero, 0 of 24 passes; a planted
+  dips-get-bought edge -> 200-day reclaim passes (+0.59R vs +0.18R random). Note: synthetic
+  data with fixed intraday ranges produced a fake +0.23R edge (stops under recent lows
+  interact with the fixed offsets); tests use random ranges.
+- `tests/e2e_simulation.py`: full daily_scan run on synthetic Yahoo data and a fake clock.
+
+- Dec 28 (later): `accumulation.score` rebuilt around technical quality (9 parts) and
+  `downtrend_penalty(r, k)` with `TREND_LABELS`; features `sma50`, `sma50_slope`,
+  `sma200_slope60`, `frac_200_rising`, `frac_above200`, `below200_60`, `range10`,
+  `contraction`, `low5`, `prior_low`, `lower_highs`, `<avg>_near10`. Backtest adds
+  `by_label`. The falling-50-day penalty applies to the 50-EMA setup only (a falling
+  50-day is normal in a correction to the 200-day).

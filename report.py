@@ -3512,7 +3512,8 @@ def _render_market(m: dict | None, link: bool = True) -> str:
     what = {"BULLISH": "Full exposure: take every valid breakout.", "CONSTRUCTIVE": "Most setups work: 3 positions.",
             "NEUTRAL": "Mixed: 2 positions, only the best setups.", "CAUTIOUS": "Weak market: 1 position at most.",
             "BEARISH": "Stay in cash: no new swing trades."}[lab]
-    nav = '<div style="margin-left:auto"><a class="navlink" href="positional.html">Positional page →</a></div>' if link else ""
+    nav = ('<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="navlink" href="positional.html">Positional page →</a>'
+           '<a class="navlink" href="accumulation.html">Accumulation zones →</a></div>') if link else ""
     return f"""
 <section class="mk {lab.lower()}" id="market-score">
   <div class="mk-top">
@@ -4303,7 +4304,8 @@ def render(
     <div class="masthead-top">
       <div>
         <h1 class="title">Swing Scan</h1>
-        <div class="title-sub">Momentum leaders in a healthy market, tested on your own universe. <a href="positional.html">Positional strategy →</a></div>
+        <div class="title-sub">Momentum leaders in a healthy market, tested on your own universe. <a href="positional.html">Positional strategy →</a>
+        · <a href="accumulation.html">Accumulation zones (200-day / 50-EMA) →</a></div>
       </div>
       <div class="date-block">
         <div class="date-primary">{escape(date_str)}</div>
@@ -4362,7 +4364,7 @@ def render_index(reports_dir: Path, latest: dict | None = None) -> str:
     # Discover all report files, newest first
     if reports_dir.exists():
         report_files = sorted(
-            [p for p in reports_dir.glob("*.html") if p.stem not in ("index", "positional")],
+            [p for p in reports_dir.glob("*.html") if p.stem not in ("index", "positional", "accumulation")],
             key=lambda p: p.stem,
             reverse=True,
         )
