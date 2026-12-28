@@ -1,7 +1,7 @@
 {
-  "refreshed_at": "2026-12-26T02:06:55.181028+00:00",
+  "refreshed_at": "2026-12-28T12:06:02.835288+00:00",
   "universe_source": "manual CSV: input/manual_universe.csv",
-  "eligible_count": 243,
+  "eligible_count": 262,
   "eligible": [
     {
       "ticker": "AAPL",
@@ -1458,6 +1458,120 @@
     {
       "ticker": "ZM",
       "name": "ZM",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "ICE",
+      "name": "ICE",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "FIX",
+      "name": "FIX",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "EME",
+      "name": "EME",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "MANH",
+      "name": "MANH",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "STX",
+      "name": "STX",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "NTES",
+      "name": "NTES",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "NEM",
+      "name": "NEM",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "CEG",
+      "name": "CEG",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "TEL",
+      "name": "TEL",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "NTAP",
+      "name": "NTAP",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "URI",
+      "name": "URI",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "COF",
+      "name": "COF",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "APH",
+      "name": "APH",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "DELL",
+      "name": "DELL",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "SN",
+      "name": "SN",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "CAH",
+      "name": "CAH",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "GWW",
+      "name": "GWW",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "MAR",
+      "name": "MAR",
+      "sector": "Unknown",
+      "piotroski_f_score": null
+    },
+    {
+      "ticker": "ALAB",
+      "name": "ALAB",
       "sector": "Unknown",
       "piotroski_f_score": null
     }

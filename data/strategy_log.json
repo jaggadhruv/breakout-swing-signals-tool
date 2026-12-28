@@ -1664,6 +1664,31 @@
    "fill_px": null,
    "exit_px": null,
    "r_open": null
+  },
+  {
+   "kind": "breakout",
+   "ticker": "CAH",
+   "date": "2026-12-24",
+   "plan": {
+    "entry_type": "buy_stop",
+    "entry": 279.68,
+    "limit": 283.88,
+    "stop": 258.98,
+    "tp1": 321.08,
+    "tp2": null,
+    "risk_pct": 7.4,
+    "expiry_sessions": 5,
+    "base_depth": 6.8,
+    "pivot": 279.4,
+    "from_pivot_pct": 0.2
+   },
+   "rs_pct": 85.0,
+   "status": "Pending",
+   "r": null,
+   "held": 0,
+   "fill_px": null,
+   "exit_px": null,
+   "r_open": null
   }
  ]
 }

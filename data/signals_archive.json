@@ -1,32 +1,3 @@
 {
-  "signals": [
-    {
-      "date": "2026-12-19",
-      "ticker": "CSCO",
-      "name": "CSCO",
-      "sector": "Unknown",
-      "score": 93.3,
-      "pattern_labels": [
-        "55D High",
-        "Resistance Break"
-      ],
-      "entry": 125.22,
-      "stop": 115.78,
-      "tp1": 144.11,
-      "tp2": 153.55,
-      "piotroski": null,
-      "days_on_report": 3,
-      "volume_multiple": 1.73,
-      "plan": {
-        "entry": 125.22,
-        "stop": 115.78,
-        "tp1": 144.11,
-        "tp2": 153.55,
-        "entry_type": "buy_limit",
-        "risk_pct": 7.54,
-        "expiry_sessions": 5
-      },
-      "shown": true
-    }
-  ]
+  "signals": []
 }
