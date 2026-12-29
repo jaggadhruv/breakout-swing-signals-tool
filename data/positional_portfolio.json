@@ -1,0 +1,140 @@
+{
+ "version": 1,
+ "started": "2026-12-29",
+ "capital": 3333.3,
+ "cash": 0.0,
+ "holdings": [
+  {
+   "ticker": "PAYC",
+   "entry_date": "2026-12-29",
+   "entry_px": 248.78,
+   "shares": 1.3385,
+   "stop": 211.46,
+   "last_px": 248.77999877929688
+  },
+  {
+   "ticker": "EOG",
+   "entry_date": "2026-12-29",
+   "entry_px": 148.39,
+   "shares": 2.2441,
+   "stop": 126.13,
+   "last_px": 148.38999938964844
+  },
+  {
+   "ticker": "VLO",
+   "entry_date": "2026-12-29",
+   "entry_px": 366.07,
+   "shares": 0.9097,
+   "stop": 311.16,
+   "last_px": 366.07000732421875
+  },
+  {
+   "ticker": "ABBV",
+   "entry_date": "2026-12-29",
+   "entry_px": 293.21,
+   "shares": 1.1357,
+   "stop": 249.23,
+   "last_px": 293.2099914550781
+  },
+  {
+   "ticker": "TRV",
+   "entry_date": "2026-12-29",
+   "entry_px": 386.66,
+   "shares": 0.8612,
+   "stop": 328.66,
+   "last_px": 386.6600036621094
+  },
+  {
+   "ticker": "PTC",
+   "entry_date": "2026-12-29",
+   "entry_px": 196.95,
+   "shares": 1.6908,
+   "stop": 167.41,
+   "last_px": 196.9499969482422
+  },
+  {
+   "ticker": "MRK",
+   "entry_date": "2026-12-29",
+   "entry_px": 138.22,
+   "shares": 2.4092,
+   "stop": 117.49,
+   "last_px": 138.22000122070312
+  },
+  {
+   "ticker": "PCTY",
+   "entry_date": "2026-12-29",
+   "entry_px": 181.01,
+   "shares": 1.8397,
+   "stop": 153.86,
+   "last_px": 181.00999450683594
+  },
+  {
+   "ticker": "MANH",
+   "entry_date": "2026-12-29",
+   "entry_px": 231.37,
+   "shares": 1.4392,
+   "stop": 196.66,
+   "last_px": 231.3699951171875
+  },
+  {
+   "ticker": "FDS",
+   "entry_date": "2026-12-29",
+   "entry_px": 312.78,
+   "shares": 1.0646,
+   "stop": 265.86,
+   "last_px": 312.7799987792969
+  }
+ ],
+ "closed": [],
+ "nav": [
+  [
+   "2026-12-29",
+   3329.98,
+   738.58
+  ]
+ ],
+ "last_check": "2026-12",
+ "last_rebalance": "2026-12-29",
+ "events": [
+  [
+   "2026-12-29",
+   "BOUGHT PAYC at 248.78"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT EOG at 148.39"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT VLO at 366.07"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT ABBV at 293.21"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT TRV at 386.66"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT PTC at 196.95"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT MRK at 138.22"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT PCTY at 181.01"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT MANH at 231.37"
+  ],
+  [
+   "2026-12-29",
+   "BOUGHT FDS at 312.78"
+  ]
+ ]
+}

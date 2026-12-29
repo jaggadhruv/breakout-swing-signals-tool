@@ -46,7 +46,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 0.0
+    "return_pct": -0.91
    },
    {
     "ticker": "DIS",
@@ -69,7 +69,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 0.0
+    "return_pct": -0.71
    },
    {
     "ticker": "MA",
@@ -92,7 +92,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 0.0
+    "return_pct": -0.51
    },
    {
     "ticker": "V",
@@ -115,7 +115,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 0.0
+    "return_pct": -0.07
    },
    {
     "ticker": "MSI",
@@ -138,7 +138,7 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 0.0
+    "return_pct": 0.19
    },
    {
     "ticker": "ADP",
@@ -161,12 +161,12 @@
     "fund_known": true,
     "flags": [],
     "kept": false,
-    "return_pct": 0.0
+    "return_pct": 0.52
    }
   ],
-  "list_return_pct": 0.0,
-  "spy_return_pct": 0.0,
-  "sessions_held": 0
+  "list_return_pct": -0.25,
+  "spy_return_pct": -0.22,
+  "sessions_held": 2
  },
  "history": []
 }
