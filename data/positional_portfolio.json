@@ -2,7 +2,7 @@
  "version": 1,
  "started": "2026-12-29",
  "capital": 3333.3,
- "cash": 0.0,
+ "cash": 335.23,
  "holdings": [
   {
    "ticker": "PAYC",
@@ -10,7 +10,7 @@
    "entry_px": 248.78,
    "shares": 1.3385,
    "stop": 211.46,
-   "last_px": 250.8800048828125
+   "last_px": 251.19000244140625
   },
   {
    "ticker": "EOG",
@@ -18,7 +18,7 @@
    "entry_px": 148.39,
    "shares": 2.2441,
    "stop": 126.13,
-   "last_px": 150.44000244140625
+   "last_px": 149.1999969482422
   },
   {
    "ticker": "VLO",
@@ -26,7 +26,7 @@
    "entry_px": 366.07,
    "shares": 0.9097,
    "stop": 311.16,
-   "last_px": 377.7099914550781
+   "last_px": 378.54998779296875
   },
   {
    "ticker": "ABBV",
@@ -34,7 +34,7 @@
    "entry_px": 293.21,
    "shares": 1.1357,
    "stop": 249.23,
-   "last_px": 295.0400085449219
+   "last_px": 290.7799987792969
   },
   {
    "ticker": "TRV",
@@ -42,7 +42,7 @@
    "entry_px": 386.66,
    "shares": 0.8612,
    "stop": 328.66,
-   "last_px": 388.2200012207031
+   "last_px": 383.0799865722656
   },
   {
    "ticker": "PTC",
@@ -50,7 +50,7 @@
    "entry_px": 196.95,
    "shares": 1.6908,
    "stop": 167.41,
-   "last_px": 197.19000244140625
+   "last_px": 197.13999938964844
   },
   {
    "ticker": "MRK",
@@ -58,15 +58,7 @@
    "entry_px": 138.22,
    "shares": 2.4092,
    "stop": 117.49,
-   "last_px": 138.0800018310547
-  },
-  {
-   "ticker": "PCTY",
-   "entry_date": "2026-12-29",
-   "entry_px": 181.01,
-   "shares": 1.8397,
-   "stop": 153.86,
-   "last_px": 182.39999389648438
+   "last_px": 137.38999938964844
   },
   {
    "ticker": "MANH",
@@ -74,7 +66,7 @@
    "entry_px": 231.37,
    "shares": 1.4392,
    "stop": 196.66,
-   "last_px": 236.94000244140625
+   "last_px": 238.89999389648438
   },
   {
    "ticker": "FDS",
@@ -82,10 +74,20 @@
    "entry_px": 312.78,
    "shares": 1.0646,
    "stop": 265.86,
-   "last_px": 309.9599914550781
+   "last_px": 310.1199951171875
   }
  ],
- "closed": [],
+ "closed": [
+  {
+   "ticker": "PCTY",
+   "entry_date": "2026-12-29",
+   "entry_px": 181.01,
+   "exit_date": "2027-01-01",
+   "exit_px": 182.4,
+   "reason": "closed below its 200-day average",
+   "return_pct": 0.57
+  }
+ ],
  "nav": [
   [
    "2026-12-29",
@@ -101,11 +103,20 @@
    "2026-12-31",
    3359.04,
    736.27
+  ],
+  [
+   "2027-01-01",
+   3349.08,
+   723.41
   ]
  ],
- "last_check": "2026-12",
- "last_rebalance": "2026-12-29",
+ "last_check": "2027-01",
+ "last_rebalance": "2027-01-01",
  "events": [
+  [
+   "2027-01-01",
+   "SOLD PCTY at 182.40: closed below its 200-day average"
+  ],
   [
    "2026-12-29",
    "BOUGHT PAYC at 248.78"

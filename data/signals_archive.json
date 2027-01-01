@@ -1,3 +1,32 @@
 {
-  "signals": []
+  "signals": [
+    {
+      "date": "2027-01-01",
+      "ticker": "OKTA",
+      "name": "OKTA",
+      "sector": "Unknown",
+      "score": 96.0,
+      "pattern_labels": [
+        "52W High",
+        "Resistance Break"
+      ],
+      "entry": 248.97,
+      "stop": 227.84,
+      "tp1": 291.23,
+      "tp2": 312.36,
+      "piotroski": null,
+      "days_on_report": 1,
+      "volume_multiple": 1.6,
+      "plan": {
+        "entry": 248.97,
+        "stop": 227.84,
+        "tp1": 291.23,
+        "tp2": 312.36,
+        "entry_type": "buy_limit",
+        "risk_pct": 8.49,
+        "expiry_sessions": 5
+      },
+      "shown": false
+    }
+  ]
 }
